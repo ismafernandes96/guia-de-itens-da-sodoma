@@ -2,7 +2,8 @@
 # Precisa, nas configurações do repositório (Settings > Secrets and variables > Actions):
 #   Secret   CF_API_TOKEN     token de API do CurseForge (curseforge.com > conta > API tokens)
 #   Variable CF_PROJECT_ID    número do projeto (aparece em "About This Project")
-#   Variable CF_GAME_VERSION  nome da versão do jogo, igual ao que aparece no envio manual do CurseForge
+#   Variable CF_GAME_VERSION  (opcional) nome da versão do jogo no CurseForge. Se não existir, sai do
+#                             "## Interface" do .toc: 16001 -> "1.60.1" (a versão do WoW Forever)
 name: Publicar no CurseForge
 
 on:
@@ -38,6 +39,11 @@ jobs:
           CF_GAME_VERSION: ${{ vars.CF_GAME_VERSION }}
         run: |
           set -euo pipefail
+          if [ -z "${CF_GAME_VERSION:-}" ]; then
+            i=$(grep -m1 '^## Interface:' GPSProfissao.toc | grep -o '[0-9]*')
+            CF_GAME_VERSION="$((i / 10000)).$(((i % 10000) / 100)).$((i % 100))"
+          fi
+          echo "Versão do jogo: $CF_GAME_VERSION"
           versoes=$(curl -sf -H "X-Api-Token: $CF_API_TOKEN" https://wow.curseforge.com/api/game/versions)
           gv=$(echo "$versoes" | jq --arg n "$CF_GAME_VERSION" '[.[] | select(.name == $n) | .id]')
           if [ "$gv" = "[]" ]; then echo "Versão do jogo '$CF_GAME_VERSION' não encontrada no CurseForge"; exit 1; fi
