@@ -1,4 +1,5 @@
-# Publica uma versão nova no CurseForge sempre que uma etiqueta "v1.2.3" é enviada ao GitHub.
+# Publica uma versão nova no CurseForge sempre que o "## Version:" do GPSProfissao.toc muda na main.
+# (Também dá para publicar na mão: aba Actions > Publicar no CurseForge > Run workflow.)
 # Precisa, nas configurações do repositório (Settings > Secrets and variables > Actions):
 #   Secret   CF_API_TOKEN     token de API do CurseForge (curseforge.com > conta > API tokens)
 #   Variable CF_PROJECT_ID    número do projeto (aparece em "About This Project")
@@ -8,32 +9,56 @@ name: Publicar no CurseForge
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['GPSProfissao.toc']
+  workflow_dispatch:
 
 jobs:
   publicar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Versão nova?
+        id: versao
+        run: |
+          v=$(grep -m1 '^## Version:' GPSProfissao.toc | sed 's/## Version:[[:space:]]*//' | tr -d '\r ')
+          antes=$(git show HEAD^:GPSProfissao.toc 2>/dev/null | grep -m1 '^## Version:' | sed 's/## Version:[[:space:]]*//' | tr -d '\r ' || true)
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+          if [ "$v" != "$antes" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "publicar=sim" >> "$GITHUB_OUTPUT"; echo "Publicando $v (antes: $antes)"
+          else
+            echo "publicar=nao" >> "$GITHUB_OUTPUT"; echo "Versão não mudou ($v): nada a publicar"
+          fi
 
       - name: Montar o zip (pasta GPSProfissao)
+        if: steps.versao.outputs.publicar == 'sim'
+        env:
+          VERSAO: ${{ steps.versao.outputs.v }}
         run: |
           mkdir -p build/GPSProfissao
           rsync -a --exclude='.git*' --exclude='build' ./ build/GPSProfissao/
-          cd build && zip -rq "../Guia-de-Itens-da-Sodoma-${GITHUB_REF_NAME}.zip" GPSProfissao
+          cd build && zip -rq "../Guia-de-Itens-da-Sodoma-${VERSAO}.zip" GPSProfissao
 
       - name: Notas da versão (do LEIAME.md)
+        if: steps.versao.outputs.publicar == 'sim'
+        env:
+          VERSAO: ${{ steps.versao.outputs.v }}
         run: |
           python3 - <<'PY'
           import os, re
-          versao = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          versao = os.environ["VERSAO"]
           texto = open("LEIAME.md", encoding="utf-8").read()
           m = re.search(r"## Novidades da " + re.escape(versao) + r"\n(.*?)(?=\n## |\Z)", texto, re.S)
           open("changelog.md", "w", encoding="utf-8").write(m.group(1).strip() if m else "Versão " + versao)
           PY
 
       - name: Enviar ao CurseForge
+        if: steps.versao.outputs.publicar == 'sim'
         env:
+          VERSAO: ${{ steps.versao.outputs.v }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
           CF_GAME_VERSION: ${{ vars.CF_GAME_VERSION }}
@@ -47,10 +72,10 @@ jobs:
           versoes=$(curl -sf -H "X-Api-Token: $CF_API_TOKEN" https://wow.curseforge.com/api/game/versions)
           gv=$(echo "$versoes" | jq --arg n "$CF_GAME_VERSION" '[.[] | select(.name == $n) | .id]')
           if [ "$gv" = "[]" ]; then echo "Versão do jogo '$CF_GAME_VERSION' não encontrada no CurseForge"; exit 1; fi
-          metadata=$(jq -n --rawfile cl changelog.md --arg dn "Guia de Itens da Sodoma ${GITHUB_REF_NAME}" --argjson gv "$gv" \
+          metadata=$(jq -n --rawfile cl changelog.md --arg dn "Guia de Itens da Sodoma ${VERSAO}" --argjson gv "$gv" \
             '{changelog: $cl, changelogType: "markdown", displayName: $dn, gameVersions: $gv, releaseType: "release"}')
           curl -sf -H "X-Api-Token: $CF_API_TOKEN" \
             --form-string "metadata=$metadata" \
-            -F "file=@Guia-de-Itens-da-Sodoma-${GITHUB_REF_NAME}.zip" \
+            -F "file=@Guia-de-Itens-da-Sodoma-${VERSAO}.zip" \
             "https://wow.curseforge.com/api/projects/$CF_PROJECT_ID/upload-file"
           echo "Enviado ao CurseForge."

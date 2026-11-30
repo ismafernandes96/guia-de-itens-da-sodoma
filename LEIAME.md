@@ -1,4 +1,4 @@
-# Guia de Itens da Sodoma (v1.31.2) - WoW Forever
+# Guia de Itens da Sodoma (v1.31.3) - WoW Forever
 
 Inclui o GPS de Profissão 1-300.
 
@@ -376,3 +376,8 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 
 ## Novidades da 1.31.2
 - Pedidos: Shift + clique num item (bolsa, banco, chat, leilão, janela da profissão) com a janela de Pedidos aberta vai para "Meus pedidos", preenche o item e o preço do leilão e deixa o cursor na quantidade. (Antes o Guia "roubava" o clique.)
+
+## Novidades da 1.31.3
+- Primeira versão publicada automaticamente no CurseForge. A partir de agora, cada versão nova aparece para atualizar no app do CurseForge.
+- Pedidos: Shift + clique num item com a janela de Pedidos aberta preenche o pedido (item, preço e quantidade).
+- Guia de Itens: todos os reagentes de todas as profissões, com busca mais rápida.
