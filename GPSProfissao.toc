@@ -1,0 +1,50 @@
+## Interface: 16001
+## Title: |cff33ccffGuia de Itens da Sodoma|r
+## Notes: Guarde ou venda cada item, todo dia, com scan da Casa de Leilões, e GPS de Profissão 1-300, em português.
+## Author: Ismael Fernandes
+## Version: 1.31.2
+## X-License: GPL-3.0
+## OptionalDeps: QuestieDB, Auctionator
+## IconTexture: Interface\AddOns\GPSProfissao\Icone\GPSProfissao
+## SavedVariables: GPSProfissaoDB
+## SavedVariablesPerCharacter: GPSProfissaoChar
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+Core.lua
+Dados\Mineracao.lua
+Dados\Ferraria.lua
+Dados\Alquimia.lua
+Dados\Herborismo.lua
+Dados\Culinaria.lua
+Dados\PrimeirosSocorros.lua
+Dados\Nos.lua
+Dados\Materiais.lua
+Dados\Drops.lua
+Dados\Farm.lua
+Dados\Itens.lua
+Coleta.lua
+Mapa.lua
+Pino.xml
+Leilao.lua
+Giro.lua
+Conselho.lua
+Inventario.lua
+Compras.lua
+Origem.lua
+Rede.lua
+Interface.lua
+PainelLeilao.lua
+Encaixe.lua
+Alta.lua
+Conhecimento.lua
+Criacao.lua
+Autocompletar.lua
+Grafico.lua
+Pedidos.lua
+Farmar.lua
+Guia.lua
+Missoes.lua
+Abas.lua

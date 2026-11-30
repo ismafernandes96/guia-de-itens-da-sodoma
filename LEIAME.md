@@ -1,0 +1,378 @@
+# Guia de Itens da Sodoma (v1.31.2) - WoW Forever
+
+Inclui o GPS de Profissão 1-300.
+
+O addon tem duas partes:
+- **Guia de Itens da Sodoma:** o que guardar, vender no leilão ou vender no vendedor, todos os dias. É o que abre ao clicar no botão do addon.
+- **GPS de Profissão:** guia do 1 ao 300 das suas profissões. Abre pelo botão destacado no topo do Guia de Itens, com o botão direito no botão do addon, ou com `/gps profissao`.
+
+O GPS **detecta sozinho** as profissões que o personagem já tem (até 2 primárias e 2 secundárias) e começa o guia do seu nível. Ao aprender uma profissão nova, ela entra sozinha também. Para escolher outras, use as Configurações.
+
+Guia de profissões 1-300 em português. Ele aparece como um painel de missões ao lado da tela.
+
+## Instalação
+1. Feche o WoW.
+2. Copie a pasta `GPSProfissao` para `World of Warcraft\_forever_\Interface\AddOns\`.
+   O arquivo `GPSProfissao.toc` tem que ficar direto dentro de `AddOns\GPSProfissao\`.
+3. Abra o jogo e ative "GPS de Profissão" no botão AddOns da tela de personagens.
+
+## Comandos
+- `/gps`: mostra ou esconde o painel de missões
+- `/gps vender`: abre a janela "Vender hoje"
+- `/gps scan`: escaneia a Casa de Leilões (ela precisa estar aberta)
+- `/gps itens`: abre o guia de itens (`/gps item nome` já pesquisa)
+- `/gps intervalo 60`: minutos entre avisos do mesmo item
+- `/gps rede` e `/gps sincronizar`: rede de preços com guilda e amigos
+- `/gps bloquear Nome` / `/gps desbloquear Nome`: ignora os dados de um jogador
+- `/gps aviso`: mostra de novo o aviso da rede aberta
+- `/gps config`: abre as configurações
+- `/gps abas`: abas embaixo da janela (como na Casa de Leilões) ou em cima; depois `/reload`
+- `/gps profissoes`: troca as 2 profissões do guia
+- `/gps diag`: mostra por que um ponto não aparece no mapa
+- `/gps compartilhar`: liga ou desliga a troca de pontos com guilda e grupo
+- `/gps pinos`: liga ou desliga os pontinhos no mapa
+- `/gps pontos`: mostra quantos locais o addon já conhece
+- `/gps reset`: devolve o painel e o ícone para a posição padrão
+
+## Primeira vez com o personagem
+Na primeira vez que você entra com um personagem, aparece a tela **"Escolha suas 2 profissões"**. O painel mostra só essas duas, em abas. Para trocar, use a engrenagem do painel ou `/gps profissoes`.
+
+## Guardar ou vender?
+Quando você saqueia um item de profissão, aparece um aviso ao lado da tela:
+- **GUARDE (verde):** uma das suas 2 profissões vai usar o item, direto ou depois de fundir (ex.: minério de estanho vira barra de bronze para a Ferraria). O aviso mostra quanto você precisa e quanto já tem.
+- **LEILÃO (dourado):** suas profissões não usam, e no leilão rende bem mais do que no vendedor.
+- **VENDEDOR (cinza):** item cinza, ou o leilão paga quase o mesmo que o vendedor.
+- **SEM PREÇO (azul):** suas profissões não usam e ainda não há scan do leilão.
+
+Ao passar o mouse sobre um material na bolsa, o tooltip ganha um bloco **GPS de Profissão** com o conselho, o **próximo passo** (ex.: "Fundir em Barra de Estanho, depois em Barra de Bronze, para usar em Perneiras de Bronze"), até quantos guardar, os preços e quem usa o item. Cada aviso mostra o tipo do item, quantos você tem, até quantos guardar, quantos pode vender, os preços no leilão e no vendedor, quanto vale o saque e em que missão o item é usado. **Clique no aviso para pausar o tempo** e leia com calma. Clique de novo para continuar. Arraste para mudar o lugar e use o botão direito ou o X para fechar. Os avisos acompanham o tema e o tamanho escolhidos nas Configurações. Dá para desligar nas Configurações. Para testar sem saquear: `/gps teste 2771`.
+
+**Intervalo:** o aviso de um mesmo item aparece no máximo uma vez por hora, mesmo depois de /reload. Se o aviso ainda estiver na tela, a nova quantidade é somada nele. Para mudar o intervalo: `/gps intervalo 30` (em minutos; 0 = sem intervalo).
+
+## Guia de Itens da Sodoma (botão do addon, lupa no painel ou /gps)
+No topo fica o **resumo do dia**: quantos materiais da bolsa guardar, quantos vender no leilão (e quanto rendem) e quantos vender no vendedor. Ao lado fica o botão destacado **GPS de Profissão**.
+
+Funciona como a Casa de Leilões:
+- **Barra de busca:** digite o nome (português ou inglês, com ou sem acento) e aperte **Enter** ou **Pesquisar**. **Limpar** apaga a busca.
+- **Filtros:** "Só o que tenho" e "Só das minhas rotas".
+- **Categorias à esquerda:** Todos, Tecido, Couro e pele, Metal e Pedra, Erva, Elemental, Encantamento, Gema, Alquimia e Outros.
+- **Tabela de resultados:** colunas Item, Você tem, Leilão (cada), Vendedor e Conselho. Clique no título de uma coluna para ordenar (de novo para inverter). Role com a roda do mouse. Preços estimados pela média aparecem com `~` azul.
+- **Ficha embaixo:** clique num item para ver quanto guardar e vender, os preços, a média de 14 dias, a tendência, onde vender, quem usa, em que missão entra e onde conseguir.
+- **Shift+clique** num item da bolsa, do banco ou do chat pesquisa na hora.
+
+Materiais de todas as profissões aparecem, mesmo as que você não escolheu, além de qualquer material da sua bolsa ou do último scan do leilão.
+
+## Pedidos e conversa (só dentro do addon)
+- Botão "Pedidos" no Guia, ou /gps pedidos e /gps chat.
+- **Meus pedidos:** comece a digitar o item e escolha na lista (todos os itens negociáveis do jogo; várias palavras em qualquer ordem, nomes em português do Guia também; setas e Enter). O preço do leilão já vem sugerido. Ou Shift + clique num item, quantidade, quanto paga (prata cada, 0 = a combinar) e um recado. O pedido aparece para a guilda e os amigos que usam o addon, vale 24 h e é reanunciado a cada 10 min.
+- **Pedidos:** lista dos pedidos abertos; os que você pode atender vêm primeiro ("você tem 12"). Abra uma caixa de correio e clique em "Enviar": o addon preenche o destinatário e o assunto, anexa os itens e põe cobrança na entrega se o pedido tiver preço. Você confere e clica em Enviar.
+- Quem pediu vê "Fulano vai mandar 10".
+- **Conversa:** chat só de quem usa o addon. Nada vai para o chat do jogo.
+- Discreto: uma bolinha verde no botão do addon quando chega um pedido que você pode atender.
+- Só guilda e amigos (o canal aberto não recebe pedidos nem conversa).
+
+## Abas do Guia
+- Em cima da janela, presas na borda de cima (como na Casa de Leilões): **Itens | Vender agora | Fazer hoje | Pedidos | Gráfico | GPS de Profissão**.
+- Cada aba mostra a sua parte dentro da mesma janela; os números verdes nas abas dizem quantos itens dão lucro, quantas receitas valem a pena hoje e quantos pedidos você pode atender.
+- A aba GPS abre o painel do GPS de Profissão ao lado da tela.
+- Configurações: botão de engrenagem vermelho no título do Guia, ao lado do X. O painel do GPS ficou sem engrenagem e sem o botão de scan (o scan fica no painel da Casa de Leilões).
+- Coluna nova na tabela de itens: **Lucro (-5%)**, o que você recebe no leilão por unidade já sem a taxa. Verde quando passa do vendedor. A ficha mostra quanto a mais que no vendedor.
+
+## Alquimia no GPS de Profissão
+- Rota de Alquimia 1-300 do WoW Forever (guia do Wowhead): elixires e poções de mana, porque no Forever as poções de cura foram para Primeiros Socorros.
+- 1-12 Elixir of Minor Force, 12-55 Elixir of Minor Defense, 55-65 Minor Mana Potion, 65-90 Elixir of Minor Fortitude, 90-160 Elixir of Wisdom e Lesser Mana Potion, 160-195 Mana Potion, 195-205 Elixir of Agility, 205-240 Greater Mana Potion (com a Philosopher's Stone em 225), 240-260 Draught of Detect Undead, 260-270 Superior Mana Potion, 270-300 Major Discolored Healing Potion.
+- Treinadores com coordenadas da base do Forever; vendedores das receitas especiais nas dicas.
+
+## Receitas com recarga
+- Transmutações (essências, Arcanite, Ferro em Ouro, Mithril em Truesilver), Mooncloth e Cured Rugged Hide são marcadas "1x/dia" ou "1x/N dias". O addon também descobre sozinho qualquer receita "Transmute" ou que o jogo mostre em recarga, e aprende o tempo.
+- No "Fazer hoje", essas receitas sugerem só 1 e, se ainda estiverem em recarga, mostram "em 5h". O tooltip diz quando fica pronta.
+
+## Onde farmar
+- Aba "Onde farmar" no Guia (ou /gps farm): os monstros comuns (não elite) do mundo aberto que rendem mais ouro hoje com os materiais negociáveis que derrubam (pano, carne, elementais...).
+- Valor a cada 100 abates e por hora (uns 90 monstros/h), com os 3 melhores drops, nível e zona. Botão "Ir" marca no mapa.
+- Junta os dados do jogo (1.341 monstros com chances de drop), os preços do leilão de agora (seus, da guilda e da rede) e o que você e a guilda saqueiam de verdade: depois de 15 abates vistos, as chances reais substituem as do jogo (marcado com * verde).
+- "Só no meu nível" mostra monstros de até 10 níveis abaixo e 2 acima de você.
+
+## Quantos vendem por hora
+- O jogo não mostra as vendas do leilão, então o addon compara dois scans seguidos (15 min a 6 h de diferença): anúncio que sumiu antes de poder expirar conta como vendido.
+- Não conta: anúncios que podiam ter expirado no intervalo, trocas de preço (mesmo vendedor repondo a mesma quantidade) e anúncios muito caros (mais de 1,5x o preço justo), que quase sempre são cancelados.
+- A média acompanha o mercado e melhora a cada scan.
+- **Fazer hoje:** "Faça até" passa a ser o que dá para vender em ~1 dia (metade das vendas, porque você divide com os outros vendedores). Item que quase não vende sai do "lucro certo". Coluna "À venda / vende" e lucro do lote no tooltip.
+- **Vender agora:** avisa quando você tem mais do que vende em um dia ("venda aos poucos").
+- Tooltip, ficha e gráfico mostram "Vende: ~3 por hora". Na janela "Criar para vender" há a coluna "Vende" para todas as receitas.
+
+## Gráfico de preços
+- Botão "Gráfico de preço" na ficha do Guia, ou /gps grafico [item] (com autocompletar).
+- Três vistas: **por hora do dia** (preço médio em cada hora), **7 dias** e **30 dias**. Linha verde quando sobe, vermelha quando desce; passe o mouse nos pontos.
+- Dicas: melhor hora para vender e para comprar, variação da semana e do mês, item em alta.
+- O tooltip dos materiais mostra "Melhor hora: vender às 20h (+12%), comprar às 6h (-9%)" quando há dados.
+- O histórico agora guarda 30 dias e um perfil por hora (que esquece aos poucos os dados antigos). Quanto mais scans em horários diferentes (seus e da guilda), melhor.
+
+## Fazer e vender hoje
+- Botão "Fazer hoje" no topo do Guia (ou /gps hoje): receitas das SUAS profissões em que comprar os materiais e vender o produto no leilão dá lucro agora.
+- Só entra com tudo de scan recente: materiais pelo preço médio das 20 unidades mais baratas (o que você paga de verdade) ou pelo vendedor, produto pelo anúncio mais barato menos 1 cobre, já sem a taxa de 5% e o depósito. Pelo menos 5 prata de lucro por criação e 10% de margem. Não entra produto com preço 25% abaixo do normal.
+- Mostra quantos estão à venda e quantas fazer sem derrubar o preço (até 1/3 do que já está à venda).
+- Depois do seu scan, uma linha no chat avisa as receitas novas que valem a pena no dia.
+- Receitas da sua profissão que você ainda não sabe aparecem como "(não sabe)": vale a pena aprender.
+
+## Criar para vender (mercado das profissões)
+- Abra a janela da sua profissão (Alquimia, Ferraria, Alfaiataria, Couraria, Engenharia, Culinária, Primeiros Socorros ou Fundição) uma vez: o addon lê todas as receitas que você sabe e passa para a guilda e os amigos. Quem não tem a profissão também passa a ver o mercado dela.
+- Janela "Criar para vender" (botão no Guia, botão "Lucro" na janela da profissão ou /gps criar):
+  - Custo: comprar os materiais agora (o mais barato entre vendedor e leilão).
+  - Vende por: leilão já sem a taxa de 5% e o depósito, ou vendedor (o que pagar mais).
+  - Lucro, margem e quantas você consegue fazer com o que tem na bolsa e no banco.
+  - Filtros por profissão e "só as que eu sei". Cor laranja/amarela = ainda dá ponto de skill.
+  - Seta = produto em alta no leilão. "~" = preço estimado (faça um scan para ter certeza).
+  - Passe o mouse para ver cada material, de onde vem o preço e quanto você tem.
+- No Guia de Itens, as poções e comidas aparecem nas categorias Alquimia e Culinária; os outros produtos em "Criações", com custo e lucro na ficha.
+- Encantamento não entra (os encantos não viram item).
+
+## Vender hoje: só lucro
+No topo do Guia de Itens tem o botão **Vender agora**, que mostra quantos itens dão lucro e quanto rendem, e abre a lista.
+
+Um item só entra na lista se passar por todas estas regras:
+- Preço de um scan de até 8 horas (média, Auctionator ou scan antigo não valem).
+- Conta com o anúncio mais barato de agora menos 1 cobre, para vender de verdade.
+- Já tirando os 5% do leilão e o depósito (estimado alto, caso não venda), rende mais do que vender no vendedor.
+- Rende mais do que o item custa no vendedor ou do que você pagou nele.
+- Não está 25% ou mais abaixo do preço normal (não vende na baixa).
+- O que as suas rotas usam fica guardado. Itens cinza vão para o vendedor.
+Os itens que ficaram de fora aparecem no rodapé com o motivo.
+
+## De onde veio cada item (dropado ou comprado)
+- O addon anota a origem de tudo que entra: dropado de monstro, criado por você, recompensa ou comprado no vendedor (com o preço pago).
+- Dropado, criado e recompensa não custaram nada: no "Vender hoje" aparecem como "você ganha X (não custou nada)".
+- Comprado só entra se o leilão pagar mais do que você pagou; senão vai para "fora da lista" com o motivo.
+- Se você tem dos dois tipos (ex.: 5 dropados e 20 comprados), a lista sugere vender só os dropados.
+- O que as rotas de profissão usam sai primeiro dos comprados.
+- Quando você usa ou vende parte, o addon desconta das origens na mesma proporção.
+- Itens que você já tinha antes desta versão ficam "sem origem conhecida": se o vendedor vende esse item, só entram se o leilão pagar mais do que o vendedor cobra.
+- O tooltip mostra "Seus: 5 dropados, 20 comprados (7s 20c cada)".
+
+## Conhecimento da rede para o "Vender agora"
+- Quando você ou alguém da rede saqueia um monstro, o addon aprende que aquele item é drop e compartilha.
+- Quando alguém da rede abre um vendedor, os preços dele vão para todos. Da rede, vale sempre o preço mais alto (mais seguro).
+- De quem não é da guilda/amigos, só vale quando 2 pessoas dizem a mesma coisa.
+- Compras no leilão são anotadas com o preço pago (contam quando você pega o item no correio).
+- Itens que você cria "custam" o que os materiais valiam: só entram se o leilão pagar mais do que isso.
+- Itens sem origem conhecida só entram se forem drop/coleta conhecido, ou se o leilão pagar mais do que o vendedor cobra. Senão ficam de fora ("pode ter sido comprado no leilão").
+- "Comprar no vendedor e revender" saiu da janela (depende de alguém comprar) e virou o comando /gps revender.
+
+## Em alta no leilão
+- Depois de cada scan, o addon compara o preço de agora com o preço normal dos dias anteriores.
+- Se um item que você tem (bolsa ou banco) está 30% ou mais acima do normal, abre a janela "Em alta no leilão" com quantos você tem, o preço de agora, o normal e quanto ganha a mais.
+- No "Vender hoje" esses itens vêm primeiro, com seta e porcentagem. O tooltip e a ficha do Guia também mostram.
+- Avisa no máximo uma vez por item por dia. /gps alta abre a lista quando quiser.
+- Precisa de pelo menos 3 dias com scan para saber o que é "normal". O que as suas rotas usam não entra.
+
+## Alertas da rede (discretos)
+- Quando alguém da rede escaneia e acha um item 50% ou mais acima do normal (e pelo menos 1 prata a mais), o addon avisa os outros.
+- Você recebe só uma linha no chat com o item clicável e "(você tem X)" se tiver. Nada aparece no meio da tela.
+- Se for um item que você tem, aparece uma bolinha amarela no botão do addon. O tooltip do botão lista os alertas das últimas 8 h.
+- O alerta é conferido com o seu próprio histórico. Sem histórico, só vale se vier da guilda ou de amigos. Só alertas da sua facção.
+- Um aviso por item por dia. A janela "Em alta" só abre depois do SEU scan.
+
+## Pontos sorteados no mapa (minérios e ervas)
+- Em muitos lugares o jogo sorteia o que nasce: o mesmo ponto pode virar Tin, Silver, Iron, Gold ou Mithril (em Stranglethorn, por exemplo).
+- Esses pontos aparecem um pouco mais apagados e o tooltip diz "Aqui pode nascer: ...". Confira o nome no minimapa.
+- Os pontos que são só do item da missão vêm primeiro no mapa e no "Me leve lá".
+- Com o Questie instalado, os pontos vêm da base do WoW Forever dele; sem ele, da base embutida (CMaNGOS), agora com os pontos sorteados.
+- Heavy Thorium Vein (Mount Hyjal) ainda não tem pontos em nenhuma base de dados: a etapa 275-300 avisa isso, e o addon aprende o ponto quando alguém da rede minera um.
+- Treinadores e NPCs das missões conferidos com a base do Forever (3 coordenadas corrigidas). Zonas de Tório corrigidas (Swamp of Sorrows não tem Tório).
+
+## Encaixar no OneForAll
+- **Encaixar:** Shift + clique no botão do addon. Também dá para arrastar e soltar em cima do OneForAll (ou do minimapa), ou usar /gps encaixar.
+- **Desencaixar:** Shift + clique no ícone encaixado, ou /gps desencaixar. O botão volta perto do mouse.
+- Encaixado, ele vira um botão de minimapa padrão (LibDBIcon, que vem junto com o addon), com o ícone e o nome certos na barra do OneForAll.
+- Clique abre o Guia, botão direito abre o GPS, igual ao botão solto. O encaixe fica salvo.
+- O botão sempre aparece: se não estiver encaixado nem visível na tela, volta sozinho para o meio da tela. Perdeu o botão? /gps botao.
+
+## Preço de compra (lucro ou prejuízo)
+- Toda vez que você abre um vendedor, o addon aprende quanto ele cobra por cada item.
+- Também lembra quanto você pagou nas suas compras no vendedor.
+- No "Vender hoje", itens que o vendedor vende mostram o custo e se o leilão dá lucro ou prejuízo. Se você comprou e o leilão paga menos do que custou, ele não sugere vender.
+- No fim do "Vender hoje" aparecem até 3 itens que vale comprar no vendedor e revender no leilão (25% de lucro ou mais).
+- O tooltip mostra "Vendedor cobra" ou "Você pagou" e quanto o leilão daria.
+
+## Onde conseguir
+- Ao passar o mouse num material, aparecem até 3 NPCs que derrubam o item, com nível, zona e chance de drop (dados do CMaNGOS).
+- Minérios e ervas mostram que vêm de coleta, com os pontos no mapa do GPS.
+- A ficha do Guia também mostra essas fontes em "Onde conseguir".
+
+## Painel de scan na Casa de Leilões
+- Ao abrir a Casa de Leilões, aparece um painel ao lado dela com o botão **ESCANEAR AGORA**.
+- Mostra quando foi o último scan, quantos itens têm preço, barra de progresso e a contagem regressiva de 15 minutos até o próximo scan completo.
+- O botão pisca quando os preços estão com mais de 8 horas.
+- Atalhos para "Vender hoje" e para o Guia. Feche no X; ele volta na próxima vez que abrir o leilão.
+
+## Bolsa, banco e dinheiro da rota
+- Toda vez que você abre o banco, o addon guarda o que tem lá (fica salvo entre sessões).
+- A rota, o Guia de Itens e os avisos contam bolsa + banco. Nos objetivos aparece "(3 no banco)" quando parte do material está guardada.
+- O painel mostra quanto custa comprar o que falta para terminar a profissão e compara com o seu ouro. Minério conta como barra.
+- Se faltar ouro, ele diz quanto você junta vendendo o que sobra (inclusive o que está no banco) e mostra o botão **O que vender**.
+- "Vender hoje" mostra bolsa e banco, marca o que está no banco e nunca sugere vender o que as suas rotas ainda vão usar. Itens cinza entram como "vendedor".
+- O custo não inclui o treino nos treinadores.
+
+## Rede de preços (guilda e amigos)
+- Quando alguém da sua **guilda** ou da sua **lista de amigos** que usa o GPS escaneia o leilão, os preços dos materiais de profissão chegam para você, e os seus chegam para eles.
+- Ao entrar no jogo, o GPS pergunta aos que estão online se eles têm preços mais novos e recebe o que faltar.
+- Vale sempre o scan mais recente. O Guia de itens mostra quem fez o scan ("scan há 12 min, por Fulano").
+- Só aceita mensagens de membros da guilda e de amigos, da mesma facção, e descarta valores absurdos.
+- Funciona entre jogadores do mesmo servidor e da mesma facção que estejam online.
+- Os pontos de coleta também são trocados com os amigos, além da guilda e do grupo.
+- **Quem está online:** uma bolinha verde com um número no botão do GPS e o texto "• 3 online" no painel mostram quantos amigos e membros da guilda estão com o GPS agora. Passe o mouse para ver os nomes. A lista se atualiza sozinha quando alguém entra ou sai. Também dá para ver com `/gps online`.
+- `/gps rede` mostra o status e `/gps sincronizar` pede preços novos na hora. Dá para desligar nas Configurações.
+
+## Rede aberta do servidor (grupo oculto)
+Na primeira vez, o GPS mostra um aviso: ao usar o addon, você entra num **canal de chat invisível** com todos que usam o GPS no seu servidor. Por ele são trocados os preços do leilão, os pontos de coleta e quem está online. Só vão o nome do personagem, os preços e as coordenadas. Você pode escolher **Participar** ou **Só guilda e amigos**, e mudar depois nas Configurações.
+
+**Pedido a todos:** não altere o addon nem envie preços falsos. A rede só funciona se todo mundo jogar limpo.
+
+Proteções:
+- **Consenso:** preço de um estranho só vale se outro jogador confirmar um valor parecido (até 25% de diferença), ou se bater com um preço seu de menos de 24 h.
+- Guilda e amigos continuam sendo de confiança.
+- Quem manda mensagens demais é ignorado por 10 minutos.
+- `/gps bloquear Nome` ignora de vez os dados de um jogador, e `/gps desbloquear Nome` desfaz.
+- O canal fica escondido do chat. Se ele estiver ocupado ou com senha, o GPS tenta outro.
+- Limite do WoW: no máximo 10 canais por personagem.
+
+## Preço justo
+O scan não usa mais o menor anúncio. Usa a média das unidades mais baratas que somam 15% do que está à venda, então um anúncio absurdo (1 unidade por 1 cobre, por exemplo) não distorce o preço.
+
+## Histórico e média de preços
+- Todo scan (o seu ou um recebido da guilda, dos amigos ou da rede) fica registrado por dia no histórico dos materiais de profissão. O histórico guarda os últimos 14 dias.
+- **Scan recente (menos de 8 h):** o preço aparece normal, ex.: `8s 40c`.
+- **Sem scan recente:** o GPS usa sozinho a média do histórico e avisa com `~` e um rótulo azul, ex.: `~8s 10c (média de 5 dias)`. Isso vale para o painel, o Guia de itens, os avisos de saque, o tooltip e a janela "Vender hoje".
+- A média usa a mediana das médias de cada dia, então um dia com preço estranho não distorce o resultado.
+- O Guia de itens mostra também a **média de 14 dias** e a **tendência** (subindo, caindo ou estável) quando há pelo menos 3 dias com scan.
+
+## Auctionator (opcional)
+Se você usa o Auctionator, o GPS aproveita o preço dele enquanto não tiver um scan próprio. Esse preço aparece com `~` e "(Auctionator)".
+
+## Tamanho dos dados
+O addon não cresce sem parar. Uma limpeza roda ao entrar no jogo e depois de cada scan:
+- **Preços:** fica só o último de cada item. Itens que não são de profissão saem depois de 7 dias sem scan, e materiais de profissão depois de 30 dias.
+- **Histórico:** só os últimos 14 dias e só dos materiais de profissão (um número por dia).
+- **Pontos aprendidos:** no máximo 300 por zona em cada profissão. Quando passa disso, ficam os mais coletados.
+- **Intervalo dos avisos:** lembra só do último dia.
+
+`/gps dados` mostra quanto o addon está guardando.
+
+## Configurações (engrenagem do painel ou /gps config)
+- **Tamanho do painel**, **tamanho do botão** e **opacidade do fundo**.
+- **Temas:** Aliança (padrão: azul real com dourado), Noite Azul, Forja, Floresta, Arcano, Pergaminho e Gelo. Todas as janelas e os avisos têm cantos arredondados, com a mesma borda das tooltips do WoW.
+- **Cor de fundo personalizada** (com "Cor do tema" para voltar ao original).
+- Ligar ou desligar os pontinhos no mapa e a troca de pontos com amigos.
+- Trocar as profissões e restaurar o padrão.
+
+## Botão do GPS
+- Um botão redondo pequeno (pino de GPS com picareta e martelo) aparece sempre que o jogo abre ou você dá /reload.
+- Arraste o botão para onde quiser. A posição fica salva.
+- Clique para abrir ou fechar o painel. O botão direito abre "Vender hoje".
+- `/gps tamanho 1.3` deixa o botão maior, e `/gps tamanho 0.8` deixa menor.
+
+## Profissões
+- **Primárias:** Mineração, Herborismo e Ferraria (1-300).
+- **Secundárias:** Culinária e Primeiros Socorros (1-300).
+
+O painel tem 4 abas: 2 primárias e 2 secundárias. Na escolha de profissões há uma seção para cada tipo. Uma aba vazia mostra "+ escolher".
+
+## Missões e livros que liberam ranks
+Algumas profissões não sobem de rank só no treinador:
+- **Primeiros Socorros:** Especialista pelo livro "Expert First Aid - Under Wraps" (Deneb Walker, Planalto Arathi) e Artesão pela missão **Triage** (Theramore).
+- **Culinária:** Especialista pelo Expert Cookbook (Shandrina, Vale Gris) e Artesão pela missão **Clamlette Surprise** (Gadgetzan).
+
+Quando a rota chega nesse ponto, o cartão mostra o botão **Guia da missão** (ou **Guia do livro**). Ele abre uma janela com:
+- os requisitos, marcados em verde quando você já tem;
+- quem dá a missão ou vende o livro, com botão de mapa;
+- a missão anterior, se houver;
+- os itens a entregar, com quantos você já tem e onde conseguir;
+- o passo a passo;
+- dicas para facilitar (ex.: macro para a Triage).
+
+O "Me leve lá" leva até esse NPC, e os itens da missão aparecem como GUARDE nos avisos e no Guia de itens.
+
+## Pontinhos no mapa
+- **Pontos azuis:** onde ficam os veios ou as ervas da missão atual. Aparecem no mapa-múndi (tecla M).
+- **Pontos dourados:** treinadores que ensinam o rank da missão de treinar.
+- Cada profissão mostra só os pontos dela.
+- Passe o mouse sobre um ponto para ver o nome. Clique nele para marcar como destino.
+- "Me leve lá" marca o ponto de coleta mais perto de você e abre o mapa. Se você estiver fora das zonas boas, ele escolhe a zona recomendada mais próxima e, dentro dela, o veio ou a erva mais perto de você. O chat mostra a distância em jardas. Cada clique vai para o próximo ponto.
+
+### De onde vêm os pontos
+- **Banco embutido:** cerca de 17 mil posições de veios e ervas vêm dentro do addon, então não é preciso instalar mais nada. O próprio jogo converte cada posição para o mapa da zona. A fonte são dados do Classic, então nas zonas novas do Forever (Riverglades, Zephras Isle, Hyjal) e onde a Blizzard tiver mudado algum veio, valem os pontos aprendidos.
+- **Aprendizado:** cada coleta salva o ponto exato.
+- **Amigos:** cada ponto novo que alguém da sua guilda ou do seu grupo coleta com o GPS chega para você, e os seus chegam para eles. Para desligar, use `/gps compartilhar`.
+- **QuestieDB (opcional):** se estiver instalado, o GPS usa os dados dele, que são específicos do Forever.
+- **Treinadores:** as coordenadas de todos os treinadores do Forever vêm no addon.
+
+## O que já funciona
+- Lê a sua skill de Mineração e Ferraria e começa o guia de onde você está (ex.: skill 100 → missão de 65-125), pulando as missões que já ficaram para trás.
+- Mostra objetivos com o que você tem na bolsa, quantos crafts faltam e o custo do que falta comprar.
+- Anuncia "Missão concluída" com som e passa para a próxima missão.
+- O botão "Me leve lá" marca o local no mapa (waypoint). Se a missão tiver mais de um local, cada clique vai para o próximo.
+- Faz o scan completo da Casa de Leilões e salva o menor preço de cada item.
+- "Vender hoje" mostra os itens da bolsa que rendem mais no leilão do que no vendedor, já descontando a taxa de 5% do leilão.
+
+## Testes a fazer no jogo (versão 0.1)
+- [ ] O addon carrega sem erro (instale o BugSack para ver os erros)
+- [ ] O cabeçalho mostra a skill certa (ex.: "Mineração 87/150")
+- [ ] O número de interface: `/dump select(4, GetBuildInfo())` precisa dar 16001
+- [ ] "Me leve lá" marca o ponto certo. Os IDs de mapa vieram do Classic e podem ser diferentes no Forever.
+- [ ] Os nomes dos itens aparecem em português. Eles vêm do próprio jogo pelo ID do item.
+- [ ] O scan termina e mostra "scan concluído: N itens"
+- [ ] As receitas e faixas de Ferraria batem com o Forever. Anote as diferenças.
+
+## Arquivos
+- `Core.lua`: leitura de skill, etapas, waypoints, eventos e comandos
+- `Dados\*.lua`: as rotas. Para adicionar uma profissão, crie um arquivo novo aqui e coloque-o no .toc.
+- `Leilao.lua`: scan, preços e cálculo do "vender hoje"
+- `Interface.lua`: painel de missões e janela de vendas
+
+## Licença e créditos
+- O GPS de Profissão é software livre sob a licença **GPLv3** (veja LICENSE.md).
+- As posições de veios e ervas vêm do **CMaNGOS classic-db** (https://github.com/cmangos/classic-db), também GPLv3, um projeto educacional e sem fins lucrativos. Não use este addon para fins comerciais.
+- Rotas e treinadores foram compilados de guias públicos do WoW Forever (timesaver.gg, icy-veins.com, rankedboost.com).
+- World of Warcraft é marca registrada da Blizzard Entertainment. Este addon não tem ligação com a Blizzard.
+
+## Bibliotecas incluídas
+LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio público) e LibDBIcon-1.0, dos seus autores, usadas sem alteração na pasta Libs.
+
+
+## Novidades da 1.28.0
+- Visual da Casa de Leilões do WoW Forever: tema novo "Casa de Leilões" (fundo grafite, moldura de metal, títulos dourados), padrão para quem não escolheu outro tema.
+- Abas iguais às da Casa de Leilões (Comprar / Vender / Leilões): usam o próprio modelo de aba do jogo, embaixo da janela. `/gps abas` põe em cima.
+- Cabeçalhos das tabelas (Itens, Fazer hoje, Onde farmar) no estilo da Casa de Leilões.
+- Contadores nas abas aparecem como "Vender agora (3)".
+- Cálculo: "Vender agora" compara o lucro já sem o depósito também para itens comprados, criados e sem origem (antes só comparava sem depósito com o preço do vendedor).
+- Cálculo: depósito mínimo de 1 cobre por anúncio (regra do Forever) em vender, criar e revender.
+
+## Novidades da 1.29.0
+- Origem dos itens no correio: o que você anuncia no leilão guarda a origem (criado, dropado, comprado). Se expirar ou for cancelado e voltar pelo correio, a origem volta junto. Itens pegos no correio nunca mais contam como "dropados".
+- Itens com "<Feito por Você>" contam como criados (custo = materiais da receita), corrigindo anotações antigas.
+- Encalhe: o que voltou do leilão sem vender sai do "Vender agora" (até os scans mostrarem vendas) e do "Fazer hoje" por 3 dias.
+- Fazer hoje: só mostra receitas que o seu personagem sabe (abra a janela de cada profissão uma vez). Sem dados de vendas, sugere no máximo 2.
+- Mapa: o addon não abre mais o mapa sozinho e só marca o destino com o mapa fechado. Isso acaba com o aviso "bloqueado de uma ação disponível só para a interface da Blizzard" ao tirar o destino.
+
+## Novidades da 1.29.1
+- O Guia agora abre já com as abas na primeira vez (antes abria a tela antiga até você clicar numa aba).
+
+## Novidades da 1.29.2
+- Fazer hoje: a lista de receitas que você sabe começa do zero (abra a janela de cada profissão uma vez) e é refeita toda vez que você abre a profissão, sem filtro. Só aparecem receitas que o personagem sabe, das profissões que ele tem.
+
+## Novidades da 1.30.0
+- Fazer hoje: lê as receitas pela janela moderna (que diz se você aprendeu); a antiga só entra se a moderna não existir. A lista recomeça do zero de novo.
+- Fazer hoje: no fim aparecem até 5 receitas que você ainda NÃO sabe e dariam lucro, com onde aprender (plano no leilão com preço, ou treinador) e em quantas criações o plano se paga.
+- Na janela da profissão, o botão "Lucro" virou "Fazer hoje".
+- `/gps receitas`: mostra as receitas que o addon acha que você sabe.
+
+## Novidades da 1.31.0
+- Guia de Itens mostra TUDO: todos os itens negociáveis do jogo (mais de 8 mil) e tudo que aparece no leilão, de todas as profissões, não só os das suas rotas.
+- Categorias novas pelo tipo do item: Alquimia (todas as poções, elixires e frascos), Culinária, Armas, Armaduras, Receitas (planos, padrões...), além de tecido, couro, metal, erva, elemental, encantamento e gema.
+- Tudo o que está na sua bolsa aparece no Guia.
+
+## Novidades da 1.31.1
+- Guia de Itens: só reagentes (materiais de profissão, reagentes e gemas de todas as profissões). Sem armas, armaduras, planos ou bolsas.
+- Busca otimizada: catálogo montado uma vez, nomes e categorias guardados, quantidades lidas de uma tabela só, conselho completo só para itens com preço ou que você tem.
+
+## Novidades da 1.31.2
+- Pedidos: Shift + clique num item (bolsa, banco, chat, leilão, janela da profissão) com a janela de Pedidos aberta vai para "Meus pedidos", preenche o item e o preço do leilão e deixa o cursor na quantidade. (Antes o Guia "roubava" o clique.)

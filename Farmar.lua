@@ -1,0 +1,395 @@
+-- Guia de Itens da Sodoma: Onde farmar
+-- Quais monstros comuns do mundo aberto rendem mais ouro hoje com os materiais que derrubam
+-- (pano, carne, elementais, pós, peles de missão...). Junta três fontes:
+--  1) dados do jogo (CMaNGOS): quem derruba o quê e com que chance;
+--  2) o que você e a guilda REALMENTE saqueiam (o addon conta abates e drops) — tem prioridade;
+--  3) os preços do leilão de agora (scan seu, da guilda e da rede).
+-- Valor = soma de (quantos caem a cada 100 abates × quanto você recebe por unidade).
+
+local ADDON, GPS = ...
+local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+
+local CORTE_LEILAO = 0.95
+local ABATES_POR_HORA = 90     -- estimativa simples (uns 40 s por monstro, com saque)
+local MIN_ABATES_VISTOS = 15   -- a partir daqui usa o que foi visto de verdade
+
+local DIGITOS = "0123456789abcdefghijklmnopqrstuvwxyz"
+local function B36(n)
+    n = math.floor(n or 0)
+    if n <= 0 then return "0" end
+    local s = ""
+    while n > 0 do
+        local r = n % 36
+        s = DIGITOS:sub(r + 1, r + 1) .. s
+        n = math.floor(n / 36)
+    end
+    return s
+end
+
+-- visto[npc] = { nome, abates, itens = {[id] = qtd}, mapa, x, y, t }
+local function Visto()
+    GPSProfissaoDB.farmVisto = GPSProfissaoDB.farmVisto or {}
+    return GPSProfissaoDB.farmVisto
+end
+
+----------------------------------------------------------------------
+-- Aprende com o saque (você)
+----------------------------------------------------------------------
+
+local contados = {}          -- corpos já contados (para não contar duas vezes ao reabrir)
+local filaRede = {}          -- [npc] = { abates = n, itens = {[id] = q} } a enviar
+local function NpcDoGuid(guid)
+    if not guid or not tostring(guid):find("^Creature") then return nil end
+    local _, _, _, _, _, id = strsplit("-", guid)
+    return tonumber(id)
+end
+
+local function Somar(npc, abates, itens, nome, mapa, x, y)
+    local v = Visto()[npc] or { abates = 0, itens = {} }
+    v.abates = v.abates + abates
+    for id, q in pairs(itens) do v.itens[id] = (v.itens[id] or 0) + q end
+    if nome and nome ~= "" then v.nome = nome end
+    if mapa then v.mapa, v.x, v.y = mapa, x, y end
+    v.t = GPS:Agora()
+    Visto()[npc] = v
+end
+
+local antigoLoot = GPS.LOOT_READY
+function GPS:LOOT_READY(...)
+    if antigoLoot then antigoLoot(self, ...) end
+    if not GetNumLootItems or not GetLootSourceInfo then return end
+    local porNpc = {}
+    for slot = 1, GetNumLootItems() do
+        local link = GetLootSlotLink and GetLootSlotLink(slot)
+        local id = link and tonumber(link:match("item:(%d+)"))
+        local fontes = { GetLootSourceInfo(slot) }
+        for i = 1, #fontes, 2 do
+            local guid, q = fontes[i], fontes[i + 1] or 1
+            local npc = NpcDoGuid(guid)
+            if npc then
+                porNpc[guid] = porNpc[guid] or { npc = npc, itens = {} }
+                if id then porNpc[guid].itens[id] = (porNpc[guid].itens[id] or 0) + q end
+            end
+        end
+    end
+    local mapa, x, y = self:PosicaoJogador()
+    for guid, d in pairs(porNpc) do
+        if not contados[guid] then
+            contados[guid] = true
+            local nome = UnitGUID("target") == guid and UnitName("target") or nil
+            Somar(d.npc, 1, d.itens, nome, mapa, x, y)
+            local f = filaRede[d.npc] or { abates = 0, itens = {}, nome = nome, mapa = mapa }
+            f.abates = f.abates + 1
+            for id, q in pairs(d.itens) do f.itens[id] = (f.itens[id] or 0) + q end
+            filaRede[d.npc] = f
+        end
+    end
+end
+
+----------------------------------------------------------------------
+-- Rede: o que a guilda saqueia soma com o seu
+----------------------------------------------------------------------
+
+local function MandarFarm()
+    if GPSProfissaoDB.semPrecosRede or not GPS.EnviarParaRede then wipe(filaRede); return end
+    for npc, f in pairs(filaRede) do
+        local partes = { B36(npc), B36(f.mapa or 0), B36(f.abates) }
+        for id, q in pairs(f.itens) do table.insert(partes, B36(id) .. "-" .. B36(q)) end
+        if f.nome and not (GPS.FARM and GPS.FARM[npc]) then
+            table.insert(partes, "n" .. f.nome:gsub("[^%w ]", ""):gsub(" ", "_"))
+        end
+        local msg = "F:" .. table.concat(partes, ".")
+        if #msg <= 240 then GPS:EnviarParaRede(msg, true) end
+    end
+    wipe(filaRede)
+end
+if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(120, function() pcall(MandarFarm) end) end
+
+function GPS:ReceberFarm(msg)
+    local corpo = msg:match("^F:(.+)$")
+    if not corpo then return end
+    local campos = {}
+    for c in corpo:gmatch("[^%.]+") do table.insert(campos, c) end
+    local npc, mapa, abates = tonumber(campos[1] or "", 36), tonumber(campos[2] or "", 36), tonumber(campos[3] or "", 36)
+    if not npc or not abates or abates <= 0 or abates > 500 then return end
+    local itens, nome = {}, nil
+    for i = 4, #campos do
+        local id, q = campos[i]:match("^(%w+)%-(%w+)$")
+        id, q = tonumber(id or "", 36), tonumber(q or "", 36)
+        if id and q then itens[id] = q end
+        local n = campos[i]:match("^n(.+)$")
+        if n then nome = n:gsub("_", " ") end
+    end
+    Somar(npc, abates, itens, nome, (mapa and mapa > 0) and mapa or nil)
+end
+
+local antigoMensagem = GPS.MensagemPrecos
+function GPS:MensagemPrecos(msg, canal, remetente)
+    if msg and msg:sub(1, 2) == "F:" then
+        if not remetente or Ambiguate(remetente, "short") == UnitName("player") then return end
+        if canal == "CHANNEL" or not self:Confiavel(remetente, canal) then return end -- só guilda e amigos
+        if self.PodeOuvir and not self:PodeOuvir(remetente, canal) then return end
+        return self:ReceberFarm(msg)
+    end
+    return antigoMensagem(self, msg, canal, remetente)
+end
+
+----------------------------------------------------------------------
+-- Conta
+----------------------------------------------------------------------
+
+-- Quanto você recebe por unidade (leilão sem a taxa, ou vendedor, o que pagar mais)
+local function ValorUnit(id)
+    local venda = select(11, GetItemInfo(id)) or 0
+    local p, _, tipo = GPS:Preco(id)
+    local leilao = p and math.floor(p * CORTE_LEILAO) or 0
+    if leilao > venda then return leilao, "leilão", tipo ~= "scan" end
+    if venda > 0 then return venda, "vendedor", false end
+    return 0
+end
+
+function GPS:AnalisarFarm(npc)
+    local db, v = self.FARM and self.FARM[npc], Visto()[npc]
+    if not db and not v then return nil end
+    local a = { npc = npc, drops = {}, valor = 0 }
+    if db then a.nome, a.lo, a.hi, a.mapaMundo, a.wx, a.wy, a.spawns = db[1], db[2], db[3], db[4], db[5], db[6], db[7] end
+    if v and v.nome then a.nome = a.nome or v.nome end
+    a.nome = a.nome or ("NPC " .. npc)
+    a.visto = v and v.abates or 0
+    local usarVisto = v and v.abates >= MIN_ABATES_VISTOS
+    local fonte = {}
+    if usarVisto then
+        for id, q in pairs(v.itens) do fonte[id] = q / v.abates * 100 end   -- unidades a cada 100 abates
+    elseif db then
+        for i = 8, #db do
+            local d = db[i]
+            fonte[d[1]] = d[2] * d[3]                                       -- chance% × quantidade média
+        end
+    end
+    for id, por100 in pairs(fonte) do
+        local unit, onde, est = ValorUnit(id)
+        if unit > 0 and por100 > 0 then
+            local valor = por100 * unit
+            table.insert(a.drops, { id = id, por100 = por100, unit = unit, onde = onde, valor = valor, estimado = est })
+            a.valor = a.valor + valor
+            if est then a.estimado = true end
+        end
+    end
+    table.sort(a.drops, function(x, y) return x.valor > y.valor end)
+    a.fonte = usarVisto and "visto" or "jogo"
+    a.porHora = a.valor * ABATES_POR_HORA / 100
+    -- onde fica
+    if v and v.mapa and v.x then
+        a.ponto = { mapa = v.mapa, x = v.x, y = v.y }
+        a.zona = self:NomeZona(v.mapa)
+    elseif db then
+        a.zona = self:ZonaDoMundo(db[4], db[5], db[6])
+    end
+    return a
+end
+
+local cacheFarm = {}
+function GPS:OndeFarmar(soMeuNivel)
+    local chave = soMeuNivel and "n" or "t"
+    local c = cacheFarm[chave]
+    if c and GetTime() - c.t < 5 then return c.lista end
+    local lista = self:CalcularOndeFarmar(soMeuNivel)
+    cacheFarm[chave] = { t = GetTime(), lista = lista }
+    return lista
+end
+
+function GPS:CalcularOndeFarmar(soMeuNivel)
+    local nivel = UnitLevel("player") or 60
+    local npcs = {}
+    for npc in pairs(self.FARM or {}) do npcs[npc] = true end
+    for npc in pairs(Visto()) do npcs[npc] = true end
+    local lista = {}
+    for npc in pairs(npcs) do
+        local db = self.FARM and self.FARM[npc]
+        local ok = true
+        if soMeuNivel and db then ok = db[3] >= nivel - 10 and db[2] <= nivel + 2 end
+        if ok then
+            local a = self:AnalisarFarm(npc)
+            if a and a.valor > 0 then table.insert(lista, a) end
+        end
+    end
+    table.sort(lista, function(x, y) return x.valor > y.valor end)
+    while #lista > 60 do table.remove(lista) end
+    return lista
+end
+
+----------------------------------------------------------------------
+-- Janela "Onde farmar"
+----------------------------------------------------------------------
+
+local LARGURA_F, LINHAS_F, ALT_F = 690, 11, 28
+local COLS = { { "Monstro", 190 }, { "Zona", 120 }, { "A cada 100", 86 }, { "Por hora*", 80 }, { "Melhores drops", 150 } }
+local function Cinza(t) return "|cff999999" .. t .. "|r" end
+
+local function CriarJanela()
+    local UI = GPS.UI
+    local COR, M = UI.Cores(), 12
+    local j = UI.CriarJanela("GPSProfissaoFarm", LARGURA_F, "Onde farmar")
+    j:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
+    j.fechar:SetScript("OnClick", function() j:Hide() end)
+
+    j.sub = UI.Texto(j, "GameFontHighlightSmall", LARGURA_F - 2 * M - 170)
+    j.sub:SetPoint("TOPLEFT", M, -42)
+    if j.sub.SetWordWrap then j.sub:SetWordWrap(false) end
+    j.nivel = CreateFrame("CheckButton", nil, j, "UICheckButtonTemplate")
+    j.nivel:SetSize(22, 22)
+    j.nivel:SetPoint("TOPRIGHT", -M - 130, -38)
+    j.nivel.texto = UI.Texto(j, "GameFontHighlightSmall")
+    j.nivel.texto:SetPoint("LEFT", j.nivel, "RIGHT", 2, 0)
+    j.nivel.texto:SetText("Só no meu nível")
+    j.nivel:SetScript("OnClick", function(b) GPS.farmSoNivel = b:GetChecked() and true or false; GPS.farmPagina = 0; GPS:AtualizarFarm() end)
+
+    j.cab = UI.EstiloCabecalho(UI.Caixa(j, COR.cartao, COR.bordaCartao))
+    j.cab:SetPoint("TOPLEFT", M, -64)
+    j.cab:SetSize(LARGURA_F - 2 * M, 20)
+    local x = 8
+    for _, c in ipairs(COLS) do
+        local t = UI.Texto(j.cab, "GameFontNormalSmall")
+        t:SetPoint("LEFT", x, 0)
+        t:SetText(c[1])
+        x = x + c[2]
+    end
+
+    j.linhas = {}
+    for i = 1, LINHAS_F do
+        local l = CreateFrame("Button", nil, j)
+        l:SetSize(LARGURA_F - 2 * M, ALT_F)
+        l:SetPoint("TOPLEFT", M, -86 - (i - 1) * ALT_F)
+        l.fundo = l:CreateTexture(nil, "BACKGROUND")
+        l.fundo:SetAllPoints()
+        l.fundo:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.04 or 0)
+        l:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        l.cols = {}
+        local cx = 8
+        for c, col in ipairs(COLS) do
+            local t = UI.Texto(l, c == 1 and "GameFontHighlight" or "GameFontHighlightSmall")
+            t:SetPoint("LEFT", cx, 0)
+            t:SetWidth(col[2] - 6)
+            t:SetJustifyH("LEFT")
+            if t.SetWordWrap then t:SetWordWrap(false) end
+            l.cols[c] = t
+            cx = cx + col[2]
+        end
+        l.icones = {}
+        for k = 1, 3 do
+            local ic = l:CreateTexture(nil, "ARTWORK")
+            ic:SetSize(18, 18)
+            ic:SetPoint("LEFT", l.cols[5], "LEFT", (k - 1) * 48, 0)
+            ic:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            local tx = l:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            tx:SetPoint("LEFT", ic, "RIGHT", 2, 0)
+            l.icones[k] = { ic, tx }
+        end
+        l.ir = UI.Botao(l, "Ir", 44, 20)
+        l.ir:SetPoint("RIGHT", -4, 0)
+        l:SetScript("OnEnter", function(s) if s.a then GPS:TooltipFarm(s, s.a) end end)
+        l:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        j.linhas[i] = l
+    end
+    j:EnableMouseWheel(true)
+    j:SetScript("OnMouseWheel", function(_, d)
+        GPS.farmPagina = math.max(0, (GPS.farmPagina or 0) - d)
+        GPS:AtualizarFarm()
+    end)
+    j.rodape = UI.Texto(j, "GameFontDisableSmall", LARGURA_F - 2 * M - 80)
+    j.rodape:SetPoint("TOPLEFT", j.linhas[LINHAS_F], "BOTTOMLEFT", 0, -6)
+    j.rodape:SetText("*Por hora = uns 90 monstros por hora. Valor = o que você recebe: leilão sem a taxa de 5% (ou vendedor). "
+        .. "Os drops que você e a guilda saqueiam de verdade substituem os dados do jogo depois de 15 abates. "
+        .. "|cffffd100~|r = preço estimado (faça um scan). Clique em \"Ir\" para marcar no mapa.")
+    j.pagina = UI.Texto(j, "GameFontDisableSmall")
+    j.pagina:SetPoint("TOPRIGHT", j.linhas[LINHAS_F], "BOTTOMRIGHT", 0, -6)
+    j:SetHeight(86 + LINHAS_F * ALT_F + 6 + math.ceil(j.rodape:GetStringHeight()) + 14)
+    j:Hide()
+    return j
+end
+
+function GPS:TooltipFarm(dono, a)
+    GameTooltip:SetOwner(dono, "ANCHOR_RIGHT")
+    GameTooltip:AddLine(a.nome, 1, 0.82, 0)
+    if a.lo then GameTooltip:AddLine(string.format("Nível %s  •  %s", a.lo == a.hi and a.lo or (a.lo .. "-" .. a.hi), a.zona or "?"), 1, 1, 1) end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine("A cada 100 abates:", 1, 0.82, 0)
+    for _, d in ipairs(a.drops) do
+        local nome = GetItemInfo(d.id) or ("Item " .. d.id)
+        GameTooltip:AddDoubleLine(string.format("  %.0fx %s  |cff999999(%s %s cada)|r", d.por100, nome, d.onde, GPS:Ouro(d.unit)),
+            (d.estimado and "~" or "") .. GPS:Ouro(math.floor(d.valor)), 1, 1, 1, 1, 1, 1)
+    end
+    GameTooltip:AddDoubleLine("Total a cada 100", GPS:Ouro(math.floor(a.valor)), 1, 0.82, 0, 1, 1, 1)
+    GameTooltip:AddLine(" ")
+    if a.fonte == "visto" then
+        GameTooltip:AddLine(string.format("|cff4dff66Drops vistos de verdade em %d abates (você e a guilda).|r", a.visto), 1, 1, 1, true)
+    else
+        GameTooltip:AddLine(Cinza(string.format("Chances dos dados do jogo%s. Depois de 15 abates o addon usa o que cair de verdade.",
+            a.visto > 0 and (" (já vistos " .. a.visto .. " abates)") or "")), 1, 1, 1, true)
+    end
+    GameTooltip:Show()
+end
+
+function GPS:AtualizarFarm()
+    local j = self.janelaFarm
+    if not j or not j:IsShown() then return end
+    if self.farmSoNivel == nil then self.farmSoNivel = true end
+    j.nivel:SetChecked(self.farmSoNivel)
+    local lista = self:OndeFarmar(self.farmSoNivel)
+    if #lista == 0 then
+        j.sub:SetText("Ainda sem preços para os materiais. Faça um scan na Casa de Leilões (ou espere os preços da guilda).")
+    else
+        j.sub:SetText(string.format("Melhor agora: |cffffd100%s|r (%s) — |cff4dff66%s a cada 100 abates|r",
+            lista[1].nome, lista[1].zona or "?", self:Ouro(math.floor(lista[1].valor))))
+    end
+    local pag = self.farmPagina or 0
+    local maxPag = math.max(0, #lista - LINHAS_F)
+    if pag > maxPag then pag = maxPag; self.farmPagina = pag end
+    for i, l in ipairs(j.linhas) do
+        local a = lista[i + pag]
+        l.a = a
+        if a then
+            local nivel = a.lo and (a.lo == a.hi and (" |cff999999" .. a.lo .. "|r") or (" |cff999999" .. a.lo .. "-" .. a.hi .. "|r")) or ""
+            l.cols[1]:SetText(a.nome .. nivel .. (a.fonte == "visto" and " |cff4dff66*|r" or ""))
+            l.cols[2]:SetText(a.zona or Cinza("?"))
+            local est = a.estimado and "|cffffd100~|r" or ""
+            l.cols[3]:SetText(est .. "|cff4dff66" .. self:Ouro(math.floor(a.valor)) .. "|r")
+            l.cols[4]:SetText(est .. self:Ouro(math.floor(a.porHora)))
+            l.cols[5]:SetText("")
+            for k = 1, 3 do
+                local d = a.drops[k]
+                local ic, tx = l.icones[k][1], l.icones[k][2]
+                if d then
+                    local icone = select(10, GetItemInfo(d.id)) or (C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(d.id))
+                    ic:SetTexture(icone or 134400); ic:Show()
+                    tx:SetText(d.por100 >= 100 and string.format("%.0f", d.por100 / 100) .. "x" or string.format("%d%%", math.floor(d.por100 + 0.5)))
+                    tx:Show()
+                else
+                    ic:Hide(); tx:Hide()
+                end
+            end
+            local ponto = a.ponto or (a.mapaMundo and self:PontoDoMundo(a.mapaMundo, a.wx, a.wy))
+            if ponto then
+                l.ir:Enable()
+                l.ir:SetScript("OnClick", function()
+                    ponto.nome = a.nome
+                    GPS:MarcarNoMapa(ponto)
+                end)
+            else
+                l.ir:Disable()
+            end
+            l:Show()
+        else
+            l:Hide()
+        end
+    end
+    j.pagina:SetText(#lista > LINHAS_F and string.format("%d-%d de %d", pag + 1, math.min(pag + LINHAS_F, #lista), #lista) or "")
+end
+
+function GPS:AbrirFarm()
+    if not self.UI then return end
+    self.janelaFarm = self.janelaFarm or CriarJanela()
+    self.farmPagina = 0
+    self.janelaFarm:Show()
+    self:AtualizarFarm()
+end

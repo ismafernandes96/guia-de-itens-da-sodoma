@@ -1,0 +1,411 @@
+-- GPS de Profissão: inventário (bolsa + banco) e finanças da rota
+-- 1) Guarda o conteúdo do banco toda vez que você o abre (fica salvo entre sessões).
+-- 2) GPS:Quantidade(id) = bolsa + banco, usado na rota, no guia e nos conselhos.
+-- 3) Calcula quanto custa terminar a rota e, se faltar ouro, o que vender (bolsa e banco).
+
+local ADDON, GPS = ...
+local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
+
+local CORTE_LEILAO = 0.95
+
+----------------------------------------------------------------------
+-- Containers do banco (cliente clássico e moderno)
+----------------------------------------------------------------------
+
+local function ContainersDoBanco()
+    local lista, visto = {}, {}
+    local function add(b)
+        if b and not visto[b] then visto[b] = true; table.insert(lista, b) end
+    end
+    local E = Enum and Enum.BagIndex
+    add((E and E.Bank) or BANK_CONTAINER or -1)
+    if E then
+        for i = 1, 7 do add(E["BankBag_" .. i]) end
+        for i = 1, 6 do add(E["CharacterBankTab_" .. i]) end
+    end
+    local primeira = (NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4) + 1
+    for i = primeira, primeira + (NUM_BANKBAGSLOTS or 6) - 1 do add(i) end
+    return lista
+end
+
+local function Char()
+    GPSProfissaoChar = GPSProfissaoChar or {}
+    return GPSProfissaoChar
+end
+
+function GPS:LerBanco()
+    if not self.bancoAberto or not self.LerContainers then return end
+    local ok, todos = pcall(self.LerContainers, ContainersDoBanco(), true)
+    local ok2, livres = pcall(self.LerContainers, ContainersDoBanco(), false)
+    if not ok or not ok2 then return end
+    local c = Char()
+    c.banco, c.bancoLivre, c.bancoEm = todos, livres, time()
+end
+
+function GPS:BancoConhecido()
+    return Char().bancoEm ~= nil
+end
+
+-- Quantos você tem: bolsa (ao vivo) + banco (ao vivo se aberto, senão a última foto)
+function GPS:Quantidade(id)
+    if not id then return 0 end
+    local bolsa = GetItemCount(id, false) or 0
+    local banco = (Char().banco or {})[id] or 0
+    local nativo = GetItemCount(id, true) or 0  -- o cliente às vezes já sabe do banco
+    return math.max(bolsa + banco, nativo)
+end
+
+function GPS:QuantidadeNoBanco(id)
+    return (Char().banco or {})[id] or 0
+end
+
+-- { [id] = { bolsa = n, banco = m } } só com itens que dá para vender (não vinculados)
+function GPS:ItensDoPersonagem()
+    local res = {}
+    for id, n in pairs(self.ItensNasBolsas and self.ItensNasBolsas() or {}) do
+        res[id] = { bolsa = n, banco = 0 }
+    end
+    for id, n in pairs(Char().bancoLivre or {}) do
+        res[id] = res[id] or { bolsa = 0, banco = 0 }
+        res[id].banco = n
+    end
+    return res
+end
+
+----------------------------------------------------------------------
+-- Eventos do banco
+----------------------------------------------------------------------
+
+function GPS:BANKFRAME_OPENED()
+    self.bancoAberto = true
+    self:LerBanco()
+    self:Atualizar()
+end
+
+function GPS:BANKFRAME_CLOSED()
+    -- não relê aqui: com o banco fechado o jogo pode devolver slots vazios
+    self.bancoAberto = false
+    self:Atualizar()
+end
+
+function GPS:PLAYERBANKSLOTS_CHANGED()
+    self:LerBanco()
+    self:Atualizar()
+end
+
+function GPS:BAG_UPDATE_DELAYED()
+    if self.InvalidarVendas then self:InvalidarVendas() end
+    if self.bancoAberto then self:LerBanco() end
+    self:Atualizar()
+end
+
+local function Tipo(nome, padrao)
+    return (Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType[nome]) or padrao
+end
+
+function GPS:PLAYER_INTERACTION_MANAGER_FRAME_SHOW(tipo)
+    if tipo == Tipo("Banker") then self:BANKFRAME_OPENED() end
+    if tipo == Tipo("Auctioneer", 21) and not self.leilaoAberto then self:AUCTION_HOUSE_SHOW() end
+end
+
+function GPS:PLAYER_INTERACTION_MANAGER_FRAME_HIDE(tipo)
+    if tipo == Tipo("Banker") and self.bancoAberto then self:BANKFRAME_CLOSED() end
+    if tipo == Tipo("Auctioneer", 21) and self.leilaoAberto then self:AUCTION_HOUSE_CLOSED() end
+end
+
+for _, ev in ipairs({ "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED",
+    "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" }) do
+    pcall(GPS.eventos.RegisterEvent, GPS.eventos, ev)
+end
+
+----------------------------------------------------------------------
+-- O que vender (bolsa + banco), guardando o que as rotas ainda usam
+----------------------------------------------------------------------
+
+-- Quanto as rotas ainda usam de cada item (guardado por 5 s: esta conta é pesada)
+local cachePrecisa, cachePrecisaEm = {}, 0
+local function PrecisaNasRotas(id)
+    if GetTime() - cachePrecisaEm > 5 then wipe(cachePrecisa); cachePrecisaEm = GetTime() end
+    if cachePrecisa[id] then return cachePrecisa[id] end
+    local total = 0
+    for _, u in ipairs(GPS.UsoNasRotas and GPS:UsoNasRotas(id) or {}) do total = total + (u.precisa or 0) end
+    cachePrecisa[id] = total
+    return total
+end
+
+-- Regras do "Vender hoje" (só entra o que dá lucro com certeza):
+-- 1) Preço de um scan recente (até 8 h). Média, Auctionator ou scan antigo não valem.
+-- 2) Preço de venda = o anúncio mais barato de agora menos 1 cobre (para vender de verdade).
+-- 3) Já descontados os 5% do leilão e o depósito (que você perde se não vender),
+--    tem que render mais do que vender no vendedor.
+-- 4) Separa por origem: dropado/criado (custo zero) sempre pode; comprado só se o leilão
+--    pagar mais do que você pagou; sem origem conhecida, mais do que o vendedor cobra.
+-- 5) Se o preço está 25% ou mais abaixo do normal, espera (não vende na baixa).
+-- 6) O que as suas rotas de profissão ainda usam fica guardado.
+local FRESCO = 8 * 3600
+local DEPOSITO = 0.60   -- estimativa alta do depósito (anúncio de 24 h), em fração do preço do vendedor
+local BAIXA = 0.75
+
+function GPS:PrecoDeVendaSeguro(id)
+    local p = GPSProfissaoDB.precos and GPSProfissaoDB.precos[id]
+    if not p or not p.min or not p.t then return nil, "sem scan" end
+    if self:Agora() - p.t > FRESCO then return nil, "scan antigo" end
+    local unit = math.min(p.min, p.b or p.min) - 1
+    if unit <= 0 then return nil, "sem scan" end
+    return unit
+end
+
+-- A lista é guardada por 2 s (abas, tabela e painel pedem várias vezes seguidas)
+local cacheVendas, cacheVendasEm = nil, 0
+function GPS:InvalidarVendas() cacheVendas = nil end
+function GPS:VendasDoInventario(n)
+    if not cacheVendas or GetTime() - cacheVendasEm > 2 then
+        cacheVendas, cacheVendasEm = self:CalcularVendas(), GetTime()
+    end
+    local lista = cacheVendas
+    if not n then return lista end
+    local res = {}
+    for i = 1, math.min(n, #lista) do res[i] = lista[i] end
+    return res
+end
+
+function GPS:CalcularVendas()
+    local lista, fora = {}, {}
+    for id, q in pairs(self:ItensDoPersonagem()) do
+        local qtd = q.bolsa + q.banco
+        local _, _, qualidade, _, _, _, _, _, _, _, venda = GetItemInfo(id)
+        venda = venda or 0
+        local sobra = qtd - PrecisaNasRotas(id)
+        if sobra > 0 then
+            local doBanco = math.max(0, sobra - q.bolsa)
+            local vendedor = venda * sobra
+            local item = { id = id, qtd = sobra, vendedor = vendedor, banco = doBanco, bolsa = sobra - doBanco }
+            local unit, motivo = self:PrecoDeVendaSeguro(id)
+            if unit then
+                local recebeUnit = math.floor(unit * CORTE_LEILAO)
+                -- depósito: 60% do preço do vendedor (anúncio de 24 h), no mínimo 1 cobre por anúncio.
+                -- Ele volta quando o item vende; aqui conta como custo para nunca dar prejuízo se expirar.
+                local depositoUnit = math.max(1, math.floor(venda * DEPOSITO))
+                local liquidoUnit = recebeUnit - depositoUnit
+                local normal = self.PrecoNormal and self:PrecoNormal(id)
+                local precoVendedor = self.PrecoDeCompra and self:PrecoDeCompra(id)
+                if liquidoUnit <= venda then
+                    motivo = nil -- o vendedor paga igual ou mais: cai na regra dos itens cinza abaixo
+                elseif normal and unit < normal * BAIXA then
+                    motivo = "preço abaixo do normal, espere subir"
+                else
+                    -- Separa por origem. O que as rotas usam sai primeiro dos comprados.
+                    local o = self.OrigemDoItem and self:OrigemDoItem(id)
+                        or { gratis = 0, comprado = 0, desconhecido = qtd, tem = qtd }
+                    local comp, cria, desc, gratis = o.comprado, o.criado or 0, o.desconhecido, o.gratis
+                    local reserva = qtd - sobra
+                    local function Tirar(n) local t = math.min(n, reserva); reserva = reserva - t; return n - t end
+                    comp = Tirar(comp); cria = Tirar(cria); desc = Tirar(desc); gratis = Tirar(gratis)
+                    -- não passa do que dá para vender (itens vinculados ficam de fora)
+                    local excesso = comp + cria + desc + gratis - sobra
+                    local function Cortar(n) local t = math.min(n, math.max(0, excesso)); excesso = excesso - t; return n - t end
+                    comp = Cortar(comp); desc = Cortar(desc); cria = Cortar(cria); gratis = Cortar(gratis)
+
+                    -- Comprado: só se o leilão pagar mais do que você pagou
+                    local custoComp = o.custoUnit or precoVendedor
+                    local okComp = comp > 0 and (not custoComp or liquidoUnit > custoComp)
+                    -- Criado: só se o leilão pagar mais do que os materiais valiam
+                    local custoCria = o.custoCriado or 0
+                    local okCria = cria > 0 and liquidoUnit > custoCria
+                    -- Sem origem conhecida (itens de antes do addon anotar, correio, troca):
+                    --   vendido por vendedor -> tem que passar o preço do vendedor;
+                    --   conhecido como drop/coleta (seu ou da rede) -> conta como de graça;
+                    --   nenhum dos dois -> pode ter sido comprado no leilão: fica de fora.
+                    local dropavel = self.ItemDropavel and self:ItemDropavel(id)
+                    local okDesc, motivoDesc = false, nil
+                    if desc > 0 then
+                        if precoVendedor then
+                            okDesc = liquidoUnit > precoVendedor
+                            motivoDesc = string.format("%d sem origem conhecida: o vendedor vende por %s, o leilão paga %s",
+                                desc, self:Ouro(precoVendedor), self:Ouro(recebeUnit))
+                        elseif dropavel then
+                            okDesc = true
+                        else
+                            motivoDesc = string.format("%d sem origem conhecida: pode ter sido comprado no leilão", desc)
+                        end
+                    end
+                    local vGratis = gratis
+                    local vComp = okComp and comp or 0
+                    local vCria = okCria and cria or 0
+                    local vDesc = okDesc and desc or 0
+                    local vender = vGratis + vComp + vCria + vDesc
+
+                    -- O que ficou de fora para não dar prejuízo
+                    if comp > 0 and not okComp then
+                        table.insert(fora, { id = id, motivo = string.format("%d comprado%s: pagou %s, o leilão paga %s",
+                            comp, comp > 1 and "s" or "", self:Ouro(custoComp), self:Ouro(recebeUnit)) })
+                    end
+                    if cria > 0 and not okCria then
+                        table.insert(fora, { id = id, motivo = string.format("%d criado%s: os materiais valem %s, o leilão paga %s",
+                            cria, cria > 1 and "s" or "", self:Ouro(custoCria), self:Ouro(recebeUnit)) })
+                    end
+                    if desc > 0 and not okDesc and motivoDesc then
+                        table.insert(fora, { id = id, motivo = motivoDesc })
+                    end
+
+                    -- Voltou do leilão sem vender há pouco (expirou): ninguém comprou por esse preço.
+                    -- Só volta para a lista quando os scans mostrarem que esse item está vendendo.
+                    local enc = self.Encalhou and self:Encalhou(id, 24)
+                    local porDia = self.VendaPorDia and self:VendaPorDia(id)
+                    if vender > 0 and enc and not (porDia and porDia >= 1) then
+                        table.insert(fora, { id = id, motivo = string.format("%d voltou do leilão sem vender há %dh: espere os scans mostrarem vendas",
+                            enc.n, math.max(1, math.floor((time() - enc.t) / 3600))) })
+                        vender = 0
+                    end
+                    if vender > 0 then
+                        local doBancoV = math.min(item.banco, vender)
+                        item.qtd, item.banco, item.bolsa = vender, doBancoV, vender - doBancoV
+                        item.vendedor = venda * vender
+                        item.onde, item.unit = "leilao", unit
+                        item.leilao = recebeUnit * vender
+                        item.valor = item.leilao
+                        item.gratis, item.comprados, item.criados, item.desconhecidos = vGratis, vComp, vCria, vDesc
+                        -- ganho: o que é de graça rende tudo; o resto rende o que passa do custo
+                        item.ganho = recebeUnit * vGratis + (recebeUnit - (custoComp or 0)) * vComp
+                            + (recebeUnit - custoCria) * vCria + (recebeUnit - (precoVendedor or 0)) * vDesc
+                        item.custo = (vComp > 0 and custoComp) or (vCria > 0 and custoCria > 0 and custoCria)
+                            or (vDesc > 0 and precoVendedor) or nil
+                        item.alta = self.EmAlta and self:EmAlta(id)
+                        item.origemTexto = self.TextoOrigem and self:TextoOrigem(o)
+                        table.insert(lista, item)
+                        motivo = false
+                    elseif not (comp > 0 or desc > 0 or cria > 0) then
+                        motivo = nil
+                    else
+                        motivo = "registrado acima" -- já foi para a lista "de fora"
+                    end
+                end
+            end
+            if motivo ~= false then
+                if qualidade == 0 and vendedor > 0 then
+                    -- itens cinza: vender no vendedor é sempre lucro
+                    item.onde, item.valor, item.leilao = "vendedor", vendedor, 0
+                    table.insert(lista, item)
+                elseif motivo and motivo ~= "sem scan" and motivo ~= "scan antigo" and motivo ~= "registrado acima" then
+                    table.insert(fora, { id = id, motivo = motivo })
+                end
+            end
+        end
+    end
+    table.sort(lista, function(a, b)
+        if (a.alta and true or false) ~= (b.alta and true or false) then return a.alta and true or false end
+        return a.valor > b.valor
+    end)
+    self.vendasDeFora = fora
+    return lista
+end
+
+-- Quanto dá para juntar vendendo o que sobra
+function GPS:ValorVendavel()
+    local total, doBanco = 0, 0
+    for _, it in ipairs(self:VendasDoInventario()) do
+        total = total + it.valor
+        if it.banco > 0 then doBanco = doBanco + math.floor(it.valor * it.banco / it.qtd) end
+    end
+    return total, doBanco
+end
+
+----------------------------------------------------------------------
+-- Finanças: quanto custa terminar a rota com o que você já tem
+----------------------------------------------------------------------
+
+-- Minérios que você tem e que viram esta barra
+local function TemContandoMinerio(id)
+    local tem = GPS:Quantidade(id)
+    for minerio, barra in pairs(GPS.FUNDIR or {}) do
+        if barra == id then tem = tem + GPS:Quantidade(minerio) end
+    end
+    return tem
+end
+
+local function PrecoDeCompra(def, id)
+    local preco = GPS:Preco(id)
+    if preco then return preco, "leilao" end
+    if def.suprimentos and def.suprimentos[id] then
+        local venda = select(11, GetItemInfo(id))
+        if venda and venda > 0 then return venda * 4, "vendedor" end  -- vendedor cobra ~4x
+    end
+    return nil
+end
+
+function GPS:FinancasDaRota(chave)
+    local def = chave and self.profissoes[chave]
+    if not def then return nil end
+    local skills = self:LerSkills()
+    local idx = self:EtapaAtual(chave, skills)
+    local res = { custo = 0, semPreco = 0, falta = {}, ouro = GetMoney() or 0, temTudo = true }
+    if not idx then return res end
+
+    local precisa, nomes = {}, {}
+    for i = idx, #def.etapas do
+        local e = def.etapas[i]
+        if e.tipo == "craftar" then
+            local crafts = (i == idx) and self:CraftsRestantes(e, skills[chave]) or (e.qtd or 0)
+            for _, r in ipairs(e.reagentes or {}) do
+                precisa[r.id] = (precisa[r.id] or 0) + r.qtd * crafts
+                nomes[r.id] = r.nome
+            end
+        elseif e.tipo == "treinar" and e.guia and e.guia.itens then
+            for _, it in ipairs(e.guia.itens) do
+                precisa[it.id] = (precisa[it.id] or 0) + it.qtd
+                nomes[it.id] = it.nome
+            end
+        end
+    end
+
+    for id, qtd in pairs(precisa) do
+        local falta = qtd - TemContandoMinerio(id)
+        if falta > 0 then
+            res.temTudo = false
+            local unit, fonte = PrecoDeCompra(def, id)
+            local item = { id = id, nome = nomes[id], qtd = falta, unit = unit, fonte = fonte }
+            if unit then
+                item.total = unit * falta
+                res.custo = res.custo + item.total
+            else
+                res.semPreco = res.semPreco + 1
+            end
+            table.insert(res.falta, item)
+        end
+    end
+    table.sort(res.falta, function(a, b) return (a.total or 0) > (b.total or 0) end)
+    return res
+end
+
+-- Texto curto para o painel (nil se não houver nada a dizer)
+function GPS:TextoFinancas(chave)
+    local f = self:FinancasDaRota(chave)
+    if not f then return nil end
+    local linhas, faltaOuro = {}, false
+    if f.temTudo then
+        table.insert(linhas, "|cff4dff66Você já tem todo o material da rota|r (bolsa + banco).")
+    elseif f.custo > 0 then
+        table.insert(linhas, string.format("Comprar o que falta até o fim: ~%s  |cff999999•|r  Você tem %s",
+            self:Ouro(f.custo), self:Ouro(f.ouro)))
+        if f.ouro < f.custo then
+            faltaOuro = true
+            local total, doBanco = self:ValorVendavel()
+            local txt = string.format("|cffff6655Faltam ~%s.|r", self:Ouro(f.custo - f.ouro))
+            if total > 0 then
+                txt = txt .. string.format(" Vendendo o que sobra você junta ~%s", self:Ouro(total))
+                if doBanco > 0 then txt = txt .. string.format(" (|cff66bbff%s está no banco|r)", self:Ouro(doBanco)) end
+                txt = txt .. "."
+            end
+            table.insert(linhas, txt)
+        end
+    end
+    if f.semPreco > 0 then
+        table.insert(linhas, string.format("|cff999999%d material(is) sem preço — faça um scan.|r", f.semPreco))
+    end
+    if not self:BancoConhecido() then
+        table.insert(linhas, "|cff999999Abra o banco uma vez para eu contar o que está lá.|r")
+    end
+    if #linhas == 0 then return nil end
+    return table.concat(linhas, "\n"), faltaOuro
+end
