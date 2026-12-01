@@ -53,6 +53,11 @@ local function LinhasDoItem(id)
     return linhas
 end
 
+function GPS:LinhasDaDicaDoItem(id)
+    local ok, l = pcall(LinhasDoItem, id)
+    return ok and l or {}
+end
+
 -- Reconhece a ordem: { produto, nivel, prof }  (nil se não for uma ordem)
 local cacheOrdem = {}
 function GPS:Ordem(id)

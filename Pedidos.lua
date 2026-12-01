@@ -384,10 +384,10 @@ end
 local function MostrarLinha(l, p, meu)
     local nome, _, q, _, _, _, _, _, _, icone = GetItemInfo(p.item)
     l.p = p
-    l.icone:SetTexture(icone or 134400)
+    l.icone:SetTexture(icone or GPS:IconeItem(p.item))
     local r, g, b = 1, 1, 1
     if GetItemQualityColor and q then r, g, b = GetItemQualityColor(q) end
-    l.nome:SetText(string.format("%dx %s", p.qtd, nome or ("Item " .. p.item)))
+    l.nome:SetText(string.format("%dx %s", p.qtd, nome or GPS:NomeDoItem(p.item)))
     l.nome:SetTextColor(r, g, b)
     local preco = (p.preco or 0) > 0 and (GPS:Ouro(p.preco) .. " cada") or "a combinar"
     if meu then

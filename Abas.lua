@@ -48,6 +48,7 @@ local function Encaixar(win)
     if win.barraTitulo then win.barraTitulo:Hide() end
     if win.fechar then win.fechar:Hide() end
     win.gpsSemFundo = true
+    if win.moldura then win.moldura:Hide() end
     if win.SetBackdropColor then
         win:SetBackdropColor(0, 0, 0, 0)
         win:SetBackdropBorderColor(0, 0, 0, 0)

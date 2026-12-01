@@ -39,7 +39,7 @@ end
 ----------------------------------------------------------------------
 
 local LARGURA_C = 240
-local LINHAS_G = 7
+local LINHAS_G = 10
 local ICONE = "Interface\\AddOns\\GPSProfissao\\Icone\\GPSProfissao"
 local DURACAO = 3 -- a mais longa (o lucro já conta o depósito dela)
 
@@ -59,23 +59,34 @@ local function CriarPainel()
         p:SetBackdropBorderColor(0.62, 0.60, 0.56, 1)
     end
 
-    -- Botão de scan: ícone do addon + "Sodoma"
-    p.botao = CreateFrame("Button", nil, p)
-    p.botao:SetSize(92, 30)
-    p.botao:SetPoint("TOPLEFT", M - 2, -M + 2)
-    p.botao.icone = p.botao:CreateTexture(nil, "ARTWORK")
-    p.botao.icone:SetSize(26, 26)
-    p.botao.icone:SetPoint("LEFT", 2, 0)
-    p.botao.icone:SetTexture(ICONE)
-    p.botao.texto = p.botao:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    p.botao.texto:SetPoint("LEFT", p.botao.icone, "RIGHT", 5, 0)
-    p.botao.texto:SetText("Sodoma")
-    p.botao:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+    -- Cabeçalho: ícone + "Sodoma" e o status ao lado
+    p.icone = p:CreateTexture(nil, "ARTWORK")
+    p.icone:SetSize(22, 22)
+    p.icone:SetPoint("TOPLEFT", M - 2, -M + 2)
+    p.icone:SetTexture(ICONE)
+    p.nome = p:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    p.nome:SetPoint("LEFT", p.icone, "RIGHT", 5, 0)
+    p.nome:SetText("Sodoma")
+    p.luz = p:CreateTexture(nil, "ARTWORK")
+    p.luz:SetSize(10, 10)
+    p.luz:SetPoint("LEFT", p.nome, "RIGHT", 10, 6)
+    p.status = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    p.status:SetPoint("LEFT", p.luz, "RIGHT", 4, 0)
+    p.status:SetPoint("RIGHT", p, "RIGHT", -M, 0)
+    p.status:SetJustifyH("LEFT")
+    p.status2 = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    p.status2:SetPoint("TOPLEFT", p.luz, "BOTTOMLEFT", 0, -3)
+    p.status2:SetPoint("RIGHT", p, "RIGHT", -M, 0)
+    p.status2:SetJustifyH("LEFT")
+
+    -- Botão vermelho de scan (igual ao "Search" do leilão)
+    p.botao = UI.Botao(p, "Escanear leilão", LARGURA_C - 2 * M, 24)
+    p.botao:SetPoint("TOPLEFT", M, -M - 28)
     p.botao.brilho = p.botao:CreateTexture(nil, "OVERLAY")
-    p.botao.brilho:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
+    p.botao.brilho:SetPoint("TOPLEFT", -3, 3)
+    p.botao.brilho:SetPoint("BOTTOMRIGHT", 3, -3)
+    p.botao.brilho:SetColorTexture(1, 0.82, 0, 0.25)
     p.botao.brilho:SetBlendMode("ADD")
-    p.botao.brilho:SetSize(52, 52)
-    p.botao.brilho:SetPoint("CENTER", p.botao.icone, "CENTER")
     p.botao.brilho:SetAlpha(0)
     p.botao:SetScript("OnClick", function() GPS:EscanearLeilao() end)
     p.botao:SetScript("OnEnter", function(s)
@@ -88,23 +99,10 @@ local function CriarPainel()
     end)
     p.botao:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-    -- Status curto à direita do botão
-    p.luz = p:CreateTexture(nil, "ARTWORK")
-    p.luz:SetSize(10, 10)
-    p.luz:SetPoint("LEFT", p.botao, "RIGHT", 4, 6)
-    p.status = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    p.status:SetPoint("LEFT", p.luz, "RIGHT", 4, 0)
-    p.status:SetPoint("RIGHT", p, "RIGHT", -M, 0)
-    p.status:SetJustifyH("LEFT")
-    p.status2 = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    p.status2:SetPoint("TOPLEFT", p.luz, "BOTTOMLEFT", 0, -3)
-    p.status2:SetPoint("RIGHT", p, "RIGHT", -M, 0)
-    p.status2:SetJustifyH("LEFT")
-
     -- Barrinha fina (aparece só quando tem algo acontecendo)
     p.barra = CreateFrame("StatusBar", nil, p)
-    p.barra:SetPoint("TOPLEFT", M, -M - 32)
-    p.barra:SetPoint("TOPRIGHT", -M, -M - 32)
+    p.barra:SetPoint("TOPLEFT", M, -M - 56)
+    p.barra:SetPoint("TOPRIGHT", -M, -M - 56)
     p.barra:SetHeight(4)
     p.barra:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
     p.barra:SetStatusBarColor(1, 0.82, 0)
@@ -115,16 +113,16 @@ local function CriarPainel()
 
     -- Gaveta
     p.titulo = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    p.titulo:SetPoint("TOPLEFT", M, -M - 44)
+    p.titulo:SetPoint("TOPLEFT", M, -M - 66)
     p.titulo:SetText("Para anunciar agora")
     p.total = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    p.total:SetPoint("TOPRIGHT", -M, -M - 44)
+    p.total:SetPoint("TOPRIGHT", -M, -M - 66)
     p.linhas = {}
     for i = 1, LINHAS_G do
         local l = CreateFrame("Button", nil, p)
         l:SetHeight(20)
-        l:SetPoint("TOPLEFT", M, -M - 58 - (i - 1) * 21)
-        l:SetPoint("TOPRIGHT", -M, -M - 58 - (i - 1) * 21)
+        l:SetPoint("TOPLEFT", M, -M - 80 - (i - 1) * 21)
+        l:SetPoint("TOPRIGHT", -M, -M - 80 - (i - 1) * 21)
         l.fundo = l:CreateTexture(nil, "BACKGROUND")
         l.fundo:SetAllPoints()
         l.icone = l:CreateTexture(nil, "ARTWORK")
@@ -150,7 +148,7 @@ local function CriarPainel()
         p.linhas[i] = l
     end
     p.vazio = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    p.vazio:SetPoint("TOPLEFT", M, -M - 60)
+    p.vazio:SetPoint("TOPLEFT", M, -M - 82)
     p.vazio:SetPoint("RIGHT", -M, 0)
     p.vazio:SetJustifyH("LEFT")
 
@@ -221,26 +219,41 @@ function GPS:CotarItem(id)
 end
 
 local function LerCotacao(id)
+    local AH = C_AuctionHouse
     local menor, meu
-    if C_AuctionHouse.GetNumCommoditySearchResults and (C_AuctionHouse.GetNumCommoditySearchResults(id) or 0) > 0 then
-        for i = 1, math.min(10, C_AuctionHouse.GetNumCommoditySearchResults(id)) do
-            local r = C_AuctionHouse.GetCommoditySearchResultInfo(id, i)
-            if r then
-                if r.numOwnerItems and r.numOwnerItems >= r.quantity then
-                    meu = meu or r.unitPrice -- só seus nesse preço: não corta a si mesmo
-                else
+    local nC = AH.GetNumCommoditySearchResults and AH.GetNumCommoditySearchResults(id) or 0
+    if nC > 0 then
+        if AH.HasFullCommoditySearchResults and not AH.HasFullCommoditySearchResults(id) and AH.RequestMoreCommoditySearchResults then
+            AH.RequestMoreCommoditySearchResults(id) -- chega outro aviso com o resto
+        end
+        -- percorre TODOS os anúncios e fica com o menor preço (não confia na ordem que o servidor manda)
+        for i = 1, nC do
+            local r = AH.GetCommoditySearchResultInfo(id, i)
+            if r and r.unitPrice and r.unitPrice > 0 then
+                local soMeus = r.numOwnerItems and r.quantity and r.numOwnerItems >= r.quantity
+                if soMeus then
+                    if not meu or r.unitPrice < meu then meu = r.unitPrice end
+                elseif not menor or r.unitPrice < menor then
                     menor = r.unitPrice
-                    break
                 end
             end
         end
     else
-        local chave = C_AuctionHouse.MakeItemKey(id)
-        local n = C_AuctionHouse.GetNumItemSearchResults and C_AuctionHouse.GetNumItemSearchResults(chave) or 0
-        for i = 1, math.min(10, n) do
-            local r = C_AuctionHouse.GetItemSearchResultInfo(chave, i)
-            if r and r.buyoutAmount then
-                if r.containsOwnerItem then meu = meu or r.buyoutAmount else menor = r.buyoutAmount break end
+        local chave = AH.MakeItemKey(id)
+        local n = AH.GetNumItemSearchResults and AH.GetNumItemSearchResults(chave) or 0
+        if n > 0 and AH.HasFullItemSearchResults and not AH.HasFullItemSearchResults(chave) and AH.RequestMoreItemSearchResults then
+            AH.RequestMoreItemSearchResults(chave)
+        end
+        for i = 1, n do
+            local r = AH.GetItemSearchResultInfo(chave, i)
+            -- preço por unidade do anúncio (anúncios de várias unidades dividem o arremate)
+            local preco = r and r.buyoutAmount and math.floor(r.buyoutAmount / math.max(1, r.quantity or 1))
+            if preco and preco > 0 then
+                if r.containsOwnerItem then
+                    if not meu or preco < meu then meu = preco end
+                elseif not menor or preco < menor then
+                    menor = preco
+                end
             end
         end
     end
@@ -258,8 +271,14 @@ end
 local function PrecoDeAnuncio(f)
     local c = cotacao[f.id]
     if not c or GetTime() - c.t > 60 then return nil, "conferindo o preço..." end
+    -- 1 cobre abaixo do mais barato de outra pessoa; se só existe anúncio seu, o mesmo preço;
+    -- se ninguém anuncia agora, o preço do scan
     local preco = c.preco and (c.preco - 1) or c.meu or f.unit
     if not preco or preco <= 0 then return nil, "sem preço" end
+    -- trava de segurança: nunca anuncia muito acima do que o scan mostrou como mais barato
+    if f.unit and preco > f.unit * 1.5 and preco > f.unit + 100 then
+        preco = f.unit
+    end
     local venda = select(11, GetItemInfo(f.id)) or 0
     local liquido = math.floor(preco * 0.95) - math.max(1, math.floor(venda * 0.60))
     if liquido <= venda then return nil, "o preço caiu: vale mais no vendedor" end
@@ -339,20 +358,25 @@ function GPS:AtualizarPainelScan()
             or "pedindo a lista ao servidor"
         p.botao.dica = "Não feche a Casa de Leilões até terminar."
     elseif not idade then
-        luz, status, status2 = "Interface\\COMMON\\Indicator-Red", Cor(1, 0.4, 0.35, "Sem scan"), "clique no ícone para escanear"
+        luz, status, status2 = "Interface\\COMMON\\Indicator-Red", Cor(1, 0.4, 0.35, "Sem scan"), "clique em Escanear leilão"
         p.pulsar = espera <= 0
     elseif idade < FRESCO_MIN then
         luz, status = "Interface\\COMMON\\Indicator-Green", Cor(0.3, 0.95, 0.4, "Preços em dia")
         status2 = Tempo(idade) .. (espera > 0 and string.format(" • novo scan em %d:%02d", math.floor(espera / 60), espera % 60) or "")
     else
-        luz, status, status2 = "Interface\\COMMON\\Indicator-Yellow", Cor(1, 0.82, 0.2, "Preços antigos"), Tempo(idade) .. " • clique no ícone"
+        luz, status, status2 = "Interface\\COMMON\\Indicator-Yellow", Cor(1, 0.82, 0.2, "Preços antigos"), Tempo(idade) .. " • escaneie de novo"
         p.pulsar = espera <= 0
     end
     p.luz:SetTexture(luz)
     p.status:SetText(status)
     p.status2:SetText(status2 or "")
-    if fase or espera > 0 then p.botao:Disable(); p.botao.icone:SetDesaturated(espera > 0 and not fase)
-    else p.botao:Enable(); p.botao.icone:SetDesaturated(false) end
+    if fase then
+        p.botao:Disable(); p.botao:SetText("Escaneando...")
+    elseif espera > 0 then
+        p.botao:Disable(); p.botao:SetText(string.format("Aguarde %d:%02d", math.floor(espera / 60), espera % 60))
+    else
+        p.botao:Enable(); p.botao:SetText("Escanear leilão")
+    end
 
     -- Barrinha: progresso do scan, ou a espera de 15 min
     if fase == "lendo" and (self.scanTotal or 0) > 0 then
@@ -380,8 +404,8 @@ function GPS:AtualizarPainelScan()
         if f then
             local nome, _, _, _, _, _, _, _, _, icone = GetItemInfo(f.id)
             l.id, l.indice = f.id, i
-            l.icone:SetTexture(icone or 134400)
-            l.nome:SetText((nome or ("item " .. f.id)) .. " |cffaaaaaax" .. f.qtd .. "|r")
+            l.icone:SetTexture(icone or GPS:IconeItem(f.id))
+            l.nome:SetText((nome or GPS:NomeDoItem(f.id)) .. " |cffaaaaaax" .. f.qtd .. "|r")
             local preco = PrecoDeAnuncio(f)
             l.valor:SetText(Ouro(preco or f.unit or 0))
             if i == atual then l.fundo:SetColorTexture(1, 0.82, 0, 0.16) else l.fundo:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.03 or 0) end
@@ -395,7 +419,7 @@ function GPS:AtualizarPainelScan()
     p.vazio:SetText(idade and "Nada na bolsa dá lucro no leilão agora." or "Escaneie para ver o que vale anunciar.")
 
     -- Botão de anunciar
-    local y = -10 - 58 - math.max(1, n) * 21 - 6
+    local y = -10 - 80 - math.max(1, n) * 21 - 6
     p.anunciar:ClearAllPoints()
     p.anunciar:SetPoint("TOPLEFT", 10, y)
     p.pular:ClearAllPoints()

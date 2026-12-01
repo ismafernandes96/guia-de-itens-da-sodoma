@@ -1,4 +1,4 @@
-# Guia de Itens da Sodoma (v1.33.1) - WoW Forever
+# Guia de Itens da Sodoma (v1.34.0) - WoW Forever
 
 Inclui o GPS de Profissão 1-300.
 
@@ -411,3 +411,14 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 ## Novidades da 1.33.1
 - Corrigido: o aviso "Your AddOns are experiencing a large number of errors". As partes novas da 1.33.0 (ordens de artesão, venda automática, painel do leilão, origem dos itens e minimapa) usavam uma função de item que não existe no cliente do Forever (GetItemInfo); a cada dica de item aparecia um erro. Agora usam a versão do Forever (C_Item.GetItemInfo).
 - A dica das ordens de artesão ficou protegida: se algo der errado nela, a dica normal aparece e nenhum erro se repete.
+
+## Novidades da 1.33.2
+- Painel do leilão: o scan agora é um botão vermelho "Escanear leilão" (mostra "Aguarde 11:44" enquanto o jogo não libera); a lista "Para anunciar agora" mostra até 10 itens.
+- Corrigido: o botão Anunciar às vezes usava um preço errado (ex.: 49g numa ordem de artesão de 92s). O servidor não manda os anúncios em ordem de preço para itens que não empilham; agora o addon lê todos os anúncios, pega o mais barato de outra pessoa e anuncia 1 cobre abaixo. Por segurança, nunca anuncia mais de 50% acima do mais barato do scan.
+- Vender agora e a lista de anúncios não oferecem mais itens de missão (ex.: Grimesilt Outhouse Key) nem ferramentas de profissão (Blacksmith Hammer, Mining Pick, Skinning Knife, varas de encantamento...). As ordens de artesão continuam com o conselho próprio.
+
+## Novidades da 1.34.0
+- Visual da Casa de Leilões do Forever: no tema "Casa de Leilões" (o padrão), as janelas usam a mesma moldura das janelas modernas do jogo (borda de metal escuro, fundo grafite, título centralizado). Categorias do Guia viraram botões com relevo, como os da Casa de Leilões.
+- Sem "?" nas listas: o ícone vem do próprio jogo mesmo antes de o item carregar, e o nome vem da última vez que foi visto (ou da lista embutida). Quando o item termina de carregar, a seção aberta se atualiza sozinha.
+- Vender agora sem preço recente (nem seu, nem da guilda): aparece "Faça um scan na Casa de Leilões para começar a usar esta seção", com o passo a passo.
+- Venda automática no vendedor: agora só vende materiais de profissão, reagentes e gemas. Comida (ex.: Curiously Tasty Omelet, que dá experiência), poções e outros consumíveis nunca são vendidos. Também não vende o que é material de uma receita que você sabe (ex.: carnes para Culinária).

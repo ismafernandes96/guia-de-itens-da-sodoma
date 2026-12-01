@@ -205,8 +205,8 @@ function GPS:DesenharGrafico()
         return
     end
     local nome, _, q, _, _, _, _, _, _, icone = GetItemInfo(id)
-    j.icone:SetTexture(icone or 134400)
-    j.nome:SetText(nome or ("Item " .. id))
+    j.icone:SetTexture(icone or GPS:IconeItem(id))
+    j.nome:SetText(nome or GPS:NomeDoItem(id))
     if GetItemQualityColor and q then j.nome:SetTextColor(GetItemQualityColor(q)) end
     local preco = self:Preco(id)
     j.agora:SetText(preco and ("Agora: " .. self:RotuloPreco(id) .. Cinza("  •  você tem " .. self:Quantidade(id))) or Cinza("Ainda sem preço: faça um scan."))

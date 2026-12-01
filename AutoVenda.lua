@@ -2,7 +2,8 @@
 --
 -- Ao abrir um vendedor, vende sozinho os REAGENTES da bolsa que rendem mais no vendedor do que no leilão.
 -- Regras (para nunca vender o que não deve):
---   * só reagentes que o addon conhece (materiais de profissão, reagentes, gemas); nada de equipamento;
+--   * só materiais de profissão, reagentes e gemas: nada de equipamento, comida, poção ou consumível;
+--   * nunca o que é material de uma receita que você sabe (carne para Culinária, por exemplo);
 --   * só com preço de leilão confiável (scan das últimas 8 h, seu ou da guilda, ou média de vários dias);
 --   * o vendedor paga igual ou mais do que o leilão daria (já sem a taxa de 5% e o depósito);
 --   * nunca vende o que as rotas do GPS ainda usam (bolsa + banco contam), nem o que você comprou;
@@ -28,7 +29,12 @@ end
 function GPS:VendeMelhorNoVendedor(id)
     local _, _, qualidade, _, _, _, _, _, _, _, venda = GetItemInfo(id)
     if not venda or venda <= 0 or (qualidade and qualidade > 3) then return false end
-    if not (self.EhReagente and self:EhReagente(id)) and not (self.MATERIAIS and self.MATERIAIS[id]) then return false end
+    -- só materiais de verdade: material de profissão, reagente ou gema. Comida, poções e outros
+    -- consumíveis (ex.: Curiously Tasty Omelet, que dá experiência) nunca são vendidos
+    local classe = select(6, (C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant)(id))
+    if not (classe == 7 or classe == 5 or classe == 3) then return false end
+    -- material de uma receita que você sabe (ex.: carne para Culinária): vale mais você usar
+    if self.UsadoNasMinhasReceitas and self:UsadoNasMinhasReceitas(id) then return false end
     -- preço do leilão: scan recente (seu ou da guilda) ou média de vários dias
     local unit = self.PrecoDeVendaSeguro and self:PrecoDeVendaSeguro(id)
     if not unit then

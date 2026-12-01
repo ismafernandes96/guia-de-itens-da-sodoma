@@ -34,7 +34,7 @@ local COR = {
 -- Temas (o jogador escolhe em Configurações)
 local TEMAS = {
     -- Casa de Leilões: o mesmo visual da janela de leilão do WoW Forever (fundo grafite, moldura de metal, títulos dourados)
-    { id = "leilao", nome = "Casa de Leilões", fundo = { 0.055, 0.055, 0.06 }, titulo = { 0.13, 0.13, 0.14 }, borda = { 0.62, 0.60, 0.56 }, destaque = { 1.00, 0.82, 0.00 } },
+    { id = "leilao", nome = "Casa de Leilões", fundo = { 0.10, 0.10, 0.10 }, titulo = { 0.06, 0.06, 0.06 }, borda = { 0.36, 0.34, 0.31 }, destaque = { 1.00, 0.82, 0.00 } },
     { id = "alianca", nome = "Aliança", fundo = { 0.04, 0.07, 0.17 }, titulo = { 0.08, 0.15, 0.36 }, borda = { 1.00, 0.82, 0.25 }, destaque = { 0.40, 0.66, 1.00 } },
     { id = "noite", nome = "Noite Azul", fundo = { 0.04, 0.06, 0.10 }, titulo = { 0.10, 0.13, 0.21 }, borda = { 0.78, 0.62, 0.26 }, destaque = { 0.25, 0.65, 1.00 } },
     { id = "forja", nome = "Forja", fundo = { 0.10, 0.05, 0.03 }, titulo = { 0.24, 0.11, 0.05 }, borda = { 0.95, 0.45, 0.15 }, destaque = { 1.00, 0.55, 0.15 } },
@@ -159,6 +159,58 @@ local function Botao(pai, texto, largura, altura)
 end
 
 -- Janela com fundo escuro, borda dourada e barra de título
+-- Moldura da própria Blizzard (a mesma das janelas modernas, como a Casa de Leilões do Forever):
+-- borda de metal escuro, fundo de pedra grafite e título centralizado. Só no tema "Casa de Leilões".
+local function ModeloExiste(nome)
+    if C_XMLUtil and C_XMLUtil.GetTemplateInfo then return C_XMLUtil.GetTemplateInfo(nome) ~= nil end
+    return false
+end
+local function TemaLeilao() return Aparencia().tema == "leilao" end
+local function CriarMoldura(f)
+    if f.moldura ~= nil then return f.moldura end
+    f.moldura = false
+    for _, modelo in ipairs({ "DefaultPanelTemplate", "DefaultPanelFlatTemplate", "ButtonFrameTemplate" }) do
+        if ModeloExiste(modelo) then
+            local ok, m = pcall(CreateFrame, "Frame", nil, f, modelo)
+            if ok and m then
+                m:SetAllPoints(f)
+                m:SetFrameLevel(math.max(0, f:GetFrameLevel()))
+                if m.EnableMouse then m:EnableMouse(false) end
+                if ButtonFrameTemplate_HidePortrait and m.PortraitContainer then pcall(ButtonFrameTemplate_HidePortrait, m) end
+                if m.Inset then m.Inset:Hide() end
+                if m.CloseButton then m.CloseButton:Hide() end
+                local tt = m.TitleText or (m.TitleContainer and m.TitleContainer.TitleText)
+                if tt then tt:SetText("") end
+                f.moldura = m
+                break
+            end
+        end
+    end
+    return f.moldura
+end
+-- Liga/desliga a moldura conforme o tema (e esconde quando a janela está dentro do Guia)
+local function AjustarMoldura(f)
+    local usar = TemaLeilao() and not f.gpsSemFundo and CriarMoldura(f)
+    if f.moldura then f.moldura:SetShown(usar and true or false) end
+    if f.barraTitulo then
+        if usar then
+            f.barraTitulo:SetBackdropColor(0, 0, 0, 0)
+            if f.titulo then f.titulo:ClearAllPoints(); f.titulo:SetPoint("TOP", f, "TOP", 0, -6) end
+            if f.iconeTitulo then f.iconeTitulo:ClearAllPoints(); f.iconeTitulo:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -3) end
+        else
+            if f.titulo and f.iconeTitulo then
+                f.iconeTitulo:ClearAllPoints(); f.iconeTitulo:SetPoint("LEFT", f.barraTitulo, "LEFT", 8, 0)
+                f.titulo:ClearAllPoints(); f.titulo:SetPoint("LEFT", f.iconeTitulo, "RIGHT", 6, 0)
+            end
+        end
+    end
+    if usar and f.SetBackdropColor then
+        f:SetBackdropColor(0, 0, 0, 0)
+        f:SetBackdropBorderColor(0, 0, 0, 0)
+    end
+    return usar
+end
+
 local function CriarJanela(nome, largura, titulo)
     CalcularCores()
     local f = Caixa(UIParent, COR.fundo, COR.borda, nil, "fundo", 16)
@@ -189,9 +241,12 @@ local function CriarJanela(nome, largura, titulo)
     f.titulo:SetPoint("LEFT", icone, "RIGHT", 6, 0)
     f.titulo:SetText(titulo or "GPS de Profissão")
 
+    f.iconeTitulo = icone
     f.fechar = CreateFrame("Button", nil, f, "UIPanelCloseButton")
     f.fechar:SetSize(26, 26)
     f.fechar:SetPoint("TOPRIGHT", -2, -3)
+    f.fechar:SetFrameLevel(f:GetFrameLevel() + 20)
+    pcall(AjustarMoldura, f)
     return f
 end
 
@@ -1203,25 +1258,32 @@ function GPS:AtualizarVendas()
     end
 
     local lista = self:MelhoresVendas(LINHAS_VENDA)
+    -- Sem preço recente (seu scan ou da guilda) a seção não tem como decidir: pede um scan
+    local temPreco = idade and idade < 480
+    if not temPreco and self.PrecoRecenteDaRede then temPreco = self:PrecoRecenteDaRede() end
+    if #lista == 0 and not temPreco then
+        v.sub:SetText("|cffffd100Faça um scan na Casa de Leilões para começar a usar esta seção.|r\n"
+            .. Cinza("Abra a Casa de Leilões e clique em \"Escanear leilão\" (botão vermelho ao lado). Leva menos de 1 minuto."))
+    end
     for i, l in ipairs(v.linhas) do
         local item = lista[i]
         if item then
             local nome, _, _, _, _, _, _, _, _, icone = GetItemInfo(item.id)
             l.id = item.id
-            l.icone:SetTexture(icone or 134400)
+            l.icone:SetTexture(icone or GPS:IconeItem(item.id))
             local onde = ""
             if item.banco and item.banco > 0 then
                 onde = (item.bolsa and item.bolsa > 0) and string.format("  |cff66bbff(%d no banco)|r", item.banco)
                     or "  |cff66bbff(no banco)|r"
             end
-            l.nome:SetText(string.format("%s x%d%s%s", nome or ("Item " .. item.id), item.qtd, onde,
+            l.nome:SetText(string.format("%s x%d%s%s", nome or GPS:NomeDoItem(item.id), item.qtd, onde,
                 item.alta and ("  " .. self:TextoAlta(item.alta, true)) or ""))
             l.detalhe = nil
             if item.onde == "criar" then
                 -- Criar e vender: o reagente vale mais transformado
                 local pl = item.criar
                 local nomeR = GetItemInfo(pl.reagente) or ("item " .. pl.reagente)
-                l.nome:SetText(string.format("|cff4dff66Criar|r %s x%d%s", nome or ("Item " .. item.id), pl.gera,
+                l.nome:SetText(string.format("|cff4dff66Criar|r %s x%d%s", nome or GPS:NomeDoItem(item.id), pl.gera,
                     item.alta and ("  " .. self:TextoAlta(item.alta, true)) or "")
                     .. "  " .. Cinza(string.format("com %d %s", pl.usa, nomeR)))
                 l.valor:SetText(string.format("Leilão: %s  |cff4dff66+%s a mais que vender cru|r%s",
@@ -1327,7 +1389,9 @@ function GPS:AplicarAparencia()
     CalcularCores()
     for _, item in ipairs(REGISTRO) do
         local f, papel = item[1], item[2]
-        if f.SetBackdropColor then
+        local comMoldura = (papel == "fundo" and f.barraTitulo and pcall(AjustarMoldura, f) and f.moldura and f.moldura:IsShown())
+            or (papel == "titulo" and f:GetParent() and f:GetParent().moldura and f:GetParent().moldura:IsShown())
+        if f.SetBackdropColor and not comMoldura then
             if papel == "fundo" then
                 f:SetBackdropColor(unpack(COR.fundo))
                 f:SetBackdropBorderColor(unpack(COR.borda))
@@ -1551,6 +1615,6 @@ end
 
 -- Peças visuais para outros arquivos (Guia.lua)
 GPS.UI = {
-    CriarJanela = CriarJanela, EstiloCabecalho = EstiloCabecalho, Texto = Texto, Botao = Botao, Caixa = Caixa, Icone = Icone,
+    CriarJanela = CriarJanela, AjustarMoldura = AjustarMoldura, EstiloCabecalho = EstiloCabecalho, Texto = Texto, Botao = Botao, Caixa = Caixa, Icone = Icone,
     Cores = function() return COR end, M = M,
 }

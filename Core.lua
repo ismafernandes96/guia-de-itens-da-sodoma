@@ -6,6 +6,33 @@ local ADDON, GPS = ...
 
 -- A mensagem é minha? No Forever o nome que os outros recebem pode vir com sobrenome
 -- ("Dala Pino") enquanto UnitName devolve só "Dala": compara as duas formas.
+-- Ícone e nome de um item mesmo antes de o jogo carregar o item (nada de "?" na tela):
+-- o ícone vem do próprio cliente; o nome, da última vez que foi visto ou da lista embutida.
+function GPS:IconeItem(id)
+    if not id then return 134400 end
+    local i = (C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(id)) or (GetItemIcon and GetItemIcon(id))
+    return i or 134400
+end
+local nomesEmbutidos
+function GPS:NomeDoItem(id)
+    if not id then return "" end
+    local nome = ((C_Item and C_Item.GetItemInfo) or GetItemInfo)(id)
+    GPSProfissaoDB = GPSProfissaoDB or {}
+    GPSProfissaoDB.nomesItens = GPSProfissaoDB.nomesItens or {}
+    if nome then
+        GPSProfissaoDB.nomesItens[id] = nome
+        return nome
+    end
+    -- ainda carregando: pede ao jogo e usa o nome guardado
+    if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+    if GPSProfissaoDB.nomesItens[id] then return GPSProfissaoDB.nomesItens[id] end
+    if not nomesEmbutidos then
+        nomesEmbutidos = {}
+        for i, _, n in (GPS.ITENS_NOMES or ""):gmatch("(%d+);(%d);([^\n]+)") do nomesEmbutidos[tonumber(i)] = n end
+    end
+    return nomesEmbutidos[id] or ("item " .. id)
+end
+
 function GPS:SouEu(remetente)
     if not remetente then return false end
     local curto = Ambiguate(remetente, "short")

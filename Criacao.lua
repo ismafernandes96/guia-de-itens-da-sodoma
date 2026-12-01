@@ -370,6 +370,19 @@ end
 
 function GPS:ReceitaDe(produto) return Receitas()[produto] end
 
+-- Este item é material de alguma receita que ESTE personagem sabe? (ex.: carne para Culinária)
+local usoMeuCache, usoMeuEm = nil, 0
+function GPS:UsadoNasMinhasReceitas(id)
+    if not usoMeuCache or GetTime() - usoMeuEm > 60 then
+        usoMeuCache, usoMeuEm = {}, GetTime()
+        for produto in pairs(Minhas()) do
+            local r = Receitas()[produto]
+            for _, g in ipairs(r and r.r or {}) do usoMeuCache[g[1]] = produto end
+        end
+    end
+    return usoMeuCache[id]
+end
+
 function GPS:AnalisarReceita(produto)
     local rec = Receitas()[produto]
     if not rec then return nil end
@@ -1008,12 +1021,12 @@ function GPS:AtualizarCriar()
         l.a = a
         if a then
             local nome, _, q, _, _, _, _, _, _, icone = GetItemInfo(a.id)
-            l.icone:SetTexture(icone or 134400)
+            l.icone:SetTexture(icone or GPS:IconeItem(a.id))
             local r, g, b = 1, 1, 1
             if GetItemQualityColor and q then r, g, b = GetItemQualityColor(q) end
             local n = a.n ~= 1 and (" x" .. (a.n % 1 == 0 and a.n or string.format("%.1f", a.n))) or ""
             local rec = a.recarga and (" |cff66bbff(" .. (a.recarga <= 24 and "1x/dia" or ("1x/" .. math.floor(a.recarga / 24 + 0.5) .. " dias")) .. ")|r") or ""
-            l.cols[1]:SetText(CorDaDificuldade(a.sabe) .. (nome or ("Item " .. a.id)) .. "|r" .. n .. rec)
+            l.cols[1]:SetText(CorDaDificuldade(a.sabe) .. (nome or GPS:NomeDoItem(a.id)) .. "|r" .. n .. rec)
             if a.sabe == nil or a.sabe == "trivial" or a.sabe == "easy" then l.cols[1]:SetTextColor(r, g, b) else l.cols[1]:SetTextColor(1, 1, 1) end
             local est = a.estimado and "|cffffd100~|r" or ""
             l.cols[2]:SetText(a.faltaPreco and "|cffff6655sem preço|r" or (est .. self:Ouro(a.custo)))
@@ -1035,7 +1048,7 @@ function GPS:AtualizarCriar()
             if hoje then
                 l.cols[5]:SetText(a.aVenda and tostring(a.aVenda) or Cinza("-"))
                 if a.aprender then
-                    l.cols[1]:SetText("|cff66bbff" .. (nome or ("Item " .. a.id)) .. "|r" .. Cinza(" (aprender)"))
+                    l.cols[1]:SetText("|cff66bbff" .. (nome or GPS:NomeDoItem(a.id)) .. "|r" .. Cinza(" (aprender)"))
                     l.cols[7]:SetText(a.fonteReceita and a.fonteReceita.tipo == "item"
                         and (a.fonteReceita.preco and ("|cff66bbffplano " .. self:Ouro(a.fonteReceita.preco) .. "|r") or "|cff66bbffplano|r")
                         or "|cff66bbfftreinador|r")

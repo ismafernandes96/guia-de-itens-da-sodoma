@@ -361,7 +361,7 @@ function GPS:AtualizarFarm()
                 local ic, tx = l.icones[k][1], l.icones[k][2]
                 if d then
                     local icone = select(10, GetItemInfo(d.id)) or (C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(d.id))
-                    ic:SetTexture(icone or 134400); ic:Show()
+                    ic:SetTexture(icone or GPS:IconeItem(d.id)); ic:Show()
                     tx:SetText(d.por100 >= 100 and string.format("%.0f", d.por100 / 100) .. "x" or string.format("%d%%", math.floor(d.por100 + 0.5)))
                     tx:Show()
                 else

@@ -449,3 +449,12 @@ function GPS:MelhoresVendas(n)
     for i = 1, math.min(n or 5, #lista) do res[i] = lista[i] end
     return res
 end
+
+-- Tem preço recente de alguém (seu scan ou da guilda) nas últimas 8 h?
+function GPS:PrecoRecenteDaRede()
+    local agora = self:Agora()
+    for _, p in pairs(GPSProfissaoDB.precos or {}) do
+        if p.t and agora - p.t < 8 * 3600 then return true end
+    end
+    return false
+end

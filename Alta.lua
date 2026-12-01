@@ -145,9 +145,9 @@ function GPS:MostrarAltas(lista)
             n = i
             local nome, _, _, _, _, _, _, _, _, icone = GetItemInfo(it.id)
             l.id = it.id
-            l.icone:SetTexture(icone or 134400)
+            l.icone:SetTexture(icone or GPS:IconeItem(l.id))
             local onde = it.banco > 0 and (" |cff66bbff(" .. it.banco .. " no banco)|r") or ""
-            l.nome:SetText(string.format("%s x%d%s  %s", nome or ("Item " .. it.id), it.qtd, onde, self:TextoAlta(it.alta, true)))
+            l.nome:SetText(string.format("%s x%d%s  %s", nome or GPS:NomeDoItem(it.id), it.qtd, onde, self:TextoAlta(it.alta, true)))
             l.valor:SetText(string.format("Agora %s  |cff999999normal %s|r  |cff4dff66+%s a mais|r",
                 self:Ouro(it.alta.atual), self:Ouro(it.alta.normal), self:Ouro(it.extra)))
             l:Show()

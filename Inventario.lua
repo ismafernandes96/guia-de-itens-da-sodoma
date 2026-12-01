@@ -173,9 +173,45 @@ end
 -- Quanto as rotas ainda usam deste item (para outros arquivos, ex.: venda automática no vendedor)
 function GPS:ReservaDasRotas(id) return PrecisaNasRotas(id) end
 
+-- Ferramentas de profissão: você usa de novo na próxima criação/coleta, nunca entram para vender
+local FERRAMENTAS = {
+    [5956] = true,  -- Blacksmith Hammer
+    [2901] = true,  -- Mining Pick
+    [7005] = true,  -- Skinning Knife
+    [6219] = true,  -- Arclight Spanner
+    [10498] = true, -- Gyromatic Micro-Adjustor
+    [9149] = true,  -- Philosopher's Stone
+    [6218] = true, [6339] = true, [11130] = true, [11145] = true, [16207] = true, -- Runed Rods (encantamento)
+    [6256] = true, [6365] = true, [6366] = true, [6367] = true, [12225] = true, [19022] = true, [19970] = true, -- varas de pesca
+    [4471] = true,  -- Flint and Tinder
+    [20815] = true, -- Jeweler's Kit
+    [756] = true, [778] = true, [1819] = true, [1893] = true, [1959] = true, [2756] = true, -- picaretas antigas
+}
+
+-- Itens de missão (a não ser as ordens de artesão, que têm conselho próprio)
+local naoVende = {}
+local function ItemDeMissao(id)
+    if naoVende[id] ~= nil then return naoVende[id] end
+    local classe = select(6, (C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant)(id))
+    local res = classe == 12 -- missão
+    if not res and GPS.LinhasDaDicaDoItem then
+        for _, l in ipairs(GPS:LinhasDaDicaDoItem(id)) do
+            if l == ITEM_STARTS_QUEST or l == "This Item Begins a Quest" then res = true break end
+        end
+    end
+    if res and GPS.Ordem and GPS:Ordem(id) then res = false end
+    naoVende[id] = res
+    return res
+end
+
+function GPS:NuncaVender(id)
+    return FERRAMENTAS[id] or ItemDeMissao(id)
+end
+
 function GPS:CalcularVendas()
     local lista, fora = {}, {}
     for id, q in pairs(self:ItensDoPersonagem()) do
+      if not self:NuncaVender(id) then
         local qtd = q.bolsa + q.banco
         local _, _, qualidade, _, _, _, _, _, _, _, venda = GetItemInfo(id)
         venda = venda or 0
@@ -323,6 +359,7 @@ function GPS:CalcularVendas()
                 end
             end
         end
+      end
     end
     -- Ordens de artesão (Craftsman's Writ): decide pela avaliação própria (vender x completar x reputação)
     if self.Ordem and self.AvaliarOrdem then

@@ -119,7 +119,7 @@ local function Normalizar(t)
 end
 
 function GPS:NomeDoCatalogo(e)
-    return GetItemInfo(e.id) or e.nome or ("Item " .. e.id)
+    return GetItemInfo(e.id) or e.nome or GPS:NomeDoItem(e.id)
 end
 
 -- Categorias, como na Casa de Leilões
@@ -248,7 +248,7 @@ end
 function GPS:InfoItem(id)
     local info = {}
     local nome, _, qualidade, _, _, _, _, _, _, icone, venda, classe = GetItemInfo(id)
-    info.nome = nome or (self:CatalogoCompleto()[id] or {}).nome or ("Item " .. id)
+    info.nome = nome or (self:CatalogoCompleto()[id] or {}).nome or GPS:NomeDoItem(id)
     info.qualidade, info.icone, info.venda = qualidade, icone or IconeDoItem(id), venda or 0
     info.tem = GPS:Quantidade(id)
     info.conselho = nome and self:Conselho(id)
@@ -503,9 +503,10 @@ function GPS:CriarGuia()
     fundoCat:SetSize(CAT_L, 20 + LINHAS_G * LINHA_A)
     g.categorias = {}
     for i, nome in ipairs(CATEGORIAS) do
-        local b = CreateFrame("Button", nil, fundoCat)
-        b:SetSize(CAT_L - 8, 16)
-        b:SetPoint("TOPLEFT", 4, -4 - (i - 1) * 17)
+        -- botões de categoria no estilo da Casa de Leilões (barra grafite com relevo, texto dourado)
+        local b = UI.EstiloCabecalho(CreateFrame("Button", nil, fundoCat))
+        b:SetSize(CAT_L - 8, 18)
+        b:SetPoint("TOPLEFT", 4, -4 - (i - 1) * 20)
         b.texto = UI.Texto(b, "GameFontNormalSmall")
         b.texto:SetPoint("LEFT", 8, 0)
         b.texto:SetText(nome)
@@ -856,7 +857,7 @@ function GPS:DesenharFicha()
     g.vazio:Hide()
     g.fIcone:Show(); g.fNome:Show(); g.fSelo:Show()
     local info = self:InfoItem(id)
-    g.fIcone:SetTexture(info.icone or 134400)
+    g.fIcone:SetTexture(info.icone or GPS:IconeItem(info.id))
     local qr, qg, qb = 1, 1, 1
     if GetItemQualityColor and info.qualidade then qr, qg, qb = GetItemQualityColor(info.qualidade) end
     g.fNome:SetText(info.nome)
@@ -954,14 +955,18 @@ end
 
 -- Quando os dados de um item chegam do servidor, atualiza nomes e ícones
 function GPS:GET_ITEM_INFO_RECEIVED()
-    if self.guia and self.guia:IsShown() and not self.guiaAgendado then
-        self.guiaAgendado = true
-        C_Timer.After(0.3, function()
-            GPS.guiaAgendado = false
-            -- só redesenha (não refaz a busca de milhares de itens a cada item que carrega)
-            if GPS.guia and GPS.guia:IsShown() then GPS:DesenharTabela(); GPS:DesenharFicha() end
-        end)
-    end
+    if not self.guia or not self.guia:IsShown() or self.guiaAgendado then return end
+    self.guiaAgendado = true
+    C_Timer.After(0.3, function()
+        GPS.guiaAgendado = false
+        if not (GPS.guia and GPS.guia:IsShown()) then return end
+        -- só redesenha a parte aberta (nomes e ícones que acabaram de carregar)
+        local aba = GPS.guia.aba
+        if aba == "vender" and GPS.AtualizarVendas then GPS:AtualizarVendas()
+        elseif aba == "criar" and GPS.AtualizarCriar then GPS:AtualizarCriar()
+        elseif aba == "farm" and GPS.AtualizarFarm then pcall(GPS.AtualizarFarm, GPS)
+        else GPS:DesenharTabela(); GPS:DesenharFicha() end
+    end)
 end
 GPS.eventos:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 
