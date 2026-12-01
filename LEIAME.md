@@ -1,4 +1,4 @@
-# Guia de Itens da Sodoma (v1.34.7) - WoW Forever
+# Guia de Itens da Sodoma (v1.34.8) - WoW Forever
 
 Inclui o GPS de Profissão 1-300.
 
@@ -455,3 +455,6 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 ## Novidades da 1.34.7
 - Painel do leilão: a conferência de preço decide sozinha. Se o item não vale mais a pena no leilão, ele sai da lista na hora (com o motivo no chat). Se vale, o botão vira "Anunciar N a X". Se o leilão não responder em 3 segundos (ninguém mais anuncia o item), vale o preço do scan.
 - A lista e o botão usam exatamente a mesma conta (preço de agora, taxa, depósito, vendedor, custo e preço normal): nada fica preso em "Conferir preço".
+
+## Novidades da 1.34.8
+- A venda automática no vendedor agora vem DESLIGADA e é opcional: quem quiser liga nas configurações (engrenagem > "Vender sozinho no vendedor o que rende mais lá") ou com `/gps autovenda`.

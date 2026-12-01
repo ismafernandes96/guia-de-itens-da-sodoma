@@ -10,14 +10,14 @@
 --   * não vende se o item vale mais transformado numa receita que você sabe, nem se está em alta no leilão;
 --   * só da bolsa (o banco fica como está); itens travados ficam de fora.
 -- Tudo aparece numa linha no chat; errou? O vendedor tem a aba "Recomprar".
--- /gps autovenda liga e desliga.
+-- Vem desligada: liga nas configurações ("Vender sozinho no vendedor...") ou com /gps autovenda.
 
 local ADDON, GPS = ...
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo -- no Forever a função global não existe
 local CORTE_LEILAO, DEPOSITO = 0.95, 0.60
 
 local function Ligada()
-    return GPSProfissaoDB.autoVenda ~= false -- padrão: ligada
+    return GPSProfissaoDB.autoVenda == true -- padrão: DESLIGADA (liga nas configurações ou com /gps autovenda)
 end
 
 function GPS:AlternarAutoVenda()
@@ -136,7 +136,7 @@ function GPS:FazerAutoVenda()
             end
             if not f then
                 GPS:Print("vendido no vendedor (rende mais que no leilão): " .. table.concat(partes, ", ")
-                    .. " - |cff4dff66" .. GPS:Ouro(total) .. "|r. Errou? Aba Recomprar do vendedor. |cff999999(/gps autovenda desliga)|r")
+                    .. " - |cff4dff66" .. GPS:Ouro(total) .. "|r. Errou? Aba Recomprar do vendedor. |cff999999(desliga nas configurações)|r")
             end
             if GPS.InvalidarVendas then GPS:InvalidarVendas() end
             return

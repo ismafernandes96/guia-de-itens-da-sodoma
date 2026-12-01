@@ -1599,18 +1599,25 @@ function GPS:CriarConfig()
             if v then GPS:EntrarNaRede() else GPS:SairDaRede() end
         end))
 
+    add(Caixinha(c, "Vender sozinho no vendedor o que rende mais lá", 572,
+        function() return GPSProfissaoDB.autoVenda == true end,
+        function(v)
+            GPSProfissaoDB.autoVenda = v
+            GPS:Print("venda automática no vendedor: " .. (v and "|cff4dff66ligada|r (só materiais que rendem mais no vendedor; nunca comida, equipamento ou o que suas receitas usam)" or "|cffff6655desligada|r"))
+        end))
+
     local trocar = Botao(c, "Trocar profissões", 150, 26)
-    trocar:SetPoint("TOPLEFT", M, -584)
+    trocar:SetPoint("TOPLEFT", M, -610)
     trocar:SetScript("OnClick", function() c:Hide(); GPS:AbrirEscolha() end)
     local padrao = Botao(c, "Restaurar padrão", 150, 26)
-    padrao:SetPoint("TOPRIGHT", -M, -584)
+    padrao:SetPoint("TOPRIGHT", -M, -610)
     padrao:SetScript("OnClick", function()
         GPSProfissaoDB.aparencia = nil
         GPS:TamanhoIcone(1)
         GPS:AplicarAparencia()
     end)
 
-    c:SetHeight(584 + 26 + M)
+    c:SetHeight(610 + 26 + M)
 end
 
 function GPS:AtualizarConfig()
