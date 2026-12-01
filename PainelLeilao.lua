@@ -38,7 +38,7 @@ end
 --   com um botão que anuncia item por item, 1 cobre abaixo do mais barato.
 ----------------------------------------------------------------------
 
-local LARGURA_C = 240
+local LARGURA_C = 300
 local LINHAS_G = 10
 local ICONE = "Interface\\AddOns\\GPSProfissao\\Icone\\GPSProfissao"
 local DURACAO = 3 -- a mais longa (o lucro já conta o depósito dela)
@@ -166,7 +166,7 @@ local function CriarPainel()
         l.icone:SetPoint("LEFT", 1, 0)
         l.nome = l:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         l.nome:SetPoint("LEFT", l.icone, "RIGHT", 4, 0)
-        l.nome:SetPoint("RIGHT", -70, 0)
+        l.nome:SetPoint("RIGHT", -96, 0)
         l.nome:SetJustifyH("LEFT")
         l.nome:SetWordWrap(false)
         l.valor = l:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -177,6 +177,22 @@ local function CriarPainel()
             if not s.id then return end
             GameTooltip:SetOwner(s, "ANCHOR_LEFT")
             GameTooltip:SetItemByID(s.id)
+            local f = s.indice and fila[s.indice]
+            if f then
+                GameTooltip:AddLine(" ")
+                GameTooltip:AddLine("|cff33ccffGuia de Itens da Sodoma|r")
+                local preco = select(1, GPS:PrecoDeAnuncioDe(f))
+                GameTooltip:AddDoubleLine("Anunciar a:", Ouro(preco or f.unit or 0) .. " cada", 1, 0.82, 0, 1, 1, 1)
+                if f.recebe and f.recebe > 0 then
+                    GameTooltip:AddDoubleLine("Você recebe:", Ouro(math.floor(f.recebe)) .. " cada", 1, 0.82, 0, 0.3, 1, 0.4)
+                end
+                if f.vendedor and f.vendedor > 0 then
+                    GameTooltip:AddDoubleLine("No vendedor daria:", Ouro(math.floor(f.vendedor)) .. " cada", 1, 0.82, 0, 0.8, 0.8, 0.8)
+                end
+                if f.porDia then GameTooltip:AddDoubleLine("Vende por dia:", "~" .. math.floor(f.porDia), 1, 0.82, 0, 1, 1, 1) end
+                if f.origem then GameTooltip:AddLine("Seus: " .. f.origem, 0.8, 0.8, 0.8, true) end
+                GameTooltip:AddLine("Clique para escolher; depois \"Anunciar\".", 0.6, 0.6, 0.6, true)
+            end
             GameTooltip:Show()
         end)
         l:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -223,18 +239,53 @@ end
 local fila, atual = {}, 1
 local cotacao = {} -- [id] = { preco = menor de outra pessoa, meu = true/false, t = GetTime() }
 
+-- O que ficou na lista continua lá (por até 1 hora) enquanto estiver na bolsa: a lista não
+-- "pisca" quando os preços mudam um pouco. Na hora de anunciar o botão confere de novo, com o
+-- preço de agora, se ainda dá lucro (e explica quando não dá).
+local lembrados = {} -- [id] = { entrada, t }
+local function NaBolsa(id)
+    local n = 0
+    local nSlots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
+    local info = C_Container and C_Container.GetContainerItemInfo
+    for bolsa = 0, 4 do
+        for slot = 1, (nSlots(bolsa) or 0) do
+            local i = info and info(bolsa, slot)
+            if i and i.itemID == id and not i.isBound then n = n + (i.stackCount or 1) end
+        end
+    end
+    return n
+end
+
 local function MontarFila()
-    fila = {}
+    local nova, vistos = {}, {}
     for _, it in ipairs(GPS.VendasDoInventario and GPS:VendasDoInventario() or {}) do
         if it.onde == "leilao" and (it.bolsa or 0) > 0 then
             local porDia = GPS.VendaPorDia and GPS:VendaPorDia(it.id)
             -- vende aos poucos: no máximo o que vende num dia (se o addon souber)
             local qtd = it.bolsa
             if porDia and porDia >= 1 then qtd = math.min(qtd, math.max(1, porDia)) end
-            local custoUnit = it.custo or 0
-            table.insert(fila, { id = it.id, qtd = qtd, unit = it.unit, custo = custoUnit, valor = it.leilao * qtd / math.max(1, it.qtd) })
+            local e = { id = it.id, qtd = qtd, unit = it.unit, custo = it.custo or 0,
+                valor = it.leilao * qtd / math.max(1, it.qtd), recebe = it.leilao / math.max(1, it.qtd),
+                vendedor = it.vendedor and it.vendedor / math.max(1, it.qtd) or 0, porDia = porDia,
+                origem = it.origemTexto }
+            table.insert(nova, e)
+            vistos[it.id] = true
+            lembrados[it.id] = { e = e, t = GetTime() }
         end
     end
+    for id, l in pairs(lembrados) do
+        if not vistos[id] then
+            local n = NaBolsa(id)
+            if n > 0 and GetTime() - l.t < 3600 then
+                l.e.qtd = math.min(l.e.qtd, n)
+                table.insert(nova, l.e)
+            else
+                lembrados[id] = nil
+            end
+        end
+    end
+    table.sort(nova, function(a, b) return (a.valor or 0) > (b.valor or 0) end)
+    fila = nova
     if atual > #fila then atual = 1 end
 end
 
@@ -325,6 +376,8 @@ local function PrecoDeAnuncio(f)
     if normal and preco < normal * 0.75 then return nil, "preço 25% abaixo do normal: espere" end
     return preco
 end
+
+function GPS:PrecoDeAnuncioDe(f) return PrecoDeAnuncio(f) end
 
 function GPS:EscolherParaAnunciar(i)
     atual = i
@@ -473,10 +526,11 @@ function GPS:AtualizarPainelScan()
         end
     end
     p.vazio:SetShown(#fila == 0)
-    p.vazio:SetText(idade and "Nada na bolsa dá lucro no leilão agora." or "Escaneie para ver o que vale anunciar.")
+    p.vazio:SetText(idade and "Nada na bolsa dá lucro no leilão agora.\n|cff999999Itens no banco não entram (pegue-os antes). O que vale mais no vendedor fica para a venda automática.|r"
+        or "Escaneie para ver o que vale anunciar.")
 
     -- Botão de anunciar
-    local y = -114 - math.max(1, n) * 21 - 6
+    local y = -114 - (n > 0 and n * 21 or (p.vazio:GetStringHeight() + 6)) - 6
     p.anunciar:ClearAllPoints()
     p.anunciar:SetPoint("TOPLEFT", 10, y)
     p.pular:ClearAllPoints()
@@ -497,7 +551,9 @@ function GPS:AtualizarPainelScan()
         p.pular:Disable()
         p.aviso:SetText("")
     end
-    p:SetHeight(-y + 26 + 4 + 14 + 14)
+    local ah = JanelaDoLeilao()
+    local minimo = ah and math.floor(ah:GetHeight() / 2) or 0
+    p:SetHeight(math.max(-y + 26 + 4 + p.aviso:GetStringHeight() + 18, minimo))
 end
 
 function GPS:MostrarPainelScan()

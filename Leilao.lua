@@ -240,7 +240,7 @@ end
 
 -- Tempo de trabalho por quadro: o scan usa ~12 ms de cada quadro (o jogo continua liso a 60 fps)
 -- e, quando o jogo está leve, faz muito mais que um número fixo de itens.
-local ORCAMENTO_MS = 12
+local ORCAMENTO_MS = 25 -- na Casa de Leilões você está parado: dá para usar mais do quadro
 local relogio = debugprofilestop or function() return GetTime() * 1000 end
 
 local function AvisarPainel()
