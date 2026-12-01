@@ -1,4 +1,4 @@
-# Guia de Itens da Sodoma (v1.34.5) - WoW Forever
+# Guia de Itens da Sodoma (v1.34.6) - WoW Forever
 
 Inclui o GPS de Profissão 1-300.
 
@@ -447,3 +447,7 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - A lista "Para anunciar agora" não some mais depois do scan: o que entrou nela continua lá (por até 1 hora) enquanto estiver na bolsa. Na hora de anunciar, o botão confere de novo com o preço do leilão naquele momento e explica se não der mais lucro.
 - Painel do leilão mais largo (até mais ou menos a metade da altura da Casa de Leilões), com os textos sem sair do lugar. Passando o mouse num item: preço do anúncio, quanto você recebe, quanto o vendedor daria, quantos vendem por dia e a origem.
 - Scan mais rápido: na Casa de Leilões o scan usa uma fatia maior de cada quadro (~25 ms).
+
+## Novidades da 1.34.6
+- "Para anunciar agora" só mostra o que dá lucro com o preço mais recente: assim que o addon confere o preço no leilão (ou chega um scan novo) e o item não dá mais lucro (o vendedor paga mais, ou daria prejuízo sobre o que você pagou/gastou), ele sai da lista na hora e fica fora por 30 minutos. Antes, um item que tinha entrado na lista continuava lá mesmo depois da conferência mostrar prejuízo.
+- A conta de lucro da lista usa o custo de verdade de cada item (comprado ou criado); dropados contam custo zero.
