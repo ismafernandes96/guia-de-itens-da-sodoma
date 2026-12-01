@@ -261,19 +261,26 @@ local descartados = {} -- [id] = { motivo, t }
 
 -- Ainda dá lucro no leilão, com o preço mais recente que o addon tem?
 -- (anúncio 1c abaixo do mais barato, menos a taxa de 5% e o depósito, maior que o vendedor e que o custo)
+local PrecoDeAnuncio -- definida mais abaixo
+
+-- Ainda dá lucro no leilão? Usa a MESMA conta do botão Anunciar (preço conferido agora, ou o do scan
+-- enquanto a conferência não chega): 1c abaixo do mais barato, menos taxa de 5% e depósito,
+-- maior que o vendedor, maior que o custo e não 25% abaixo do normal.
 local function AindaDaLucro(e)
+    local preco, motivo = PrecoDeAnuncio(e)
+    if preco then return true end
     local c = cotacao[e.id]
-    local preco
-    if c and GetTime() - c.t < 600 then
-        preco = c.preco and (c.preco - 1) or c.meu
+    if not c or GetTime() - c.t > 60 then
+        -- ainda não conferido: decide pelo preço do scan
+        local unit = GPS.PrecoDeVendaSeguro and GPS:PrecoDeVendaSeguro(e.id)
+        if not unit then return true end
+        local venda = select(11, GetItemInfo(e.id)) or 0
+        local liquido = math.floor(unit * 0.95) - math.max(1, math.floor(venda * 0.60))
+        if liquido <= venda then return false, "o vendedor paga mais" end
+        if liquido <= (e.custo or 0) then return false, "daria prejuízo" end
+        return true
     end
-    preco = preco or (GPS.PrecoDeVendaSeguro and GPS:PrecoDeVendaSeguro(e.id))
-    if not preco then return true end -- sem preço novo: fica (o botão confere antes de anunciar)
-    local venda = select(11, GetItemInfo(e.id)) or 0
-    local liquido = math.floor(preco * 0.95) - math.max(1, math.floor(venda * 0.60))
-    if liquido <= venda then return false, "o vendedor paga mais" end
-    if liquido <= (e.custo or 0) then return false, "daria prejuízo" end
-    return true
+    return false, motivo
 end
 
 local function MontarFila()
@@ -339,6 +346,16 @@ function GPS:CotarItem(id)
     local chave = C_AuctionHouse.MakeItemKey(id)
     local ordem = { { sortOrder = Enum.AuctionHouseSortOrder.Price, reverseSort = false } }
     pcall(C_AuctionHouse.SendSearchQuery, chave, ordem, true)
+    -- o leilão não respondeu (ninguém mais anuncia esse item): vale o preço do scan
+    local pedido = GetTime()
+    C_Timer.After(3, function()
+        local c = cotacao[id]
+        if not c or c.t < pedido then
+            cotacao[id] = { t = GetTime(), semResposta = true }
+            if GPS.painelScan then GPS.painelScan.filaMontada = nil end
+            GPS:AtualizarPainelScan()
+        end
+    end)
 end
 
 local function LerCotacao(id)
@@ -392,7 +409,7 @@ for _, e in ipairs({ "COMMODITY_SEARCH_RESULTS_UPDATED", "ITEM_SEARCH_RESULTS_UP
 end
 
 -- Preço que o botão vai usar agora: 1c abaixo do mais barato de outra pessoa; se só existe anúncio seu, o mesmo preço
-local function PrecoDeAnuncio(f)
+PrecoDeAnuncio = function(f)
     local c = cotacao[f.id]
     if not c or GetTime() - c.t > 60 then return nil, "conferindo o preço..." end
     -- 1 cobre abaixo do mais barato de outra pessoa; se só existe anúncio seu, o mesmo preço;
@@ -433,8 +450,16 @@ function GPS:AnunciarAtual()
     if not f then return end
     local preco, motivo = PrecoDeAnuncio(f)
     if not preco then
-        self:CotarItem(f.id)
-        if motivo then self:Print(GetItemInfo(f.id) .. ": " .. motivo) end
+        local c = cotacao[f.id]
+        if c and GetTime() - c.t <= 60 then
+            -- já conferido e não vale a pena no leilão: sai da lista
+            descartados[f.id] = { motivo = motivo, t = GetTime() }
+            self:Print((GetItemInfo(f.id) or "item") .. " saiu da lista: " .. (motivo or "não dá lucro no leilão agora"))
+            if self.painelScan then self.painelScan.filaMontada = nil end
+            self:AtualizarPainelScan()
+        else
+            self:CotarItem(f.id) -- conferindo: o botão vira "Anunciar" (ou o item sai) quando o leilão responder
+        end
         return
     end
     local loc = LocalNaBolsa(f.id)
@@ -576,7 +601,7 @@ function GPS:AtualizarPainelScan()
     local f = fila[atual]
     if f then
         local preco, motivo = PrecoDeAnuncio(f)
-        p.anunciar:SetText(preco and string.format("Anunciar %d a %s", f.qtd, Ouro(preco)) or "Conferir preço")
+        p.anunciar:SetText(preco and string.format("Anunciar %d a %s", f.qtd, Ouro(preco)) or "Conferindo preço...")
         p.anunciar:Enable()
         p.pular:Enable()
         p.aviso:SetText(preco and "1 clique = 1 anúncio, 1c abaixo do mais barato." or (motivo or ""))
