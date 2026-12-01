@@ -111,7 +111,7 @@ function GPS:ReceberPedidos(msg, remetente)
     elseif tipo == "W" then
         local autor, id, qtd = msg:match("^W:([^:]+):(%w+):(%w+)$")
         id, qtd = tonumber(id or "", 36), tonumber(qtd or "", 36)
-        if autor == Eu() and id and meus[id] then
+        if self:SouEu(autor) and id and meus[id] then
             meus[id].respostas = meus[id].respostas or {}
             meus[id].respostas[quem] = qtd
             self:Print(string.format("%s vai mandar %dx %s pelo correio.", quem, qtd or 0, GetItemInfo(meus[id].item) or "item"))
@@ -122,6 +122,7 @@ function GPS:ReceberPedidos(msg, remetente)
             table.insert(conversa, { quem = quem, texto = texto, t = self:Agora() })
             while #conversa > MAX_CONVERSA do table.remove(conversa, 1) end
             self.conversaNova = true
+            self.conversaNaoLidas = (self.conversaNaoLidas or 0) + 1
         end
     end
     self:AtualizarSeloPedidos()
@@ -132,7 +133,7 @@ local antigoMensagem = GPS.MensagemPrecos
 function GPS:MensagemPrecos(msg, canal, remetente)
     local cab = msg and msg:sub(1, 2)
     if cab == "O:" or cab == "X:" or cab == "W:" or cab == "M:" then
-        if not remetente or Ambiguate(remetente, "short") == Eu() then return end
+        if not remetente or self:SouEu(remetente) then return end
         -- só guilda e amigos (o canal aberto não entra aqui)
         if canal == "CHANNEL" or not self:Confiavel(remetente, canal) then return end
         if self.PodeOuvir and not self:PodeOuvir(remetente, canal) then return end
@@ -260,6 +261,8 @@ local function CriarJanela()
         b:SetScript("OnClick", function() j.aba = a[1]; GPS:AtualizarPedidos() end)
         b.chave = a[1]
         j.abas[i] = b
+        -- a Conversa virou uma seção própria do Guia (aba "Conversa" embaixo): o botão daqui some
+        if a[1] == "conversa" then b:Hide() end
     end
 
     -- Lista (pedidos dos outros e os meus)
@@ -413,7 +416,13 @@ function GPS:AtualizarPedidos()
     for _, b in ipairs(j.abas) do b:SetAlpha(b.chave == j.aba and 1 or 0.6) end
     for _, l in ipairs(j.linhas) do l:Hide() end
     j.form:Hide(); j.conversa:Hide(); j.falar:Hide(); j.bFalar:Hide(); j.vazio:Hide()
+    -- na seção Conversa, os botões Pedidos / Meus pedidos somem
+    for _, b in ipairs(j.abas) do b:SetShown(b.chave ~= "conversa" and j.aba ~= "conversa") end
 
+    -- a conversa ocupa também o espaço dos botões de cima (que somem nela)
+    j.conversa:ClearAllPoints()
+    j.conversa:SetPoint("TOPLEFT", 12, j.aba == "conversa" and -40 or -70)
+    j.conversa:SetHeight(LINHAS_P * ALT - (j.aba == "conversa" and 0 or 30))
     if j.aba == "conversa" then
         j.conversa:Show(); j.falar:Show(); j.bFalar:Show()
         j.conversa:Clear()
@@ -422,6 +431,7 @@ function GPS:AtualizarPedidos()
             j.conversa:AddMessage(string.format("|cff999999%s|r |cff66bbff%s:|r %s", hora, m.quem, m.texto))
         end
         self.conversaNova = nil
+        self.conversaNaoLidas = 0
         j.rodape:SetText(Cinza("Só quem usa o addon na guilda e nos amigos vê esta conversa. Nada vai para o chat do jogo."))
     elseif j.aba == "meus" then
         j.form:Show()

@@ -4,6 +4,23 @@
 
 local ADDON, GPS = ...
 
+-- A mensagem é minha? No Forever o nome que os outros recebem pode vir com sobrenome
+-- ("Dala Pino") enquanto UnitName devolve só "Dala": compara as duas formas.
+function GPS:SouEu(remetente)
+    if not remetente then return false end
+    local curto = Ambiguate(remetente, "short")
+    local eu = UnitName("player")
+    if not eu then return false end
+    if curto == eu then return true end
+    if GetUnitName then
+        local cheio = GetUnitName("player", false)
+        if cheio and curto == cheio then return true end
+    end
+    if self.meuNomeRede and curto == self.meuNomeRede then return true end
+    -- "Dala Pino" começa com "Dala " (nome + sobrenome)
+    return curto:sub(1, #eu + 1) == eu .. " "
+end
+
 -- Compatibilidade: no cliente moderno estas funções ficam em C_Item
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
@@ -169,10 +186,29 @@ function GPS:MarcarNoMapa(ponto, semAbrirMapa)
     local zona = self:NomeZona(ponto.mapa)
     local rotulo = ponto.nome and (ponto.nome .. " - " .. zona) or zona
 
+    -- Alguns mapas (cidades, cavernas) não aceitam o alfinete da Blizzard: sobe para a zona de cima
+    -- convertendo a coordenada (Stormwind -> Elwynn Forest, por exemplo)
+    local mapaW, xW, yW = ponto.mapa, ponto.x, ponto.y
+    if ponto.x and C_Map and C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(mapaW) then
+        pcall(function()
+            local _, mundo = C_Map.GetWorldPosFromMapPos(mapaW, CreateVector2D(xW, yW))
+            local info = C_Map.GetMapInfo(mapaW)
+            while info and info.parentMapID and info.parentMapID > 0 do
+                local pai = info.parentMapID
+                if C_Map.CanSetUserWaypointOnMap(pai) then
+                    local _, pos = C_Map.GetMapPosFromWorldPos(nil, mundo, pai)
+                    if pos then mapaW, xW, yW = pai, pos.x, pos.y end
+                    return
+                end
+                info = C_Map.GetMapInfo(pai)
+            end
+        end)
+    end
+
     if ponto.x and ponto.y then
         if C_Map and C_Map.SetUserWaypoint and UiMapPoint
-            and (not C_Map.CanSetUserWaypointOnMap or C_Map.CanSetUserWaypointOnMap(ponto.mapa)) then
-            local r = MarcarDestinoBlizzard(ponto.mapa, ponto.x, ponto.y)
+            and (not C_Map.CanSetUserWaypointOnMap or C_Map.CanSetUserWaypointOnMap(mapaW)) then
+            local r = MarcarDestinoBlizzard(mapaW, xW, yW)
             if r == "pendente" then self:Print("o destino aparece assim que você fechar o mapa.") end
             local d = self.DistanciaMundo and self:DistanciaMundo(ponto.mapa, ponto.x, ponto.y) or math.huge
             local distancia = d < math.huge and string.format(" - a %d jardas", d) or ""
@@ -361,6 +397,18 @@ SlashCmdList.GPSPROFISSAO = function(msg)
         GPS:AbrirGrafico(id)
     elseif msg == "farm" or msg == "farmar" then
         GPS:AlternarFarm()
+    elseif msg == "confianca" or msg == "confiança" then
+        GPSProfissaoDB.soConfiaveis = not GPSProfissaoDB.soConfiaveis
+        GPS:Print(GPSProfissaoDB.soConfiaveis and "da rede aberta, só vale o que 2 pessoas confirmarem (guilda e amigos valem direto)."
+            or "tudo que chega pela rede vale na hora (só conhecidos usam o addon).")
+    elseif msg == "sincronizar" or msg == "sync" then
+        GPS:SincronizarConhecimento(true)
+    elseif msg == "minimapa" then
+        GPSProfissaoDB.semMinimapa = not GPSProfissaoDB.semMinimapa
+        GPS:Print("aprender veios e ervas pelo minimapa: " .. (GPSProfissaoDB.semMinimapa and "|cffff6655desligado|r" or "|cff4dff66ligado|r")
+            .. (GPS.pontosMinimapa and (" (" .. GPS.pontosMinimapa .. " pontos aprendidos nesta sessão)") or ""))
+    elseif msg == "autovenda" then
+        GPS:AlternarAutoVenda()
     elseif msg == "receitas" then
         GPS:DiagnosticoReceitas()
     elseif msg == "abas" then
@@ -442,6 +490,10 @@ SlashCmdList.GPSPROFISSAO = function(msg)
         print("  /gps pedidos | chat - pedidos de material e conversa de quem usa o addon")
         print("  /gps grafico [item] - gráfico de preço por hora, 7 dias e 30 dias")
         print("  /gps farm - onde farmar: monstros que rendem mais ouro hoje")
+        print("  /gps confianca - liga/desliga a regra de 2 confirmações para quem não é da guilda/amigo")
+        print("  /gps sincronizar - manda agora tudo o que você sabe de profissões para a rede")
+        print("  /gps minimapa - liga/desliga aprender veios e ervas passando o mouse no minimapa")
+        print("  /gps autovenda - liga/desliga a venda automática no vendedor (só reagentes que rendem mais lá)")
         print("  /gps receitas - lista as receitas que o addon acha que você sabe")
         print("  /gps abas - abas embaixo (como na Casa de Leilões) ou em cima da janela")
         print("  /gps hoje - o que vale a pena fazer e vender hoje com as suas profissões")

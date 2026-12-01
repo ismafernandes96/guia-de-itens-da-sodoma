@@ -640,6 +640,8 @@ end
 
 local function DicaNoTooltip(tooltip, itemID)
     if not itemID or GPSProfissaoDB == nil or GPSProfissaoDB.semDicaTooltip then return end
+    -- Ordens de artesão do Forever (Craftsman's Writ): dica própria (Ordens.lua)
+    if GPS.DicaDeOrdem and GPS:DicaDeOrdem(tooltip, itemID) then return end
     if not GPS:ItemDeProfissao(itemID) then
         -- Itens comuns (poções, comida...): só mostra se comprar e revender vale a pena
         local compra = GPS.LinhaDeCompra and GPS:Preco(itemID) and GPS:LinhaDeCompra(itemID)

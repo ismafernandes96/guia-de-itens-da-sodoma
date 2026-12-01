@@ -143,7 +143,7 @@ local antigoMensagem = GPS.MensagemPrecos
 function GPS:MensagemPrecos(msg, canal, remetente)
     local cab = msg and msg:sub(1, 2)
     if cab == "L:" or cab == "V:" then
-        if not remetente or Ambiguate(remetente, "short") == UnitName("player") then return end
+        if not remetente or GPS:SouEu(remetente) then return end
         if GPSProfissaoDB.semPrecosRede then return end
         if not self:PodeOuvir(remetente, canal) then return end
         return self:ReceberConhecimento(msg, remetente, self:Confiavel(remetente, canal))

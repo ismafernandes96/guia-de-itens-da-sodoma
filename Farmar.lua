@@ -126,7 +126,7 @@ end
 local antigoMensagem = GPS.MensagemPrecos
 function GPS:MensagemPrecos(msg, canal, remetente)
     if msg and msg:sub(1, 2) == "F:" then
-        if not remetente or Ambiguate(remetente, "short") == UnitName("player") then return end
+        if not remetente or GPS:SouEu(remetente) then return end
         if canal == "CHANNEL" or not self:Confiavel(remetente, canal) then return end -- só guilda e amigos
         if self.PodeOuvir and not self:PodeOuvir(remetente, canal) then return end
         return self:ReceberFarm(msg)

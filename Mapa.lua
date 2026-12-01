@@ -237,7 +237,12 @@ function GPS:NosNoMapa(chave, etapa, mapa)
         if querido then
             local repetido = false
             for _, q in ipairs(res) do
-                if math.abs(q.x - no.x) < 0.01 and math.abs(q.y - no.y) < 0.01 then repetido = true; break end
+                if math.abs(q.x - no.x) < 0.01 and math.abs(q.y - no.y) < 0.01 then
+                    repetido = true
+                    -- você (ou a guilda) viu ESTE item neste ponto: não é mais "sorteado"
+                    if q.item == no.item then q.aprendido = true end
+                    break
+                end
             end
             if not repetido then table.insert(res, { x = no.x, y = no.y, item = no.item, aprendido = true }) end
         end
@@ -302,7 +307,7 @@ function GPS:CandidatosDoPonto(mapa, itemID, x, y)
     return self:CandidatosNoMapa(mapa, itemID)[Chave(x, y)] or { itemID }
 end
 
-function GPS:DadosDosPinos(mapa)
+function GPS:DadosDosPinosRota(mapa)
     local lista = {}
     if GPSProfissaoDB.semPinos or not self.chaveAtual or not self.etapaAtual or not mapa then return lista end
     local chave, etapa = self.chaveAtual, self.etapaAtual
@@ -351,6 +356,123 @@ function GPS:DadosDosPinos(mapa)
         end
     end
     return lista
+end
+
+-- Pinos do mapa: os da rota + os do material que você mandou procurar ("Me leve lá" na janela da profissão)
+function GPS:DadosDosPinos(mapa)
+    local lista = self:DadosDosPinosRota(mapa)
+    local p = self.itemProcurado
+    if p and GetTime() < p.ate and mapa and not GPSProfissaoDB.semPinos then
+        local nome = self:NomeItem({ id = p.id })
+        local n = 0
+        for _, no in ipairs(self:NosDoItemNoMapa(p.id, mapa)) do
+            n = n + 1
+            if n > MAX_PONTOS then break end
+            table.insert(lista, { x = no.x, y = no.y, mapa = mapa, textura = PONTO_COLETA,
+                titulo = nome, detalhe = "Você pediu para achar este material (somem em 30 min)" })
+        end
+    end
+    return lista
+end
+
+-- Zonas com mais pontos de um minério/erva (banco embutido), da maior para a menor
+local zonasCache = {}
+function GPS:ZonasDoItem(id)
+    if zonasCache[id] then return zonasCache[id] end
+    local res = {}
+    local dados = self.NOS_MUNDO and self.NOS_MUNDO[id]
+    if not dados or not self:ConversaoDisponivel() then return res end
+    local porMapa = {}
+    for cont, lista in pairs(dados) do
+        for i = 1, #lista - 1, 2 do
+            local pt = self:PontoDoMundo(cont, lista[i], lista[i + 1])
+            if pt then
+                porMapa[pt.mapa] = porMapa[pt.mapa] or { mapa = pt.mapa, n = 0, cont = cont, sx = 0, sy = 0 }
+                local z = porMapa[pt.mapa]
+                z.n, z.sx, z.sy = z.n + 1, z.sx + pt.x, z.sy + pt.y
+            end
+        end
+    end
+    for _, z in pairs(porMapa) do table.insert(res, z) end
+    table.sort(res, function(a, b) return a.n > b.n end)
+    zonasCache[id] = res
+    return res
+end
+
+-- Leva ao lugar com mais deste material: a zona onde você está (se tiver bastante), senão a zona
+-- com mais pontos do seu continente, senão a maior de todas. Marca o ponto mais perto (ou o meio
+-- dos pontos) e mostra todos os pontos da zona no mapa por 30 minutos.
+function GPS:LevarAoMaterial(id)
+    local nome = self:NomeItem({ id = id })
+    local zonas = self:ZonasDoItem(id)
+    if #zonas == 0 then
+        -- não é coleta: tenta os monstros que derrubam
+        local lista = self.DROPS and self.DROPS[id]
+        if lista and #lista > 0 then
+            local melhor
+            for _, d in ipairs(lista) do if not melhor or d[2] > melhor[2] then melhor = d end end
+            local pt = self:PontoDoMundo(melhor[5], melhor[6], melhor[7])
+            if pt then
+                pt.nome = string.format("%s (derruba %s, %s%%)", melhor[1], nome, melhor[2] >= 10 and string.format("%d", melhor[2]) or string.format("%.1f", melhor[2]))
+                return self:MarcarNoMapa(pt)
+            end
+        end
+        return self:Print("não sei onde achar " .. nome .. " no mundo.")
+    end
+    -- 1) Lugares confirmados (você ou a guilda viram este item nascer ali): vai no mais perto
+    if self.Nascimentos then
+        local melhor
+        for mapa, lista in pairs(self:Nascimentos(id)) do
+            for _, c in ipairs(lista) do
+                local d = self:DistanciaMundo(mapa, c.x, c.y)
+                if d < math.huge and (not melhor or d < melhor.d) then melhor = { mapa = mapa, x = c.x, y = c.y, d = d } end
+            end
+        end
+        if melhor then
+            self.itemProcurado = nil
+            self:MarcarNoMapa({ mapa = melhor.mapa, x = melhor.x, y = melhor.y,
+                nome = nome .. " (nasce aqui: confirmado)" }, true)
+            return
+        end
+    end
+    local mapaAqui = self:PosicaoJogador()
+    local _, contAqui = nil, nil
+    local escolhida
+    for _, z in ipairs(zonas) do
+        if z.mapa == mapaAqui and z.n >= 5 then escolhida = z break end
+    end
+    if not escolhida and mapaAqui then
+        local info = C_Map.GetMapInfo(mapaAqui)
+        local m, voltas = mapaAqui, 0
+        while m and voltas < 10 do
+            if m == 1415 then contAqui = 0 break end
+            if m == 1414 then contAqui = 1 break end
+            local i = C_Map.GetMapInfo(m); m = i and i.parentMapID; voltas = voltas + 1
+        end
+        for _, z in ipairs(zonas) do if z.cont == contAqui then escolhida = z break end end
+    end
+    escolhida = escolhida or zonas[1]
+    -- ponto: o mais perto de você se estiver na zona; senão o ponto mais perto do meio dos pontos
+    local pontos = self:NosDoItemNoMapa(id, escolhida.mapa)
+    local alvo
+    local _, px, py = self:PosicaoJogador()
+    local cx, cy = escolhida.sx / escolhida.n, escolhida.sy / escolhida.n
+    if mapaAqui ~= escolhida.mapa then px, py = cx, cy end
+    for _, no in ipairs(pontos) do
+        local d = (no.x - px) ^ 2 + (no.y - py) ^ 2
+        if not alvo or d < alvo.d then alvo = { x = no.x, y = no.y, d = d } end
+    end
+    alvo = alvo or { x = cx, y = cy }
+    self.itemProcurado = { id = id, ate = GetTime() + 1800 }
+    self:MarcarNoMapa({ mapa = escolhida.mapa, x = alvo.x, y = alvo.y,
+        nome = string.format("%s (%d pontos nesta zona)", nome, escolhida.n) }, true)
+    self:AtualizarPinos()
+    local outras = {}
+    for i = 1, math.min(3, #zonas) do
+        if zonas[i] ~= escolhida then table.insert(outras, self:NomeZona(zonas[i].mapa) .. " " .. zonas[i].n) end
+    end
+    self:Print(string.format("os pontos de %s aparecem no mapa (M) por 30 min.%s", nome,
+        #outras > 0 and (" Outras zonas boas: " .. table.concat(outras, ", ") .. ".") or ""))
 end
 
 -- Marcador (usa o modelo GPSProfissaoPinTemplate de Pino.xml)

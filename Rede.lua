@@ -132,18 +132,32 @@ function GPS:MontarPacotes(desde)
         end
     end
     local msgs = {}
-    for t, pares in pairs(grupos) do
-        local cabecalho = "P:" .. B36(t) .. ":" .. MinhaFaccao() .. ":"
-        local atual = cabecalho
-        for _, par in ipairs(pares) do
-            if #atual + #par + 1 > TAMANHO_MAX then
-                table.insert(msgs, atual)
-                atual = cabecalho
-            end
-            atual = atual .. par .. ","
+    -- "B": o anúncio MAIS BARATO de cada item (o "P" leva o preço justo). Quem recebe usa os dois
+    -- para calcular a venda segura. Versões antigas ignoram o "B".
+    local baratos = {}
+    for id in pairs(self:CatalogoItens()) do
+        local p = GPSProfissaoDB.precos[id]
+        if p and p.b and p.min and p.b < p.min and p.t and p.t > (desde or 0) then
+            baratos[p.t] = baratos[p.t] or {}
+            table.insert(baratos[p.t], B36(id) .. "." .. B36(p.b))
         end
-        if atual ~= cabecalho then table.insert(msgs, atual) end
     end
+    local function Empacotar(tipo, tabela)
+        for t, pares in pairs(tabela) do
+            local cabecalho = tipo .. ":" .. B36(t) .. ":" .. MinhaFaccao() .. ":"
+            local atual = cabecalho
+            for _, par in ipairs(pares) do
+                if #atual + #par + 1 > TAMANHO_MAX then
+                    table.insert(msgs, atual)
+                    atual = cabecalho
+                end
+                atual = atual .. par .. ","
+            end
+            if atual ~= cabecalho then table.insert(msgs, atual) end
+        end
+    end
+    Empacotar("P", grupos)
+    Empacotar("B", baratos)
     return msgs
 end
 
@@ -172,7 +186,7 @@ end
 ----------------------------------------------------------------------
 
 local function LerPacote(msg)
-    local t36, faccao, corpo = msg:match("^P:(%w+):(%a):(.*)$")
+    local t36, faccao, corpo = msg:match("^[PB]:(%w+):(%a):(.*)$")
     if not t36 or faccao ~= MinhaFaccao() then return end
     local t = tonumber(t36, 36)
     if not t or t > GPS:Agora() + 600 then return end
@@ -215,10 +229,26 @@ function GPS:ReceberPrecos(msg, remetente)
             local minutos = math.max(0, math.floor((GPS:Agora() - r.t) / 60))
             GPS:Print(string.format("preços do leilão atualizados por |cffffd100%s|r: %d itens (scan de %d min atrás).", quem, r.n, minutos))
             GPS.recebendo[quem] = nil
+            -- preços novos da rede: refaz o "Vender agora" e o "Fazer hoje" com eles
+            if GPS.InvalidarVendas then GPS:InvalidarVendas() end
+            if GPS.InvalidarFazerHoje then GPS:InvalidarFazerHoje() end
             GPS:Atualizar()
         end)
     end
     r.n = r.n + n
+end
+
+-- "B": anúncio mais barato do mesmo scan de um "P" já recebido
+function GPS:ReceberMaisBaratos(msg)
+    local t, corpo = LerPacote(msg)
+    if not t then return end
+    for id36, p36 in corpo:gmatch("(%w+)%.(%w+),") do
+        local id, preco = tonumber(id36, 36), tonumber(p36, 36)
+        local atual = id and GPSProfissaoDB.precos[id]
+        if atual and atual.t == t and preco and preco > 0 and preco <= (atual.min or 0) then atual.b = preco end
+    end
+    if self.InvalidarVendas then self:InvalidarVendas() end
+    if self.InvalidarFazerHoje then self:InvalidarFazerHoje() end
 end
 
 -- Alguém pediu preços: responde só se tiver algo mais novo, com uma pequena espera
@@ -277,7 +307,7 @@ end
 
 function GPS:MensagemPrecos(msg, canal, remetente)
     if not remetente then return end
-    if Ambiguate(remetente, "short") == UnitName("player") then return end
+    if self:SouEu(remetente) then return end
     if not self:PodeOuvir(remetente, canal) then return end
     local confiavel = self:Confiavel(remetente, canal)
     local tipo = msg:sub(1, 1)
@@ -298,6 +328,8 @@ function GPS:MensagemPrecos(msg, canal, remetente)
         else
             self:ReceberPrecosEstranho(msg, remetente)
         end
+    elseif tipo == "B" then
+        if confiavel then self:ReceberMaisBaratos(msg) end
     elseif tipo == "Q" then
         self:ResponderPedido(msg, remetente, canal)
     elseif tipo == "R" then

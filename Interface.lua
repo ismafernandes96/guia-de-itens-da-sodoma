@@ -476,6 +476,14 @@ end
 
 function GPS:IrParaProximoPonto()
     local pontos = self.pontosAtuais or {}
+    -- missão de treinar: recalcula a ordem (o mais perto de onde você está AGORA)
+    local etapa = self.etapaAtual
+    if etapa and etapa.tipo == "treinar" and self.chaveAtual then
+        pontos = self:PontosDaEtapa(self.chaveAtual, etapa)
+        self.pontosAtuais = pontos
+        if (self.indicePonto or 0) == 0 or GetTime() - (self.ultimoMeLeve or 0) > 30 then self.indicePonto = 0 end
+        self.ultimoMeLeve = GetTime()
+    end
     if #pontos == 0 then
         return self:Print("esta missão não tem local no mapa.")
     end
@@ -1209,7 +1217,36 @@ function GPS:AtualizarVendas()
             l.nome:SetText(string.format("%s x%d%s%s", nome or ("Item " .. item.id), item.qtd, onde,
                 item.alta and ("  " .. self:TextoAlta(item.alta, true)) or ""))
             l.detalhe = nil
-            if item.onde == "vendedor" then
+            if item.onde == "criar" then
+                -- Criar e vender: o reagente vale mais transformado
+                local pl = item.criar
+                local nomeR = GetItemInfo(pl.reagente) or ("item " .. pl.reagente)
+                l.nome:SetText(string.format("|cff4dff66Criar|r %s x%d%s", nome or ("Item " .. item.id), pl.gera,
+                    item.alta and ("  " .. self:TextoAlta(item.alta, true)) or "")
+                    .. "  " .. Cinza(string.format("com %d %s", pl.usa, nomeR)))
+                l.valor:SetText(string.format("Leilão: %s  |cff4dff66+%s a mais que vender cru|r%s",
+                    self:Ouro(pl.recebe), self:Ouro(pl.ganhoExtra),
+                    pl.custoComprar > 0 and Cinza("  comprar " .. self:Ouro(pl.custoComprar)) or ""))
+                l.detalhe = {
+                    string.format("|cffffd100Crie %d vez%s e venda %d %s|r no %s a %s cada.", pl.vezes, pl.vezes > 1 and "es" or "",
+                        pl.gera, nome or "itens", pl.onde == "vendedor" and "vendedor" or "leilão", self:Ouro(pl.recebeUnit)),
+                    string.format("Usa %d %s seus. Vendido cru, isso daria menos %s.", pl.usa, nomeR, self:Ouro(pl.ganhoExtra)),
+                }
+                if #pl.comprar > 0 then
+                    table.insert(l.detalhe, "|cffffd100Falta comprar:|r")
+                    for _, c in ipairs(pl.comprar) do
+                        table.insert(l.detalhe, string.format("  %dx %s - %s (%s)", c.qtd, GetItemInfo(c.id) or ("item " .. c.id),
+                            self:Ouro((c.unit or 0) * c.qtd), c.fonte == "vendedor" and "vendedor" or "leilão"))
+                    end
+                else
+                    table.insert(l.detalhe, "Você já tem todos os outros materiais (eles entram na conta pelo preço de compra).")
+                end
+                if pl.semDadosVenda then
+                    table.insert(l.detalhe, "|cffff9933Ainda sem dados de quantos vendem por hora: a quantidade foi limitada a 5.|r")
+                elseif pl.porHora then
+                    table.insert(l.detalhe, string.format("Vende uns %d por hora: quantidade limitada a meio dia de vendas.", math.max(1, math.floor(pl.porHora))))
+                end
+            elseif item.onde == "vendedor" then
                 l.valor:SetText("Vendedor: " .. self:Ouro(item.vendedor) .. "  " .. Cinza("(item cinza)"))
             else
                 -- Origem: dropado/criado não custou nada; comprado mostra o que você pagou
@@ -1233,6 +1270,9 @@ function GPS:AtualizarVendas()
                     self.TextoGiro and self:TextoGiro(item.id) or "Vendas por hora: faça dois scans com 15 min ou mais de diferença.",
                     item.origemTexto and ("Seus: " .. item.origemTexto) or nil,
                 }
+                if item.reservadoCriar then
+                    table.insert(l.detalhe, 2, string.format("|cff4dff66Outros %d estão na linha \"Criar\": valem mais transformados.|r", item.reservadoCriar))
+                end
                 local porDia = self.VendaPorDia and self:VendaPorDia(item.id)
                 if porDia and item.qtd > math.max(1, porDia) then
                     table.insert(l.detalhe, 2, string.format("|cffff9933Vende uns %d por dia: venda aos poucos (ou vai encalhar).|r", math.max(1, porDia)))

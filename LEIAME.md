@@ -1,4 +1,4 @@
-# Guia de Itens da Sodoma (v1.32.0) - WoW Forever
+# Guia de Itens da Sodoma (v1.33.0) - WoW Forever
 
 Inclui o GPS de Profissão 1-300.
 
@@ -386,3 +386,24 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - "Vale mais": na dica do item e na ficha do Guia, o addon mostra quando um reagente rende mais transformado do que vendido cru. Exemplo: Coarse Stone virando Coarse Grinding Stone, com o valor por pedra, o valor cru e quanto a mais rende.
 - A conta usa o que o produto rende no leilão (sem taxa e depósito) ou no vendedor, menos o custo dos outros materiais, dividido por quantos do reagente a receita usa. Só com preços de scan recente.
 - Primeiro aparecem receitas que você sabe; se a melhor for uma que você não sabe, ele avisa.
+
+## Novidades da 1.33.0
+- Vender agora: quando um reagente vale mais transformado (ex.: Coarse Stone -> Coarse Grinding Stone), aparece uma linha verde "Criar": quantos criar, com quantos reagentes seus, quanto rende no leilão e quanto a mais do que vender cru.
+- Passando o mouse na linha "Criar": quantas vezes criar, o que falta comprar (e onde), e o limite de quantidade pelo que o produto vende.
+- Só entram receitas que você sabe, com preço de scan recente e sem recarga pendente. A quantidade é limitada a meio dia de vendas do produto (sem dados de vendas: até 5).
+- O que sobra do reagente continua na lista para vender cru.
+- Vender agora: entre todas as receitas que você sabe, escolhe a que rende MAIS no total (não só a de maior valor por unidade).
+- Preços da rede: quem escaneia agora manda também o anúncio mais barato de cada item (antes só o preço justo). A venda segura de quem recebe fica igual à de quem escaneou. Quando chegam preços novos da guilda, o Vender agora e o Fazer hoje se refazem na hora.
+- Aviso de versão nova: se alguém da guilda ou amigo estiver com uma versão mais nova, ao abrir o Guia aparece uma faixa verde discreta em cima da janela ("Versão nova X disponível, você tem Y"). Passando o mouse, mostra como atualizar pelo CurseForge; o X esconde até a próxima sessão. Também aparece na dica do botão do addon e numa linha no chat.
+- Venda automática no vendedor: ao abrir um vendedor, o addon vende sozinho os reagentes da bolsa que rendem mais no vendedor do que no leilão (já sem taxa e depósito). Nunca vende o que as rotas usam, o que você comprou, o que vale mais transformado numa receita sua, nem itens em alta ou sem preço confiável. Mostra tudo numa linha no chat; errou, use a aba Recomprar. `/gps autovenda` liga/desliga.
+- Ordens de artesão do Forever (Craftsman's Writ): a dica do item mostra o item pedido, a profissão que faz, o nível (Journeyman/Expert/Artisan), a reputação e a bolsinha que paga, quanto custa o item (comprar ou criar), e o conselho: COMPLETE (dá mais que vender), VENDA no leilão, ou COMPLETE se quer reputação (com o preço de cada 100 de reputação). Considera se você já está Exaltado com a facção. O Vender agora segue o mesmo conselho.
+- Painel do leilão novo e compacto: o botão de scan virou o ícone do addon escrito "Sodoma", com status curto ao lado e uma barrinha fina que só aparece durante o scan ou a espera de 15 min.
+- Gaveta "Para anunciar agora": embaixo do botão, o que está na sua bolsa e dá lucro no leilão. O botão "Anunciar" anuncia item por item, 1 cobre abaixo do anúncio mais barato de outra pessoa, com o preço conferido no leilão na hora (não corta o seu próprio anúncio). Só anuncia se ainda der lucro com o preço de agora; quantidade limitada ao que vende num dia. "Pular" passa para o próximo; clique numa linha para escolher.
+- Conversa virou uma seção própria do Guia (aba "Conversa", ao lado do GPS de Profissão), com contador de mensagens novas.
+- Corrigido: a sua mensagem aparecia duas vezes na conversa (no Forever o nome pode vir com sobrenome e o addon não reconhecia que era você). O mesmo conserto vale para respostas aos seus pedidos e para os outros recados da rede.
+- GPS de Profissão: nas missões de treinar, "Me leve lá" marca o treinador MAIS PERTO de você (clicar de novo vai para o próximo). Em mapas que não aceitam o alfinete (cidades, cavernas), o destino é marcado na zona de cima, no mesmo lugar. O alfinete some clicando nele.
+- Janela da profissão: ao lado de cada material que dá para coletar (minério, erva) ou que monstros derrubam, um botãozinho com lupa ("Me leve lá"). Marca no mapa onde tem mais desse material (a zona onde você está, se tiver bastante; senão a melhor do seu continente), mostra todos os pontos da zona no mapa por 30 min e lista as outras zonas boas. Passando o mouse: as 3 zonas com mais pontos.
+- Aprender pelo minimapa: passando o mouse num veio ou erva do minimapa ("Copper Vein"), o addon calcula onde ele está (sua posição + distância do cursor, pelo zoom e pela rotação do minimapa) e encaixa no ponto de coleta conhecido mais perto (até ~35 jardas). Não cria ponto no mapa: vira memória ("aqui nasce Cobre"). O "Me leve lá" da janela da profissão e o do GPS de Profissão passam a levar primeiro a esses lugares confirmados. Pontos novos, longe de tudo, só valem vistos 2 vezes. A memória vai para a guilda. `/gps minimapa` liga/desliga.
+
+- Rede que evolui sozinha: depois de cada scan, o addon manda para a guilda, os amigos e o canal do addon tudo o que aprendeu de profissões desde a última vez: receitas, itens que dropam, preços de vendedor, lugares confirmados pelo minimapa e (uma vez por dia) os pontos que você coletou. Uma vez por dia vai tudo, para quem entrou depois também receber. De desconhecidos, só vale o que 2 pessoas confirmarem. `/gps sincronizar` manda tudo na hora.
+- Confiança: como só conhecidos usam o addon, tudo que chega pela rede vale na hora (sem esperar 2 confirmações). `/gps confianca` volta à regra antiga.

@@ -158,11 +158,20 @@ function GPS:PontosDaEtapa(chave, etapa)
         end
     elseif etapa.tipo == "treinar" then
         -- Treinadores da sua facção que ensinam este rank
+        local treinadores = {}
         for _, t in ipairs(def.treinadores or {}) do
             if (t.faccao == "todos" or t.faccao == faccao) and t.ate >= etapa.max then
-                table.insert(res, { mapa = t.mapa, x = t.x, y = t.y, nome = "Treinador " .. t.nome })
+                local d = self.DistanciaMundo and self:DistanciaMundo(t.mapa, t.x, t.y) or math.huge
+                table.insert(treinadores, { mapa = t.mapa, x = t.x, y = t.y, nome = "Treinador " .. t.nome, dist = d })
             end
         end
+        -- o mais perto primeiro ("Me leve lá" vai direto nele; outro clique vai para o próximo)
+        for i, t in ipairs(treinadores) do t._ordem = i end
+        table.sort(treinadores, function(a, b)
+            if a.dist ~= b.dist then return a.dist < b.dist end
+            return a._ordem < b._ordem
+        end)
+        for _, t in ipairs(treinadores) do table.insert(res, t) end
         if etapa.itens then
             for _, p in ipairs(self:VendedoresPara(chave, etapa.itens)) do table.insert(res, p) end
         end
@@ -181,9 +190,19 @@ function GPS:PontosDaEtapa(chave, etapa)
                     table.insert(res, { mapa = mapaAtual, x = no.x, y = no.y, nome = self:NomeItem({ id = no.item }) })
                 end
             end
-            -- primeiro os pontos certos (só desse item), depois os sorteados
+            -- primeiro os lugares confirmados (você ou a guilda viram este item nascer ali),
+            -- depois os pontos certos (só desse item), depois os sorteados
+            local confirmados = {}
+            for _, item in ipairs(etapa.itens or {}) do
+                for _, p in ipairs(self.Nascimentos and self:Nascimentos(item.id, mapaAtual) or {}) do
+                    table.insert(confirmados, { mapa = mapaAtual, x = p.x, y = p.y,
+                        nome = self:NomeItem({ id = item.id }) .. " (nasce aqui: confirmado)" })
+                end
+            end
+            self:OrdenarPorDistancia(confirmados)
             self:OrdenarPorDistancia(res)
             self:OrdenarPorDistancia(sorteados)
+            for i = #confirmados, 1, -1 do table.insert(res, 1, confirmados[i]) end
             for _, p in ipairs(sorteados) do table.insert(res, p) end
         end
         -- 2) Depois, as zonas recomendadas, da mais perto para a mais longe.
@@ -197,9 +216,18 @@ function GPS:PontosDaEtapa(chave, etapa)
                     local px, py = self:JogadorNoMapa(p.mapa)
                     px, py = px or 0.5, py or 0.5
                     local melhor, menor
-                    for _, no in ipairs(nos) do
-                        local d = (no.x - px) ^ 2 + (no.y - py) ^ 2
-                        if not menor or d < menor then melhor, menor = no, d end
+                    -- lugares confirmados ("nasce aqui") têm preferência
+                    for _, item in ipairs(etapa.itens or {}) do
+                        for _, c in ipairs(self.Nascimentos and self:Nascimentos(item.id, p.mapa) or {}) do
+                            local d = (c.x - px) ^ 2 + (c.y - py) ^ 2
+                            if not menor or d < menor then melhor, menor = { x = c.x, y = c.y, item = item.id }, d end
+                        end
+                    end
+                    if not melhor then
+                        for _, no in ipairs(nos) do
+                            local d = (no.x - px) ^ 2 + (no.y - py) ^ 2
+                            if not menor or d < menor then melhor, menor = no, d end
+                        end
                     end
                     table.insert(zonas, {
                         mapa = p.mapa, no = melhor, n = #nos,
@@ -268,9 +296,17 @@ end
 function GPS:CHAT_MSG_ADDON(prefixo, msg, canal, remetente)
     if prefixo == "GPSPRECO" then return self:MensagemPrecos(msg, canal, remetente) end
     if prefixo ~= PREFIXO or GPSProfissaoDB.semCompartilhar then return end
-    local eu = UnitName("player")
-    if remetente and Ambiguate and Ambiguate(remetente, "short") == eu then return end
+    if remetente and self:SouEu(remetente) then return end
     if canal == "CHANNEL" and self.PodeOuvir and not self:PodeOuvir(remetente, canal) then return end
+    -- "K": um amigo viu no minimapa que ali nasce este item (memória, sem ponto no mapa)
+    local k1, k2, k3, k4 = msg:match("^K:(%d+):(%d+):(%d+):(%d+)$")
+    if k1 then
+        k1, k2, k3, k4 = tonumber(k1), tonumber(k2), tonumber(k3), tonumber(k4)
+        if k3 <= 10000 and k4 <= 10000 and self:IndiceColeta()[k1] and self.LembrarNascimento then
+            self:LembrarNascimento(k1, k2, k3 / 10000, k4 / 10000)
+        end
+        return
+    end
     local item, mapa, x, y = msg:match("^N:(%d+):(%d+):(%d+):(%d+)$")
     item, mapa, x, y = tonumber(item), tonumber(mapa), tonumber(x), tonumber(y)
     if not (item and mapa and x and y) or x > 10000 or y > 10000 then return end

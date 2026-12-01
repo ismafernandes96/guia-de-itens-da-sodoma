@@ -170,6 +170,9 @@ function GPS:VendasDoInventario(n)
     return res
 end
 
+-- Quanto as rotas ainda usam deste item (para outros arquivos, ex.: venda automática no vendedor)
+function GPS:ReservaDasRotas(id) return PrecisaNasRotas(id) end
+
 function GPS:CalcularVendas()
     local lista, fora = {}, {}
     for id, q in pairs(self:ItensDoPersonagem()) do
@@ -273,7 +276,35 @@ function GPS:CalcularVendas()
                             or (vDesc > 0 and precoVendedor) or nil
                         item.alta = self.EmAlta and self:EmAlta(id)
                         item.origemTexto = self.TextoOrigem and self:TextoOrigem(o)
-                        table.insert(lista, item)
+                        -- Vale mais transformar? (ex.: Coarse Stone -> Coarse Grinding Stone)
+                        -- As unidades que viram item saem da linha do reagente cru; o resto continua à venda cru.
+                        local plano = self.PlanoDeTransformar and self:PlanoDeTransformar(id, vender, recebeUnit)
+                        if plano then
+                            local custoMedio = vender > 0 and (item.ganho and (recebeUnit * vender - item.ganho) / vender) or 0
+                            table.insert(lista, {
+                                id = plano.produto, criar = plano, qtd = plano.gera, banco = 0, bolsa = 0,
+                                onde = "criar", unit = plano.recebeUnit,
+                                -- dinheiro no bolso: o que o produto rende menos o que falta comprar
+                                valor = plano.recebe - plano.custoComprar, leilao = plano.recebe,
+                                ganho = plano.recebe - plano.custoOutros - math.floor(custoMedio * plano.usa),
+                                alta = self.EmAlta and self:EmAlta(plano.produto),
+                            })
+                            local resto = vender - plano.usa
+                            if resto > 0 then
+                                local f = resto / vender
+                                item.qtd = resto
+                                item.banco = math.min(item.banco, resto)
+                                item.bolsa = resto - item.banco
+                                item.vendedor = venda * resto
+                                item.leilao = recebeUnit * resto
+                                item.valor = item.leilao
+                                item.ganho = math.floor(item.ganho * f)
+                                item.reservadoCriar = plano.usa
+                                table.insert(lista, item)
+                            end
+                        else
+                            table.insert(lista, item)
+                        end
                         motivo = false
                     elseif not (comp > 0 or desc > 0 or cria > 0) then
                         motivo = nil
@@ -289,6 +320,30 @@ function GPS:CalcularVendas()
                     table.insert(lista, item)
                 elseif motivo and motivo ~= "sem scan" and motivo ~= "scan antigo" and motivo ~= "registrado acima" then
                     table.insert(fora, { id = id, motivo = motivo })
+                end
+            end
+        end
+    end
+    -- Ordens de artesão (Craftsman's Writ): decide pela avaliação própria (vender x completar x reputação)
+    if self.Ordem and self.AvaliarOrdem then
+        local function EhOrdem(id) return self:Ordem(id) ~= nil end
+        for i = #lista, 1, -1 do if EhOrdem(lista[i].id) then table.remove(lista, i) end end
+        for i = #fora, 1, -1 do if EhOrdem(fora[i].id) then table.remove(fora, i) end end
+        for id, q in pairs(self:ItensDoPersonagem()) do
+            local r = EhOrdem(id) and self:AvaliarOrdem(id)
+            if r then
+                local qtd = q.bolsa + q.banco
+                if r.conselho == "vender" and r.vender and r.vender > 0 then
+                    local unit = self:PrecoDeVendaSeguro(id)
+                    table.insert(lista, { id = id, qtd = qtd, banco = q.banco, bolsa = q.bolsa, vendedor = 0,
+                        onde = "leilao", unit = unit, leilao = r.vender * qtd, valor = r.vender * qtd, ganho = r.vender * qtd,
+                        gratis = qtd, comprados = 0, criados = 0, desconhecidos = 0, origemTexto = "ordem de artesão" })
+                elseif r.conselho == "completar" then
+                    table.insert(fora, { id = id, motivo = string.format("vale mais completar: %s%s e %d de reputação",
+                        r.ganhoCompletar >= 0 and "+" or "-", self:Ouro(math.abs(r.ganhoCompletar)), r.rep) })
+                elseif r.conselho == "reputacao" then
+                    table.insert(fora, { id = id, motivo = string.format("ninguém vende no leilão; completar custa %s e dá %d de reputação",
+                        self:Ouro(math.max(0, -r.ganhoCompletar)), r.rep) })
                 end
             end
         end

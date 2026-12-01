@@ -129,7 +129,8 @@ local function Guardar(prof, produto, n, reagentes, dificuldade)
     if not prof or not produto or #reagentes == 0 then return end
     local R = Receitas()
     local antes = R[produto]
-    R[produto] = { prof = prof[1], n = n or 1, r = reagentes, t = GPS:Agora(), cd = antes and antes.cd }
+    -- "t" só muda quando a receita é nova (a sincronia manda o que é novo desde a última vez)
+    R[produto] = { prof = prof[1], n = n or 1, r = reagentes, t = (antes and not antes.rede and antes.t) or GPS:Agora(), cd = antes and antes.cd }
     Minhas()[produto] = dificuldade or "trivial"
     if vistasNaLeitura then vistasNaLeitura[produto] = true end
     if not antes then filaRede[produto] = true end
@@ -271,6 +272,18 @@ end
 -- Receitas na rede: quem abre a profissão ensina o addon dos outros
 ----------------------------------------------------------------------
 
+-- Uma receita no formato da rede (a sincronia depois do scan usa)
+function GPS:LinhaDeReceita(produto)
+    local r = Receitas()[produto]
+    local prof = r and POR_NOME[r.prof]
+    if not prof then return nil end
+    local partes = { B36(produto), B36(math.floor(r.n * 10)), prof[2] }
+    for _, g in ipairs(r.r) do table.insert(partes, B36(g[1]) .. "-" .. B36(g[2])) end
+    local cd = GPS:RecargaDaReceita(produto)
+    if cd then table.insert(partes, "c" .. B36(cd)) end
+    return table.concat(partes, ".")
+end
+
 local function MandarReceitas()
     if GPSProfissaoDB.semPrecosRede or not GPS.EnviarParaRede then wipe(filaRede); return end
     local msg = "C:"
@@ -330,7 +343,7 @@ end
 local antigoMensagem = GPS.MensagemPrecos
 function GPS:MensagemPrecos(msg, canal, remetente)
     if msg and msg:sub(1, 2) == "C:" then
-        if not remetente or Ambiguate(remetente, "short") == UnitName("player") then return end
+        if not remetente or GPS:SouEu(remetente) then return end
         if GPSProfissaoDB.semPrecosRede or not self:PodeOuvir(remetente, canal) then return end
         return self:ReceberReceitas(msg, remetente, self:Confiavel(remetente, canal))
     end
@@ -354,6 +367,8 @@ local function CustoMaterial(id)
     if ah then return ah, "leilão", not fresco end
     return nil
 end
+
+function GPS:ReceitaDe(produto) return Receitas()[produto] end
 
 function GPS:AnalisarReceita(produto)
     local rec = Receitas()[produto]
@@ -464,6 +479,51 @@ function GPS:MelhorUso(id)
     end
     melhorCache[id] = { t = GetTime(), r = res }
     return res
+end
+
+-- Plano para o "Vender agora": com N unidades deste reagente que dá para vender, vale mais criar o quê,
+-- quantas vezes, o que falta comprar e quanto rende A MAIS do que vender cru.
+--   * só receitas que você sabe, com preço de scan recente e sem recarga pendente;
+--   * quantidade limitada pelo que o produto vende (meio dia de vendas; sem dados de vendas: até 5 itens);
+--   * os outros materiais entram no custo pelo preço de compra, mesmo os que você já tem (eles também valem dinheiro).
+function GPS:PlanoDeTransformar(id, n, cruUnit)
+    local r = self:MelhorUso(id)
+    if not r or not n or n <= 0 then return nil end
+    -- testa todas as receitas que você sabe e fica com a que rende MAIS no total
+    -- (uma receita com valor por unidade menor pode render mais se vende mais por hora)
+    local melhor
+    for _, m in ipairs(r.todas) do
+        if m.sabe then
+            local a = self:AnalisarReceita(m.produto)
+            if a and a.certo and not ((a.recargaFalta or 0) > 0) then
+                local vezes = math.floor(n / m.q)
+                local limiteItens = a.porHora and math.max(1, math.floor(a.porHora * 12)) or 5
+                vezes = math.min(vezes, math.max(1, math.ceil(limiteItens / math.max(1, a.n))))
+                if a.recarga then vezes = math.min(vezes, 1) end
+                if vezes > 0 then
+                    local p = { produto = m.produto, reagente = id, vezes = vezes, usa = vezes * m.q, gera = math.floor(vezes * a.n),
+                        recebeUnit = a.recebeUnit, onde = a.onde, comprar = {}, custoOutros = 0, custoComprar = 0,
+                        semDadosVenda = not a.porHora, porHora = a.porHora, prof = a.prof }
+                    for _, mat in ipairs(a.materiais) do
+                        if mat.id ~= id then
+                            local precisa = mat.qtd * vezes
+                            p.custoOutros = p.custoOutros + (mat.unit or 0) * precisa
+                            local falta = math.max(0, precisa - self:Quantidade(mat.id))
+                            if falta > 0 then
+                                table.insert(p.comprar, { id = mat.id, qtd = falta, unit = mat.unit, fonte = mat.fonte })
+                                p.custoComprar = p.custoComprar + (mat.unit or 0) * falta
+                            end
+                        end
+                    end
+                    p.recebe = p.recebeUnit * p.gera
+                    -- quanto a mais do que vender as mesmas pedras cruas
+                    p.ganhoExtra = p.recebe - p.custoOutros - (cruUnit or r.cru) * p.usa
+                    if p.ganhoExtra > 0 and (not melhor or p.ganhoExtra > melhor.ganhoExtra) then melhor = p end
+                end
+            end
+        end
+    end
+    return melhor
 end
 
 -- Linha pronta para dica e ficha: "virar Coarse Grinding Stone: 45c por pedra (cru: 32c, +40%)"

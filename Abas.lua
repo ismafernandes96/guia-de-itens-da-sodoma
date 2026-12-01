@@ -1,5 +1,5 @@
 -- Guia de Itens da Sodoma: abas no estilo da Casa de Leilões (embaixo da janela; /gps abas põe em cima)
---   Itens | Vender agora | Fazer hoje | Pedidos | Gráfico | Onde farmar | GPS de Profissão
+--   Itens | Vender agora | Fazer hoje | Pedidos | Gráfico | Onde farmar | GPS de Profissão | Conversa
 -- Cada aba mostra a sua parte dentro da mesma janela. A aba GPS abre o painel do GPS ao lado.
 
 local ADDON, GPS = ...
@@ -14,6 +14,7 @@ local ABAS = {
     { chave = "grafico", nome = "Gráfico", icone = "Interface\\Icons\\INV_Misc_Note_01" },
     { chave = "farm", nome = "Onde farmar", icone = "Interface\\Icons\\INV_Misc_Pelt_Wolf_01" },
     { chave = "gps", nome = "GPS de Profissão", icone = "Interface\\AddOns\\GPSProfissao\\Icone\\GPSProfissao", acao = true },
+    { chave = "conversa", nome = "Conversa", icone = "Interface\\Icons\\INV_Letter_02" },
 
 }
 
@@ -25,7 +26,7 @@ local orig = {
 local function JanelaDaAba(chave)
     if chave == "vender" then return GPS.vendas end
     if chave == "criar" then return GPS.janelaCriar end
-    if chave == "pedidos" then return GPS.janelaPedidos end
+    if chave == "pedidos" or chave == "conversa" then return GPS.janelaPedidos end
     if chave == "grafico" then return GPS.janelaGrafico end
     if chave == "farm" then return GPS.janelaFarm end
 end
@@ -177,9 +178,10 @@ local function CriarAbas()
                 itens = "Busca de itens: guardar ou vender, leilão ou vendedor, quantos.",
                 vender = "O que dá lucro certo vender agora, da bolsa e do banco.",
                 criar = "O que vale a pena criar e vender hoje com as suas profissões (e o mercado de todas as receitas).",
-                pedidos = "Pedidos de material da guilda e conversa de quem usa o addon.",
+                pedidos = "Pedidos de material da guilda e dos amigos que usam o addon.",
                 grafico = "Preço de um item por hora do dia, 7 dias e 30 dias.",
                 farm = "Quais monstros comuns rendem mais ouro hoje com os materiais que derrubam, e onde ficam.",
+                conversa = "Chat só de quem usa o addon na guilda e nos amigos. Nada vai para o chat do jogo.",
                 gps = "Abre o GPS de Profissão (guia 1-300) ao lado da tela.",
             }
             GameTooltip:AddLine(dicas[a.chave], 1, 1, 1, true)
@@ -246,6 +248,7 @@ function GPS:AtualizarContadoresAbas()
         for _, p in pairs(GPSProfissaoDB.pedidos or {}) do if self:Quantidade(p.item) > 0 then c = c + 1 end end
         n.pedidos = c
     end)
+    n.conversa = self.conversaNaoLidas or 0
     for _, b in ipairs(g.abas) do
         TextoDaAba(b, n[b.chave])
         b.textoFeito = true
@@ -290,10 +293,16 @@ function GPS:MostrarAba(chave, ...)
             self.criarPagina = 0
             self.janelaCriar:Show()
             self:AtualizarCriar()
-        elseif chave == "pedidos" then
+        elseif chave == "pedidos" or chave == "conversa" then
             if not self.janelaPedidos then orig.pedidos(self, args[1] or "pedidos") end
             Encaixar(self.janelaPedidos)
-            if args[1] then self.janelaPedidos.aba = args[1] end
+            if chave == "conversa" then
+                self.janelaPedidos.aba = "conversa"
+            elseif args[1] and args[1] ~= "conversa" then
+                self.janelaPedidos.aba = args[1]
+            elseif self.janelaPedidos.aba == "conversa" then
+                self.janelaPedidos.aba = "pedidos"
+            end
             self.janelaPedidos:Show()
             self:AtualizarPedidos()
         elseif chave == "grafico" then
