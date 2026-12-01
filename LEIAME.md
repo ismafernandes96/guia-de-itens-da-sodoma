@@ -1,4 +1,4 @@
-# Guia de Itens da Sodoma (v1.34.1) - WoW Forever
+# Guia de Itens da Sodoma (v1.34.2) - WoW Forever
 
 Inclui o GPS de Profissão 1-300.
 
@@ -427,3 +427,8 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Quem usa o addon: um botãozinho discreto no topo do Guia (ao lado da engrenagem) mostra quantos estão online agora; passando o mouse, os nomes; clicando, a lista de todos que já usaram o addon perto de você, com a versão de cada um (laranja = desatualizada), se é da guilda ou amigo e quando foi visto pela última vez. Também em `/gps quem`.
 - Corrigido: nas abas Vender agora, Fazer hoje, Pedidos, Gráfico, Onde farmar e Conversa o Guia ficava transparente (a moldura nova ia junto com o conteúdo da aba Itens e sumia nas outras abas).
 - Corrigido: no GPS de Profissão (e nas outras janelas) a barra de título da moldura cobria o título e o botão de fechar. Agora título, X, engrenagem e o botão de quem usa o addon ficam sempre por cima.
+
+## Novidades da 1.34.2
+- Vender agora e a lista "Para anunciar agora" incluem equipamentos BoE da bolsa (armas e armaduras não vinculadas) que dão lucro no leilão. Antes eles ficavam de fora como "sem origem conhecida".
+- Equipamento que pode ser melhoria para você (nível maior que o do item equipado no mesmo lugar, ou lugar vazio) não entra: aparece na lista de fora com o motivo. Só os downgrades vão para a venda.
+- Itens vinculados (soulbound) nunca entram, porque o leilão não aceita.

@@ -204,6 +204,61 @@ local function ItemDeMissao(id)
     return res
 end
 
+-- Equipamento (arma/armadura que se veste)
+local function EhEquipamento(id)
+    local _, _, _, local_, _, classe = (C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant)(id)
+    return (classe == 2 or classe == 4) and local_ and local_ ~= "" and local_ ~= "INVTYPE_NON_EQUIP_IGNORE"
+        and local_ ~= "INVTYPE_BAG" and local_ ~= "INVTYPE_TABARD" and local_ ~= "INVTYPE_BODY"
+end
+GPS.EhEquipamento = function(_, id) return EhEquipamento(id) end
+
+local SLOTS = {
+    INVTYPE_HEAD = { 1 }, INVTYPE_NECK = { 2 }, INVTYPE_SHOULDER = { 3 }, INVTYPE_CHEST = { 5 }, INVTYPE_ROBE = { 5 },
+    INVTYPE_WAIST = { 6 }, INVTYPE_LEGS = { 7 }, INVTYPE_FEET = { 8 }, INVTYPE_WRIST = { 9 }, INVTYPE_HAND = { 10 },
+    INVTYPE_FINGER = { 11, 12 }, INVTYPE_TRINKET = { 13, 14 }, INVTYPE_CLOAK = { 15 },
+    INVTYPE_WEAPON = { 16, 17 }, INVTYPE_2HWEAPON = { 16 }, INVTYPE_WEAPONMAINHAND = { 16 },
+    INVTYPE_SHIELD = { 17 }, INVTYPE_WEAPONOFFHAND = { 17 }, INVTYPE_HOLDABLE = { 17 },
+    INVTYPE_RANGED = { 18 }, INVTYPE_THROWN = { 18 }, INVTYPE_RANGEDRIGHT = { 18 }, INVTYPE_RELIC = { 18 },
+}
+local NivelDoItem = (C_Item and C_Item.GetDetailedItemLevelInfo) or GetDetailedItemLevelInfo
+
+-- Pode ser melhor que o que você está usando? (você consegue usar e o nível do item é maior
+-- que o do item equipado no mesmo lugar, ou o lugar está vazio). Devolve o motivo, ou nil se é downgrade.
+function GPS:PodeSerMelhoria(id)
+    local _, _, _, local_ = (C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant)(id)
+    local slots = SLOTS[local_ or ""]
+    if not slots then return nil end
+    if C_PlayerInfo and C_PlayerInfo.CanUseItem and not C_PlayerInfo.CanUseItem(id) then return nil end
+    local nivel = NivelDoItem and NivelDoItem(id)
+    if not nivel then return nil end
+    local pior
+    for _, slot in ipairs(slots) do
+        local link = GetInventoryItemLink("player", slot)
+        if not link then return "o lugar dele está vazio no seu personagem" end
+        local n = NivelDoItem(link) or 0
+        if not pior or n < pior then pior = n end
+    end
+    if pior and nivel > pior then
+        return string.format("nível %d, maior que o seu equipado (%d): pode ser melhoria", nivel, pior)
+    end
+end
+
+-- Tem pelo menos um na bolsa que NÃO está vinculado (dá para anunciar)?
+function GPS:TemSemVinculo(id)
+    if not (C_Container and C_Container.GetContainerItemInfo) then return true end
+    local achou = false
+    for bolsa = 0, 4 do
+        for slot = 1, (C_Container.GetContainerNumSlots(bolsa) or 0) do
+            local i = C_Container.GetContainerItemInfo(bolsa, slot)
+            if i and i.itemID == id then
+                achou = true
+                if not i.isBound then return true end
+            end
+        end
+    end
+    return not achou -- só no banco: não dá para saber aqui, deixa passar
+end
+
 function GPS:NuncaVender(id)
     return FERRAMENTAS[id] or ItemDeMissao(id)
 end
@@ -211,7 +266,13 @@ end
 function GPS:CalcularVendas()
     local lista, fora = {}, {}
     for id, q in pairs(self:ItensDoPersonagem()) do
-      if not self:NuncaVender(id) then
+      local equip = EhEquipamento(id)
+      local melhoria = equip and self:PodeSerMelhoria(id)
+      if equip and not self:TemSemVinculo(id) then
+          -- vinculado: não vai para o leilão (o vendedor ou a desmontagem cuidam disso)
+      elseif melhoria then
+          table.insert(fora, { id = id, motivo = melhoria })
+      elseif not self:NuncaVender(id) then
         local qtd = q.bolsa + q.banco
         local _, _, qualidade, _, _, _, _, _, _, _, venda = GetItemInfo(id)
         venda = venda or 0
@@ -263,7 +324,9 @@ function GPS:CalcularVendas()
                             okDesc = liquidoUnit > precoVendedor
                             motivoDesc = string.format("%d sem origem conhecida: o vendedor vende por %s, o leilão paga %s",
                                 desc, self:Ouro(precoVendedor), self:Ouro(recebeUnit))
-                        elseif dropavel then
+                        elseif dropavel or EhEquipamento(id) then
+                            -- equipamento sem origem (BoE da bolsa): quase sempre drop; e se fosse
+                            -- comprado no leilão com o addon ligado, a origem seria "comprado"
                             okDesc = true
                         else
                             motivoDesc = string.format("%d sem origem conhecida: pode ter sido comprado no leilão", desc)
