@@ -256,6 +256,26 @@ local function NaBolsa(id)
     return n
 end
 
+-- Itens que a conferência com o preço de AGORA mostrou que não dão lucro: saem da lista por 30 min
+local descartados = {} -- [id] = { motivo, t }
+
+-- Ainda dá lucro no leilão, com o preço mais recente que o addon tem?
+-- (anúncio 1c abaixo do mais barato, menos a taxa de 5% e o depósito, maior que o vendedor e que o custo)
+local function AindaDaLucro(e)
+    local c = cotacao[e.id]
+    local preco
+    if c and GetTime() - c.t < 600 then
+        preco = c.preco and (c.preco - 1) or c.meu
+    end
+    preco = preco or (GPS.PrecoDeVendaSeguro and GPS:PrecoDeVendaSeguro(e.id))
+    if not preco then return true end -- sem preço novo: fica (o botão confere antes de anunciar)
+    local venda = select(11, GetItemInfo(e.id)) or 0
+    local liquido = math.floor(preco * 0.95) - math.max(1, math.floor(venda * 0.60))
+    if liquido <= venda then return false, "o vendedor paga mais" end
+    if liquido <= (e.custo or 0) then return false, "daria prejuízo" end
+    return true
+end
+
 local function MontarFila()
     local nova, vistos = {}, {}
     for _, it in ipairs(GPS.VendasDoInventario and GPS:VendasDoInventario() or {}) do
@@ -268,20 +288,34 @@ local function MontarFila()
                 valor = it.leilao * qtd / math.max(1, it.qtd), recebe = it.leilao / math.max(1, it.qtd),
                 vendedor = it.vendedor and it.vendedor / math.max(1, it.qtd) or 0, porDia = porDia,
                 origem = it.origemTexto }
-            table.insert(nova, e)
-            vistos[it.id] = true
-            lembrados[it.id] = { e = e, t = GetTime() }
+            local d = descartados[it.id]
+            if d and GetTime() - d.t < 1800 then
+                vistos[it.id] = true -- conferido há pouco e não dava lucro: fica de fora
+            else
+                table.insert(nova, e)
+                vistos[it.id] = true
+                lembrados[it.id] = { e = e, t = GetTime() }
+            end
         end
     end
     for id, l in pairs(lembrados) do
         if not vistos[id] then
             local n = NaBolsa(id)
-            if n > 0 and GetTime() - l.t < 3600 then
+            -- só continua se ainda der lucro com o preço mais recente (scan ou conferência)
+            if n > 0 and GetTime() - l.t < 3600 and AindaDaLucro(l.e) then
                 l.e.qtd = math.min(l.e.qtd, n)
                 table.insert(nova, l.e)
             else
                 lembrados[id] = nil
             end
+        end
+    end
+    for i = #nova, 1, -1 do
+        local ok, motivo = AindaDaLucro(nova[i])
+        if not ok then
+            descartados[nova[i].id] = { motivo = motivo, t = GetTime() }
+            lembrados[nova[i].id] = nil
+            table.remove(nova, i)
         end
     end
     table.sort(nova, function(a, b) return (a.valor or 0) > (b.valor or 0) end)
@@ -347,6 +381,7 @@ local function LerCotacao(id)
         end
     end
     cotacao[id] = { preco = menor, meu = meu, t = GetTime() }
+    if GPS.painelScan then GPS.painelScan.filaMontada = nil end -- refaz a lista com o preço de agora
     GPS:AtualizarPainelScan()
 end
 
