@@ -19,7 +19,7 @@ local LOTE = 500           -- itens processados por quadro (evita travar o jogo)
 local DIAS_HISTORICO = 30  -- 30 dias para o gráfico do mês
 local FRESCO = 8 * 3600 -- scan com menos de 8 horas é "recente"
 
-function GPS:RegistrarHistorico(id, preco, t)
+function GPS:RegistrarHistorico(id, preco, t, horaPronta)
     if not id or not preco or preco <= 0 then return end
     -- Materiais de profissão, itens que você tem (bolsa/banco) e itens que vendedores vendem
     if self.CatalogoItens and not self:CatalogoItens()[id] then
@@ -39,7 +39,7 @@ function GPS:RegistrarHistorico(id, preco, t)
     h[dia] = d
     -- Média por hora do dia (horário do seu computador). Os registros antigos perdem peso aos poucos,
     -- então o perfil acompanha o mercado das últimas semanas sem crescer.
-    local hora = tonumber(date("%H", t)) or 0
+    local hora = horaPronta or tonumber(date("%H", t)) or 0
     h.hr = h.hr or {}
     local b = h.hr[hora] or { s = 0, n = 0 }
     b.s, b.n = b.s + preco, b.n + 1
@@ -238,22 +238,38 @@ local function CustoDeCompra(anuncios, n)
     return pegou > 0 and math.floor(soma / pegou) or nil
 end
 
+-- Tempo de trabalho por quadro: o scan usa ~12 ms de cada quadro (o jogo continua liso a 60 fps)
+-- e, quando o jogo está leve, faz muito mais que um número fixo de itens.
+local ORCAMENTO_MS = 12
+local relogio = debugprofilestop or function() return GetTime() * 1000 end
+
+local function AvisarPainel()
+    local agora = GetTime()
+    if GPS.AtualizarPainelScan and agora - (GPS.ultimoAvisoPainel or 0) > 0.2 then
+        GPS.ultimoAvisoPainel = agora
+        GPS:AtualizarPainelScan()
+    end
+end
+
+-- Etapa 1: ler os anúncios do servidor
 local function ProcessarEmLotes(total, lerLinha, aoTerminar)
     local anuncios, i = {}, 1
     GPS.scanFase, GPS.scanLidos, GPS.scanTotal = "lendo", 0, total
+    GPS.scanEtapa = 1
     local function lote()
-        local fim = math.min(i + LOTE - 1, total)
-        for k = i, fim do
-            local qtd, arremate, id, dono, tempo = lerLinha(k)
+        local inicio = relogio()
+        while i <= total and relogio() - inicio < ORCAMENTO_MS do
+            local qtd, arremate, id, dono, tempo = lerLinha(i)
             if id and arremate and arremate > 0 and qtd and qtd > 0 then
-                anuncios[id] = anuncios[id] or {}
+                local l = anuncios[id]
+                if not l then l = {}; anuncios[id] = l end
                 -- { preço por unidade, quantidade, vendedor, tempo restante (1 a 4) }
-                table.insert(anuncios[id], { math.floor(arremate / qtd), qtd, dono or "?", tempo or 4 })
+                l[#l + 1] = { math.floor(arremate / qtd), qtd, dono or "?", tempo or 4 }
             end
+            i = i + 1
         end
-        i = fim + 1
-        GPS.scanLidos = fim
-        if GPS.AtualizarPainelScan then GPS:AtualizarPainelScan() end
+        GPS.scanLidos = i - 1
+        AvisarPainel()
         if i <= total then
             C_Timer.After(0, lote)
         else
@@ -263,31 +279,62 @@ local function ProcessarEmLotes(total, lerLinha, aoTerminar)
     lote()
 end
 
+-- Etapas 2 a 4, cada uma em pedaços pequenos (o jogo nunca trava):
+--   2) calcular o preço de cada item e guardar o histórico
+--   3) vendas por hora (comparando com o scan anterior)
+--   4) limpar dados velhos e refazer as listas (Vender agora, Fazer hoje...)
+-- Depois, com o scan já pronto na tela: preços para a guilda (2 s), alertas (4 s) e o conhecimento (20 s).
 function GPS:FinalizarScan(anuncios)
     local agora, n = GPS:Agora(), 0
     self.catalogoCompleto = nil -- itens novos do leilão entram no Guia
-    for id, lista in pairs(anuncios) do
-        local justo, menor, total = PrecoJusto(lista)
-        local c20 = CustoDeCompra(lista, 20)
-        GPSProfissaoDB.precos[id] = { min = justo, t = agora, b = menor ~= justo and menor or nil,
-            q = total, c = (c20 and c20 ~= justo) and c20 or nil }
-        self:RegistrarHistorico(id, justo, agora)
-        n = n + 1
+    local ids = {}
+    for id in pairs(anuncios) do ids[#ids + 1] = id end
+    local hora = tonumber(date("%H", agora)) or 0
+    self.scanFase, self.scanEtapa, self.scanLidos, self.scanTotal = "calculando", 2, 0, #ids
+    local k = 1
+    local function Precos()
+        local inicio = relogio()
+        while k <= #ids and relogio() - inicio < ORCAMENTO_MS do
+            local id = ids[k]
+            local lista = anuncios[id]
+            local justo, menor, total = PrecoJusto(lista)
+            local c20 = CustoDeCompra(lista, 20)
+            GPSProfissaoDB.precos[id] = { min = justo, t = agora, b = menor ~= justo and menor or nil,
+                q = total, c = (c20 and c20 ~= justo) and c20 or nil }
+            self:RegistrarHistorico(id, justo, agora, hora)
+            n = n + 1
+            k = k + 1
+        end
+        self.scanLidos = k - 1
+        AvisarPainel()
+        if k <= #ids then C_Timer.After(0, Precos); return end
+
+        -- 3) vendas por hora
+        self.scanFase, self.scanEtapa = "giro", 3
+        AvisarPainel()
+        C_Timer.After(0, function()
+            if self.RegistrarGiro then pcall(self.RegistrarGiro, self, anuncios, agora) end
+            -- 4) limpeza e listas
+            self.scanFase, self.scanEtapa = "listas", 4
+            AvisarPainel()
+            C_Timer.After(0, function()
+                GPSProfissaoDB.ultimoScan = agora
+                self.escaneando = nil
+                if self.InvalidarVendas then self:InvalidarVendas() end
+                if self.InvalidarFazerHoje then self:InvalidarFazerHoje() end
+                self.scanFase, self.scanResultado, self.scanEtapa = "pronto", n, nil
+                pcall(self.Limpeza, self)
+                self:Print(string.format("scan concluído: %d itens com preço.", n))
+                self:Atualizar()
+                if self.AtualizarVendas then self:AtualizarVendas() end
+                if self.AtualizarPainelScan then self:AtualizarPainelScan() end
+                -- o resto vai depois, sem pressa
+                if self.CompartilharPrecos then C_Timer.After(2, function() pcall(GPS.CompartilharPrecos, GPS) end) end
+                if self.DepoisDoScanAltas then C_Timer.After(4, function() GPS:DepoisDoScanAltas() end) end
+            end)
+        end)
     end
-    -- quantos itens venderam desde o scan anterior (comparando os anúncios que sumiram)
-    if self.RegistrarGiro then pcall(self.RegistrarGiro, self, anuncios, agora) end
-    GPSProfissaoDB.ultimoScan = agora
-    self.escaneando = nil
-    if self.InvalidarVendas then self:InvalidarVendas() end
-    if self.InvalidarFazerHoje then self:InvalidarFazerHoje() end
-    self.scanFase, self.scanResultado = "pronto", n
-    self:Limpeza()
-    self:Print(string.format("scan concluído: %d itens com preço.", n))
-    self:Atualizar()
-    if self.AtualizarVendas then self:AtualizarVendas() end
-    if self.CompartilharPrecos then self:CompartilharPrecos() end
-    if self.AtualizarPainelScan then self:AtualizarPainelScan() end
-    if self.DepoisDoScanAltas then C_Timer.After(3, function() GPS:DepoisDoScanAltas() end) end
+    Precos()
 end
 
 -- Se a resposta do servidor nunca chegar, libera o botão de novo

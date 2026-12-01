@@ -52,36 +52,70 @@ local function CriarPainel()
     local p = CreateFrame("Frame", "GPSProfissaoPainelScan", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
     p:SetWidth(LARGURA_C)
     p:SetFrameStrata("HIGH")
-    if p.SetBackdrop then
+    -- A mesma moldura da Casa de Leilões (borda de metal, fundo de pedra, barra de título)
+    local moldura
+    for _, modelo in ipairs({ "DefaultPanelTemplate", "DefaultPanelFlatTemplate", "ButtonFrameTemplate" }) do
+        local existe = C_XMLUtil and C_XMLUtil.GetTemplateInfo and C_XMLUtil.GetTemplateInfo(modelo)
+        if existe then
+            local ok, m = pcall(CreateFrame, "Frame", nil, p, modelo)
+            if ok and m then
+                m:SetAllPoints(p)
+                m:SetFrameLevel(p:GetFrameLevel())
+                if m.EnableMouse then m:EnableMouse(false) end
+                if ButtonFrameTemplate_HidePortrait and m.PortraitContainer then pcall(ButtonFrameTemplate_HidePortrait, m) end
+                if m.Inset then m.Inset:Hide() end
+                if m.CloseButton then m.CloseButton:Hide() end
+                local tt = m.TitleText or (m.TitleContainer and m.TitleContainer.TitleText)
+                if tt then tt:SetText("") end
+                moldura = m
+                break
+            end
+        end
+    end
+    p.moldura = moldura
+    if not moldura and p.SetBackdrop then
         p:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
             edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-        p:SetBackdropColor(0.055, 0.055, 0.06, 0.95)
-        p:SetBackdropBorderColor(0.62, 0.60, 0.56, 1)
+        p:SetBackdropColor(0.10, 0.10, 0.10, 0.97)
+        p:SetBackdropBorderColor(0.36, 0.34, 0.31, 1)
     end
+    -- tudo o que é do painel fica acima das peças da moldura
+    local function NivelMax(fr)
+        local n = fr:GetFrameLevel()
+        for _, c in ipairs({ fr:GetChildren() }) do n = math.max(n, NivelMax(c)) end
+        return n
+    end
+    p.topo = moldura and (NivelMax(moldura) + 2) or (p:GetFrameLevel() + 1)
 
-    -- Cabeçalho: ícone + "Sodoma" e o status ao lado
-    p.icone = p:CreateTexture(nil, "ARTWORK")
-    p.icone:SetSize(22, 22)
-    p.icone:SetPoint("TOPLEFT", M - 2, -M + 2)
+    -- Barra de título: "Sodoma" centralizado (como "Browse Auctions"), ícone pequeno à esquerda
+    local cab = CreateFrame("Frame", nil, p)
+    cab:SetAllPoints(p)
+    cab:SetFrameLevel(p.topo)
+    p.cab = cab
+    p.icone = cab:CreateTexture(nil, "OVERLAY")
+    p.icone:SetSize(16, 16)
+    p.icone:SetPoint("TOPLEFT", 8, -3)
     p.icone:SetTexture(ICONE)
-    p.nome = p:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    p.nome:SetPoint("LEFT", p.icone, "RIGHT", 5, 0)
+    p.nome = cab:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    p.nome:SetPoint("TOP", 0, -5)
     p.nome:SetText("Sodoma")
-    p.luz = p:CreateTexture(nil, "ARTWORK")
+    -- Status (luz + texto) logo abaixo do título
+    p.luz = cab:CreateTexture(nil, "OVERLAY")
     p.luz:SetSize(10, 10)
-    p.luz:SetPoint("LEFT", p.nome, "RIGHT", 10, 6)
-    p.status = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    p.luz:SetPoint("TOPLEFT", M, -32)
+    p.status = cab:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     p.status:SetPoint("LEFT", p.luz, "RIGHT", 4, 0)
     p.status:SetPoint("RIGHT", p, "RIGHT", -M, 0)
     p.status:SetJustifyH("LEFT")
-    p.status2 = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    p.status2 = cab:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     p.status2:SetPoint("TOPLEFT", p.luz, "BOTTOMLEFT", 0, -3)
     p.status2:SetPoint("RIGHT", p, "RIGHT", -M, 0)
     p.status2:SetJustifyH("LEFT")
 
     -- Botão vermelho de scan (igual ao "Search" do leilão)
     p.botao = UI.Botao(p, "Escanear leilão", LARGURA_C - 2 * M, 24)
-    p.botao:SetPoint("TOPLEFT", M, -M - 28)
+    p.botao:SetPoint("TOPLEFT", M, -62)
+    p.botao:SetFrameLevel(p.topo)
     p.botao.brilho = p.botao:CreateTexture(nil, "OVERLAY")
     p.botao.brilho:SetPoint("TOPLEFT", -3, 3)
     p.botao.brilho:SetPoint("BOTTOMRIGHT", 3, -3)
@@ -101,8 +135,9 @@ local function CriarPainel()
 
     -- Barrinha fina (aparece só quando tem algo acontecendo)
     p.barra = CreateFrame("StatusBar", nil, p)
-    p.barra:SetPoint("TOPLEFT", M, -M - 56)
-    p.barra:SetPoint("TOPRIGHT", -M, -M - 56)
+    p.barra:SetPoint("TOPLEFT", M, -90)
+    p.barra:SetPoint("TOPRIGHT", -M, -90)
+    p.barra:SetFrameLevel(p.topo)
     p.barra:SetHeight(4)
     p.barra:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
     p.barra:SetStatusBarColor(1, 0.82, 0)
@@ -112,17 +147,18 @@ local function CriarPainel()
     p.barra.fundo:SetColorTexture(1, 1, 1, 0.08)
 
     -- Gaveta
-    p.titulo = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    p.titulo:SetPoint("TOPLEFT", M, -M - 66)
+    p.titulo = cab:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    p.titulo:SetPoint("TOPLEFT", M, -100)
     p.titulo:SetText("Para anunciar agora")
-    p.total = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    p.total:SetPoint("TOPRIGHT", -M, -M - 66)
+    p.total = cab:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    p.total:SetPoint("TOPRIGHT", -M, -100)
     p.linhas = {}
     for i = 1, LINHAS_G do
         local l = CreateFrame("Button", nil, p)
         l:SetHeight(20)
-        l:SetPoint("TOPLEFT", M, -M - 80 - (i - 1) * 21)
-        l:SetPoint("TOPRIGHT", -M, -M - 80 - (i - 1) * 21)
+        l:SetFrameLevel(p.topo)
+        l:SetPoint("TOPLEFT", M, -114 - (i - 1) * 21)
+        l:SetPoint("TOPRIGHT", -M, -114 - (i - 1) * 21)
         l.fundo = l:CreateTexture(nil, "BACKGROUND")
         l.fundo:SetAllPoints()
         l.icone = l:CreateTexture(nil, "ARTWORK")
@@ -147,13 +183,14 @@ local function CriarPainel()
         l:SetScript("OnClick", function(s) if s.indice then GPS:EscolherParaAnunciar(s.indice) end end)
         p.linhas[i] = l
     end
-    p.vazio = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    p.vazio:SetPoint("TOPLEFT", M, -M - 82)
+    p.vazio = cab:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    p.vazio:SetPoint("TOPLEFT", M, -116)
     p.vazio:SetPoint("RIGHT", -M, 0)
     p.vazio:SetJustifyH("LEFT")
 
     -- Botão de anunciar (um clique = um anúncio) e "pular"
     p.anunciar = UI.Botao(p, "Anunciar", LARGURA_C - 2 * M - 54, 26)
+    p.anunciar:SetFrameLevel(p.topo)
     p.anunciar:SetScript("OnClick", function() GPS:AnunciarAtual() end)
     p.anunciar:SetScript("OnEnter", function(s)
         GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
@@ -164,8 +201,9 @@ local function CriarPainel()
     end)
     p.anunciar:SetScript("OnLeave", function() GameTooltip:Hide() end)
     p.pular = UI.Botao(p, "Pular", 50, 26)
+    p.pular:SetFrameLevel(p.topo)
     p.pular:SetScript("OnClick", function() GPS:PularAnuncio() end)
-    p.aviso = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    p.aviso = cab:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     p.aviso:SetJustifyH("LEFT")
 
     local tempo = 0
@@ -353,9 +391,19 @@ function GPS:AtualizarPainelScan()
     local luz, status, status2
     p.pulsar = false
     if fase then
-        luz, status = "Interface\\COMMON\\Indicator-Yellow", Cor(1, 0.82, 0.2, "Escaneando...")
-        status2 = (fase == "lendo" and (self.scanTotal or 0) > 0) and string.format("%d de %d anúncios", self.scanLidos, self.scanTotal)
-            or "pedindo a lista ao servidor"
+        local etapa = self.scanEtapa
+        luz, status = "Interface\\COMMON\\Indicator-Yellow", Cor(1, 0.82, 0.2, etapa and string.format("Etapa %d de 4", etapa) or "Escaneando...")
+        if fase == "lendo" and (self.scanTotal or 0) > 0 then
+            status2 = string.format("lendo anúncios: %d de %d", self.scanLidos, self.scanTotal)
+        elseif fase == "calculando" then
+            status2 = string.format("calculando preços: %d de %d itens", self.scanLidos or 0, self.scanTotal or 0)
+        elseif fase == "giro" then
+            status2 = "vendas por hora"
+        elseif fase == "listas" then
+            status2 = "atualizando as listas"
+        else
+            status2 = "pedindo a lista ao servidor (etapa 1)"
+        end
         p.botao.dica = "Não feche a Casa de Leilões até terminar."
     elseif not idade then
         luz, status, status2 = "Interface\\COMMON\\Indicator-Red", Cor(1, 0.4, 0.35, "Sem scan"), "clique em Escanear leilão"
@@ -379,8 +427,13 @@ function GPS:AtualizarPainelScan()
     end
 
     -- Barrinha: progresso do scan, ou a espera de 15 min
-    if fase == "lendo" and (self.scanTotal or 0) > 0 then
-        p.barra:Show(); p.barra:SetStatusBarColor(1, 0.82, 0); p.barra:SetValue(self.scanLidos / self.scanTotal)
+    if (fase == "lendo" or fase == "calculando") and (self.scanTotal or 0) > 0 then
+        -- barra única para as etapas: ler = 0-60%, calcular = 60-95%, resto = 95-100%
+        local f = self.scanLidos / self.scanTotal
+        local v = fase == "lendo" and f * 0.6 or (0.6 + f * 0.35)
+        p.barra:Show(); p.barra:SetStatusBarColor(1, 0.82, 0); p.barra:SetValue(v)
+    elseif fase == "giro" or fase == "listas" then
+        p.barra:Show(); p.barra:SetStatusBarColor(1, 0.82, 0); p.barra:SetValue(fase == "giro" and 0.96 or 0.99)
     elseif fase then
         p.barra:Show(); p.barra:SetStatusBarColor(1, 0.82, 0); p.barra:SetValue(0.05)
     elseif espera > 0 then
@@ -389,7 +442,11 @@ function GPS:AtualizarPainelScan()
         p.barra:Hide()
     end
 
-    -- Gaveta
+    -- Gaveta (durante o scan não recalcula nem consulta o leilão: deixa o scan com o jogo todo)
+    if self.escaneando or (fase and fase ~= "pronto" and fase ~= "falhou") then
+        p:SetHeight(p:GetHeight())
+        return
+    end
     if not p.filaMontada or (GetTime() - (p.filaMontada or 0)) > 3 then
         MontarFila()
         p.filaMontada = GetTime()
@@ -419,7 +476,7 @@ function GPS:AtualizarPainelScan()
     p.vazio:SetText(idade and "Nada na bolsa dá lucro no leilão agora." or "Escaneie para ver o que vale anunciar.")
 
     -- Botão de anunciar
-    local y = -10 - 80 - math.max(1, n) * 21 - 6
+    local y = -114 - math.max(1, n) * 21 - 6
     p.anunciar:ClearAllPoints()
     p.anunciar:SetPoint("TOPLEFT", 10, y)
     p.pular:ClearAllPoints()
@@ -440,7 +497,7 @@ function GPS:AtualizarPainelScan()
         p.pular:Disable()
         p.aviso:SetText("")
     end
-    p:SetHeight(-y + 26 + 4 + 14 + 10)
+    p:SetHeight(-y + 26 + 4 + 14 + 14)
 end
 
 function GPS:MostrarPainelScan()
@@ -455,7 +512,8 @@ function GPS:MostrarPainelScan()
         p:ClearAllPoints()
         local ah = JanelaDoLeilao()
         if ah then
-            p:SetPoint("TOPLEFT", ah, "TOPRIGHT", 6, 0)
+            -- grudado na Casa de Leilões (as molduras se encostam, sem espaço)
+            p:SetPoint("TOPLEFT", ah, "TOPRIGHT", -2, 0)
         else
             p:SetPoint("RIGHT", UIParent, "RIGHT", -40, 60)
         end

@@ -1,4 +1,4 @@
-# Guia de Itens da Sodoma (v1.34.2) - WoW Forever
+# Guia de Itens da Sodoma (v1.34.4) - WoW Forever
 
 Inclui o GPS de Profissão 1-300.
 
@@ -432,3 +432,13 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Vender agora e a lista "Para anunciar agora" incluem equipamentos BoE da bolsa (armas e armaduras não vinculadas) que dão lucro no leilão. Antes eles ficavam de fora como "sem origem conhecida".
 - Equipamento que pode ser melhoria para você (nível maior que o do item equipado no mesmo lugar, ou lugar vazio) não entra: aparece na lista de fora com o motivo. Só os downgrades vão para a venda.
 - Itens vinculados (soulbound) nunca entram, porque o leilão não aceita.
+
+## Novidades da 1.34.3
+- Scan mais rápido, em etapas: 1) ler os anúncios, 2) calcular os preços, 3) vendas por hora, 4) atualizar as listas. O painel mostra "Etapa X de 4" e uma barra única do começo ao fim.
+- Cada etapa usa um pedaço fixo de tempo de cada quadro (~12 ms): o jogo não trava e, quando está leve, o scan vai bem mais rápido do que antes (que lia um número fixo de anúncios por quadro).
+- Durante o scan, a lista "Para anunciar agora" não é recalculada e o addon não faz consultas ao leilão (antes isso disputava o jogo com o scan).
+- Compartilhar os preços com a guilda, os alertas e a sincronia do conhecimento ficam para depois que o scan termina.
+
+## Novidades da 1.34.4
+- Painel do leilão com o mesmo visual da Casa de Leilões: moldura de metal, fundo de pedra e o título "Sodoma" centralizado na barra de cima, como "Browse Auctions".
+- O painel fica grudado na Casa de Leilões, sem o espaço entre as duas janelas.
