@@ -1,4 +1,4 @@
-# Guia de Itens da Sodoma (v1.33.0) - WoW Forever
+# Guia de Itens da Sodoma (v1.33.1) - WoW Forever
 
 Inclui o GPS de Profissão 1-300.
 
@@ -407,3 +407,7 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 
 - Rede que evolui sozinha: depois de cada scan, o addon manda para a guilda, os amigos e o canal do addon tudo o que aprendeu de profissões desde a última vez: receitas, itens que dropam, preços de vendedor, lugares confirmados pelo minimapa e (uma vez por dia) os pontos que você coletou. Uma vez por dia vai tudo, para quem entrou depois também receber. De desconhecidos, só vale o que 2 pessoas confirmarem. `/gps sincronizar` manda tudo na hora.
 - Confiança: como só conhecidos usam o addon, tudo que chega pela rede vale na hora (sem esperar 2 confirmações). `/gps confianca` volta à regra antiga.
+
+## Novidades da 1.33.1
+- Corrigido: o aviso "Your AddOns are experiencing a large number of errors". As partes novas da 1.33.0 (ordens de artesão, venda automática, painel do leilão, origem dos itens e minimapa) usavam uma função de item que não existe no cliente do Forever (GetItemInfo); a cada dica de item aparecia um erro. Agora usam a versão do Forever (C_Item.GetItemInfo).
+- A dica das ordens de artesão ficou protegida: se algo der errado nela, a dica normal aparece e nenhum erro se repete.

@@ -4,6 +4,7 @@
 -- Itens que você já tinha antes desta versão (ou vieram por correio/troca) ficam como "origem desconhecida".
 
 local ADDON, GPS = ...
+local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo -- no Forever a função global não existe
 
 local function Registros()
     GPSProfissaoChar = GPSProfissaoChar or {}

@@ -12,6 +12,7 @@
 -- /gps autovenda liga e desliga.
 
 local ADDON, GPS = ...
+local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo -- no Forever a função global não existe
 local CORTE_LEILAO, DEPOSITO = 0.95, 0.60
 
 local function Ligada()

@@ -14,6 +14,7 @@
 -- A memória vai para a guilda e os amigos que usam o addon.
 
 local ADDON, GPS = ...
+local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo -- no Forever a função global não existe
 
 local ENCAIXE_JARDAS = 35
 local NOVO_JARDAS = 25

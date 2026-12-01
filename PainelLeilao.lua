@@ -1,5 +1,6 @@
 -- Guia de Itens da Sodoma: painel de scan que aparece ao lado da Casa de Leilões
 local ADDON, GPS = ...
+local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo -- no Forever a função global não existe
 
 local LARGURA_P = 260
 local FRESCO_MIN = 8 * 60
