@@ -144,7 +144,7 @@ local function CriarAbas()
         for _, pt in ipairs(pontos) do obj:SetPoint(pt[1], pt[2], pt[3], pt[4], pt[5]) end
     end
     for _, f in ipairs({ g:GetChildren() }) do
-        if f ~= g.barraTitulo and f ~= g.fechar and f ~= g.bConfig and f ~= painel then
+        if f ~= g.barraTitulo and f ~= g.fechar and f ~= g.bConfig and f ~= g.bUsuarios and f ~= painel and f ~= g.moldura then
             Descer(f)
             f:SetParent(painel)
         end
@@ -432,4 +432,5 @@ function GPS:CriarBotaoConfig(g)
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     g.bConfig = b
+    if self.UI.ElevarTopo then self.UI.ElevarTopo(g) end
 end

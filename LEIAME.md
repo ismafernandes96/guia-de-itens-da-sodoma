@@ -1,4 +1,4 @@
-# Guia de Itens da Sodoma (v1.34.0) - WoW Forever
+# Guia de Itens da Sodoma (v1.34.1) - WoW Forever
 
 Inclui o GPS de Profissão 1-300.
 
@@ -422,3 +422,8 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Sem "?" nas listas: o ícone vem do próprio jogo mesmo antes de o item carregar, e o nome vem da última vez que foi visto (ou da lista embutida). Quando o item termina de carregar, a seção aberta se atualiza sozinha.
 - Vender agora sem preço recente (nem seu, nem da guilda): aparece "Faça um scan na Casa de Leilões para começar a usar esta seção", com o passo a passo.
 - Venda automática no vendedor: agora só vende materiais de profissão, reagentes e gemas. Comida (ex.: Curiously Tasty Omelet, que dá experiência), poções e outros consumíveis nunca são vendidos. Também não vende o que é material de uma receita que você sabe (ex.: carnes para Culinária).
+
+## Novidades da 1.34.1
+- Quem usa o addon: um botãozinho discreto no topo do Guia (ao lado da engrenagem) mostra quantos estão online agora; passando o mouse, os nomes; clicando, a lista de todos que já usaram o addon perto de você, com a versão de cada um (laranja = desatualizada), se é da guilda ou amigo e quando foi visto pela última vez. Também em `/gps quem`.
+- Corrigido: nas abas Vender agora, Fazer hoje, Pedidos, Gráfico, Onde farmar e Conversa o Guia ficava transparente (a moldura nova ia junto com o conteúdo da aba Itens e sumia nas outras abas).
+- Corrigido: no GPS de Profissão (e nas outras janelas) a barra de título da moldura cobria o título e o botão de fechar. Agora título, X, engrenagem e o botão de quem usa o addon ficam sempre por cima.

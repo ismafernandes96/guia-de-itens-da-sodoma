@@ -188,10 +188,29 @@ local function CriarMoldura(f)
     end
     return f.moldura
 end
+-- Maior nível de desenho dentro de um frame (a moldura da Blizzard tem peças em níveis altos)
+local function NivelMaximo(fr)
+    local m = fr:GetFrameLevel()
+    for _, c in ipairs({ fr:GetChildren() }) do m = math.max(m, NivelMaximo(c)) end
+    return m
+end
+
+-- Título, X, engrenagem e afins sempre ACIMA da moldura (senão a barra do título da moldura cobre eles)
+local function ElevarTopo(f)
+    if not f.moldura then return end
+    local topo = NivelMaximo(f.moldura) + 2
+    f.nivelTopo = topo
+    if f.barraTitulo then f.barraTitulo:SetFrameLevel(topo) end
+    if f.fechar then f.fechar:SetFrameLevel(topo + 1) end
+    if f.bConfig then f.bConfig:SetFrameLevel(topo + 1) end
+    if f.bUsuarios then f.bUsuarios:SetFrameLevel(topo + 1) end
+end
+
 -- Liga/desliga a moldura conforme o tema (e esconde quando a janela está dentro do Guia)
 local function AjustarMoldura(f)
     local usar = TemaLeilao() and not f.gpsSemFundo and CriarMoldura(f)
     if f.moldura then f.moldura:SetShown(usar and true or false) end
+    if usar then ElevarTopo(f) end
     if f.barraTitulo then
         if usar then
             f.barraTitulo:SetBackdropColor(0, 0, 0, 0)
@@ -1615,6 +1634,6 @@ end
 
 -- Peças visuais para outros arquivos (Guia.lua)
 GPS.UI = {
-    CriarJanela = CriarJanela, AjustarMoldura = AjustarMoldura, EstiloCabecalho = EstiloCabecalho, Texto = Texto, Botao = Botao, Caixa = Caixa, Icone = Icone,
+    CriarJanela = CriarJanela, AjustarMoldura = AjustarMoldura, ElevarTopo = ElevarTopo, EstiloCabecalho = EstiloCabecalho, Texto = Texto, Botao = Botao, Caixa = Caixa, Icone = Icone,
     Cores = function() return COR end, M = M,
 }

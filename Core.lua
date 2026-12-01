@@ -424,6 +424,8 @@ SlashCmdList.GPSPROFISSAO = function(msg)
         GPS:AbrirGrafico(id)
     elseif msg == "farm" or msg == "farmar" then
         GPS:AlternarFarm()
+    elseif msg == "quem" or msg == "usuarios" then
+        GPS:AlternarUsuarios()
     elseif msg == "confianca" or msg == "confiança" then
         GPSProfissaoDB.soConfiaveis = not GPSProfissaoDB.soConfiaveis
         GPS:Print(GPSProfissaoDB.soConfiaveis and "da rede aberta, só vale o que 2 pessoas confirmarem (guilda e amigos valem direto)."
@@ -517,6 +519,7 @@ SlashCmdList.GPSPROFISSAO = function(msg)
         print("  /gps pedidos | chat - pedidos de material e conversa de quem usa o addon")
         print("  /gps grafico [item] - gráfico de preço por hora, 7 dias e 30 dias")
         print("  /gps farm - onde farmar: monstros que rendem mais ouro hoje")
+        print("  /gps quem - quem usa o addon (online agora, versão de cada um)")
         print("  /gps confianca - liga/desliga a regra de 2 confirmações para quem não é da guilda/amigo")
         print("  /gps sincronizar - manda agora tudo o que você sabe de profissões para a rede")
         print("  /gps minimapa - liga/desliga aprender veios e ervas passando o mouse no minimapa")
