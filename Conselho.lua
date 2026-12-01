@@ -685,6 +685,8 @@ local function DicaNoTooltip(tooltip, itemID)
     if hora then tooltip:AddLine(hora, 1, 1, 1, true) end
     local giro = GPS.TextoGiro and GPS:TextoGiro(itemID, true)
     if giro then tooltip:AddLine("|cffffd100Vende:|r " .. giro, 1, 1, 1, true) end
+    local uso = GPS.TextoMelhorUso and GPS:TextoMelhorUso(itemID)
+    if uso then tooltip:AddLine("|cffffd100Vale mais:|r " .. uso, 1, 1, 1, true) end
     local compra = GPS.LinhaDeCompra and GPS:LinhaDeCompra(itemID)
     if compra then tooltip:AddLine(compra, 1, 1, 1, true) end
     local origem = GPS.OrigemDoItem and GPS:OrigemDoItem(itemID)

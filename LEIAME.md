@@ -1,4 +1,4 @@
-# Guia de Itens da Sodoma (v1.31.3) - WoW Forever
+# Guia de Itens da Sodoma (v1.32.0) - WoW Forever
 
 Inclui o GPS de Profissão 1-300.
 
@@ -381,3 +381,8 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Primeira versão publicada automaticamente no CurseForge. A partir de agora, cada versão nova aparece para atualizar no app do CurseForge.
 - Pedidos: Shift + clique num item com a janela de Pedidos aberta preenche o pedido (item, preço e quantidade).
 - Guia de Itens: todos os reagentes de todas as profissões, com busca mais rápida.
+
+## Novidades da 1.32.0
+- "Vale mais": na dica do item e na ficha do Guia, o addon mostra quando um reagente rende mais transformado do que vendido cru. Exemplo: Coarse Stone virando Coarse Grinding Stone, com o valor por pedra, o valor cru e quanto a mais rende.
+- A conta usa o que o produto rende no leilão (sem taxa e depósito) ou no vendedor, menos o custo dos outros materiais, dividido por quantos do reagente a receita usa. Só com preços de scan recente.
+- Primeiro aparecem receitas que você sabe; se a melhor for uma que você não sabe, ele avisa.

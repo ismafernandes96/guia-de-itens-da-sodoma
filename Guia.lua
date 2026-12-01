@@ -914,6 +914,8 @@ function GPS:DesenharFicha()
     end
     local giro = self.TextoGiro and self:TextoGiro(id, true)
     if giro then add(esquerda, "Vende no leilão:", giro) end
+    local uso = self.TextoMelhorUso and self:TextoMelhorUso(id)
+    if uso then add(esquerda, "Vale mais:", uso) end
     add(esquerda, "Vendedor:", info.venda > 0 and self:Ouro(info.venda) or Cinza("não compra"))
     if info.ondeVender == "leilao" then
         add(esquerda, "Onde vender:", "Leilão" .. (info.vender > 0 and (" - " .. info.vender .. " rendem ~" .. self:Ouro(info.rende)) or ""))

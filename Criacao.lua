@@ -407,6 +407,79 @@ function GPS:AnalisarReceita(produto)
     return a
 end
 
+-- Melhor uso de um reagente: vender cru ou transformar em algo que vale mais?
+-- Para cada receita que usa o reagente: (o que o produto rende - custo dos OUTROS materiais) / quantos deste vão.
+-- Compara com vender o reagente cru (leilão sem taxa e depósito, ou vendedor). Só preços de scan recente.
+local usosCache, usosEm = nil, 0
+local function ReceitasQueUsam()
+    if usosCache and GetTime() - usosEm < 60 then return usosCache end
+    usosCache, usosEm = {}, GetTime()
+    for produto, rec in pairs(Receitas()) do
+        for _, g in ipairs(rec.r) do
+            usosCache[g[1]] = usosCache[g[1]] or {}
+            table.insert(usosCache[g[1]], produto)
+        end
+    end
+    return usosCache
+end
+
+local melhorCache = {}
+function GPS:MelhorUso(id)
+    local c = melhorCache[id]
+    if c and GetTime() - c.t < 10 then return c.r end
+    local res
+    local usos = ReceitasQueUsam()[id]
+    if usos then
+        -- valor de vender cru
+        local venda = select(11, GetItemInfo(id)) or 0
+        local seguro = self.PrecoDeVendaSeguro and self:PrecoDeVendaSeguro(id)
+        local cru = venda
+        if seguro then cru = math.max(cru, math.floor(seguro * CORTE_LEILAO) - math.max(1, math.floor(venda * DEPOSITO))) end
+        local melhores = {}
+        for _, produto in ipairs(usos) do
+            local a = self:AnalisarReceita(produto)
+            if a and a.certo and not a.baixa then
+                local q, outros, ok = 0, 0, true
+                for _, m in ipairs(a.materiais) do
+                    if m.id == id then q = q + m.qtd
+                    elseif m.unit then outros = outros + m.unit * m.qtd
+                    else ok = false end
+                end
+                if ok and q > 0 then
+                    local porUnidade = math.floor((a.receita - outros) / q)
+                    -- só vale mostrar se rende pelo menos 10% e 1 cobre a mais por unidade
+                    if porUnidade > cru * 1.10 and porUnidade > cru then
+                        table.insert(melhores, { produto = produto, porUnidade = porUnidade, cru = cru, q = q, n = a.n,
+                            sabe = a.sabe and true or false, porHora = a.porHora, onde = a.onde, prof = a.prof })
+                    end
+                end
+            end
+        end
+        -- primeiro as receitas que você sabe; depois a de maior valor
+        table.sort(melhores, function(x, y)
+            if x.sabe ~= y.sabe then return x.sabe end
+            return x.porUnidade > y.porUnidade
+        end)
+        if #melhores > 0 then res = { melhor = melhores[1], todas = melhores, cru = cru } end
+    end
+    melhorCache[id] = { t = GetTime(), r = res }
+    return res
+end
+
+-- Linha pronta para dica e ficha: "virar Coarse Grinding Stone: 45c por pedra (cru: 32c, +40%)"
+function GPS:TextoMelhorUso(id)
+    local r = self:MelhorUso(id)
+    if not r then return nil end
+    local m = r.melhor
+    local nome = GetItemInfo(m.produto) or ("item " .. m.produto)
+    local ganho = r.cru > 0 and string.format(", |cff4dff66+%d%%|r", math.floor((m.porUnidade / r.cru - 1) * 100)) or ""
+    local t = string.format("virar |cffffffff%s|r (%d por unid.): |cff4dff66%s|r cada (cru: %s%s)",
+        nome, m.q, self:Ouro(m.porUnidade), self:Ouro(r.cru), ganho)
+    if not m.sabe then t = t .. " |cff66bbff(receita que você não sabe)|r" end
+    if not m.porHora then t = t .. " |cff999999- vendas ainda sem dados|r" end
+    return t
+end
+
 function GPS:MercadoDasProfissoes(prof, soMinhas)
     local lista = {}
     for produto, rec in pairs(Receitas()) do
