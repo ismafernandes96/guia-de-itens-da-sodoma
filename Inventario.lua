@@ -224,11 +224,38 @@ local NivelDoItem = (C_Item and C_Item.GetDetailedItemLevelInfo) or GetDetailedI
 
 -- Pode ser melhor que o que você está usando? (você consegue usar e o nível do item é maior
 -- que o do item equipado no mesmo lugar, ou o lugar está vazio). Devolve o motivo, ou nil se é downgrade.
+-- O jogo pinta de vermelho na dica o que você não pode usar (tipo de arma/armadura, classe).
+-- Nível exigido em vermelho não conta: isso só quer dizer "mais tarde".
+local function NaoPodeUsar(id)
+    local info = C_TooltipInfo and C_TooltipInfo.GetItemByID and C_TooltipInfo.GetItemByID(id)
+    if not info or not info.lines then return false end
+    for i, l in ipairs(info.lines) do
+        local c = l.leftColor
+        local r, g, b = c and c.r, c and c.g, c and c.b
+        if i > 1 and r and r > 0.9 and g < 0.2 and b < 0.2 then
+            local t = l.leftText or ""
+            if not t:find("%d") then return true end -- "Dagger", "Plate", "Classes: ..." (sem número de nível)
+        end
+        local c2 = l.rightColor
+        if c2 and c2.r > 0.9 and c2.g < 0.2 and c2.b < 0.2 and l.rightText and not l.rightText:find("%d") then return true end
+    end
+    return false
+end
+
 function GPS:PodeSerMelhoria(id)
     local _, _, _, local_ = (C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant)(id)
     local slots = SLOTS[local_ or ""]
     if not slots then return nil end
     if C_PlayerInfo and C_PlayerInfo.CanUseItem and not C_PlayerInfo.CanUseItem(id) then return nil end
+    if NaoPodeUsar(id) then return nil end
+    -- arma de uma mão / mão secundária com uma arma de duas mãos equipada: compara com ela
+    -- (o lugar da mão secundária "vazio" não quer dizer que falta algo)
+    local link2H = GetInventoryItemLink("player", 16)
+    local doisMaos = link2H and select(9, (C_Item and C_Item.GetItemInfo or GetItemInfo)(link2H)) == "INVTYPE_2HWEAPON"
+    if doisMaos and (local_ == "INVTYPE_WEAPON" or local_ == "INVTYPE_WEAPONOFFHAND" or local_ == "INVTYPE_SHIELD"
+        or local_ == "INVTYPE_HOLDABLE" or local_ == "INVTYPE_WEAPONMAINHAND") then
+        slots = { 16 }
+    end
     local nivel = NivelDoItem and NivelDoItem(id)
     if not nivel then return nil end
     local pior
@@ -324,12 +351,13 @@ function GPS:CalcularVendas()
                             okDesc = liquidoUnit > precoVendedor
                             motivoDesc = string.format("%d sem origem conhecida: o vendedor vende por %s, o leilão paga %s",
                                 desc, self:Ouro(precoVendedor), self:Ouro(recebeUnit))
-                        elseif dropavel or EhEquipamento(id) then
-                            -- equipamento sem origem (BoE da bolsa): quase sempre drop; e se fosse
-                            -- comprado no leilão com o addon ligado, a origem seria "comprado"
+                        elseif dropavel or EhEquipamento(id) or not (self.JaComprou and self:JaComprou(id)) then
+                            -- Sem origem, mas o addon nunca viu você comprar este item (nem no vendedor nem
+                            -- no leilão): é drop, coleta, baú, presente ou veio de outro personagem.
+                            -- Equipamento sem origem (BoE da bolsa) também é quase sempre drop.
                             okDesc = true
                         else
-                            motivoDesc = string.format("%d sem origem conhecida: pode ter sido comprado no leilão", desc)
+                            motivoDesc = string.format("%d sem origem conhecida e você já comprou este item antes: pode ter custado mais", desc)
                         end
                     end
                     local vGratis = gratis
@@ -353,13 +381,9 @@ function GPS:CalcularVendas()
 
                     -- Voltou do leilão sem vender há pouco (expirou): ninguém comprou por esse preço.
                     -- Só volta para a lista quando os scans mostrarem que esse item está vendendo.
-                    local enc = self.Encalhou and self:Encalhou(id, 24)
-                    local porDia = self.VendaPorDia and self:VendaPorDia(id)
-                    if vender > 0 and enc and not (porDia and porDia >= 1) then
-                        table.insert(fora, { id = id, motivo = string.format("%d voltou do leilão sem vender há %dh: espere os scans mostrarem vendas",
-                            enc.n, math.max(1, math.floor((time() - enc.t) / 3600))) })
-                        vender = 0
-                    end
+                    -- Voltou do leilão sem vender: continua na lista (o anúncio novo sai 1c abaixo do
+                    -- mais barato de agora, que é o que faz vender); só avisa na linha.
+                    local enc = self.Encalhou and self:Encalhou(id, 48)
                     if vender > 0 then
                         local doBancoV = math.min(item.banco, vender)
                         item.qtd, item.banco, item.bolsa = vender, doBancoV, vender - doBancoV
@@ -375,6 +399,7 @@ function GPS:CalcularVendas()
                             or (vDesc > 0 and precoVendedor) or nil
                         item.alta = self.EmAlta and self:EmAlta(id)
                         item.origemTexto = self.TextoOrigem and self:TextoOrigem(o)
+                        item.encalhou = enc
                         -- Vale mais transformar? (ex.: Coarse Stone -> Coarse Grinding Stone)
                         -- As unidades que viram item saem da linha do reagente cru; o resto continua à venda cru.
                         local plano = self.PlanoDeTransformar and self:PlanoDeTransformar(id, vender, recebeUnit)

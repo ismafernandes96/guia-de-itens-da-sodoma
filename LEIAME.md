@@ -1,4 +1,4 @@
-# Guia de Itens da Sodoma (v1.34.8) - WoW Forever
+# Guia de Itens da Sodoma (v1.34.9) - WoW Forever
 
 Inclui o GPS de Profissão 1-300.
 
@@ -458,3 +458,9 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 
 ## Novidades da 1.34.8
 - A venda automática no vendedor agora vem DESLIGADA e é opcional: quem quiser liga nas configurações (engrenagem > "Vender sozinho no vendedor o que rende mais lá") ou com `/gps autovenda`.
+
+## Novidades da 1.34.9
+- Vender agora / Para anunciar agora, revisão completa:
+  - Item que voltou do leilão sem vender continua na lista (antes ficava de fora 24 h). O anúncio novo sai 1c abaixo do mais barato de agora; a linha avisa que ele voltou.
+  - Item sem origem conhecida (pérolas de mariscos, baús, correio, coisas de antes do addon) agora entra como de graça, a não ser que o addon já tenha visto você comprar esse item alguma vez.
+  - Equipamento BoE: arma de uma mão não é mais tratada como "melhoria" só porque a mão secundária está vazia quando você usa uma arma de duas mãos; e item que a sua classe não pode usar (ex.: adaga para paladino, texto vermelho na dica) entra na venda.

@@ -52,7 +52,14 @@ end
 -- Compras no vendedor: avisadas por Compras.lua (hook de BuyMerchantItem)
 local ultimaCompra = {}
 GPS.ultimoCorreio = GPS.ultimoCorreio or {}
+-- Itens que este personagem já comprou alguma vez (vendedor ou leilão), para sempre
+function GPS:JaComprou(id)
+    return GPSProfissaoChar.jaComprou and GPSProfissaoChar.jaComprou[id] or false
+end
+
 function GPS:RegistrarCompraOrigem(id, n, custoUnit)
+    GPSProfissaoChar.jaComprou = GPSProfissaoChar.jaComprou or {}
+    GPSProfissaoChar.jaComprou[id] = true
     local r = Registro(id)
     r.p, r.custo = r.p + n, r.custo + custoUnit * n
     ultimaCompra[id] = GetTime()

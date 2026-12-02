@@ -1351,6 +1351,9 @@ function GPS:AtualizarVendas()
                     self.TextoGiro and self:TextoGiro(item.id) or "Vendas por hora: faça dois scans com 15 min ou mais de diferença.",
                     item.origemTexto and ("Seus: " .. item.origemTexto) or nil,
                 }
+                if item.encalhou then
+                    table.insert(l.detalhe, 2, string.format("|cffff9933%d voltou do leilão sem vender: o anúncio novo sai 1c abaixo do mais barato de agora.|r", item.encalhou.n))
+                end
                 if item.reservadoCriar then
                     table.insert(l.detalhe, 2, string.format("|cff4dff66Outros %d estão na linha \"Criar\": valem mais transformados.|r", item.reservadoCriar))
                 end
