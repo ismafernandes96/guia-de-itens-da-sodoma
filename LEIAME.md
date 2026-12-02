@@ -474,3 +474,9 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 ## Novidades da 1.34.11
 - "Para anunciar agora" e "Vender agora" usam só o scan de agora. Item que não apareceu no último scan não usa mais o preço de um scan anterior e fica fora da lista de leilão.
 - Ao terminar um scan, o painel esquece tudo que veio de antes (itens lembrados, itens descartados, preços conferidos) e monta a lista do zero.
+
+## Novidades da 1.34.12
+- Painel do leilão: corrigido o "Anunciar" pela metade do preço. Em anúncios com mais de uma unidade, o leilão deste servidor já informa o preço POR UNIDADE, e o addon ainda dividia pela quantidade (12g 49s virava 6g 24s). Agora o preço é conferido com o scan de agora para saber se precisa dividir.
+- Trava final: se o "mais barato agora" estiver muito abaixo (menos de 60%) do mais barato do scan feito há menos de 30 min, o addon não anuncia. O botão vira "Conferir de novo" e o chat explica.
+- O preço conferido vence em 60 s; o painel confere de novo sozinho, sem precisar clicar.
+- Scan um pouco mais rápido (usa mais tempo de cada quadro enquanto você está na Casa de Leilões).

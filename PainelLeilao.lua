@@ -274,8 +274,8 @@ local PrecoDeAnuncio -- definida mais abaixo
 -- enquanto a conferência não chega): 1c abaixo do mais barato, menos taxa de 5% e depósito,
 -- maior que o vendedor, maior que o custo e não 25% abaixo do normal.
 local function AindaDaLucro(e)
-    local preco, motivo = PrecoDeAnuncio(e)
-    if preco then return true end
+    local preco, motivo, suspeito = PrecoDeAnuncio(e)
+    if preco or suspeito then return true end -- suspeito: fica na lista e confere de novo
     local c = cotacao[e.id]
     if not c or GetTime() - c.t > 60 then
         -- ainda não conferido: decide pelo preço do scan
@@ -399,10 +399,20 @@ local function LerCotacao(id, chaveEvento)
         if n > 0 and AH.HasFullItemSearchResults and not AH.HasFullItemSearchResults(chave) and AH.RequestMoreItemSearchResults then
             AH.RequestMoreItemSearchResults(chave) -- idem: relê quando o resto chegar
         end
+        -- Referência: o mais barato por unidade no scan de agora
+        local ps = GPSProfissaoDB.precos and GPSProfissaoDB.precos[id]
+        local ref = ps and ps.min and math.min(ps.min, ps.b or ps.min)
         for i = 1, n do
             local r = AH.GetItemSearchResultInfo(chave, i)
-            -- preço por unidade do anúncio (anúncios de várias unidades dividem o arremate)
-            local preco = r and r.buyoutAmount and math.floor(r.buyoutAmount / math.max(1, r.quantity or 1))
+            -- Neste servidor o "buyoutAmount" de um anúncio com várias unidades já vem POR UNIDADE
+            -- (dividir pela quantidade dava metade do preço). Se vier o total, a divisão é a
+            -- que bate com o scan; na dúvida, fica o preço por unidade como veio.
+            local preco = r and r.buyoutAmount
+            local q = r and r.quantity or 1
+            if preco and q > 1 and ref and ref > 0 then
+                local dividido = math.floor(preco / q)
+                if math.abs(math.log(dividido / ref)) < math.abs(math.log(preco / ref)) then preco = dividido end
+            end
             if preco and preco > 0 then
                 if r.containsOwnerItem then
                     if not meu or preco < meu then meu = preco end
@@ -440,6 +450,13 @@ PrecoDeAnuncio = function(f)
         preco = math.max(f.unit or 0, p and p.min or 0)
     end
     if not preco or preco <= 0 then return nil, "sem preço" end
+    -- Conferência final com o scan de agora: se o "mais barato agora" ficou muito abaixo do
+    -- mais barato do scan, algo está errado (ou alguém derrubou o preço): não anuncia sozinho.
+    local ps = GPSProfissaoDB.precos and GPSProfissaoDB.precos[f.id]
+    local ref = ps and ps.min and math.min(ps.min, ps.b or ps.min)
+    if ref and ref > 0 and ps.t and GPS:Agora() - ps.t < 1800 and preco < ref * 0.6 then
+        return nil, string.format("o leilão mostra %s, bem abaixo do scan (%s): confira antes", Ouro(preco + 1), Ouro(ref)), true
+    end
     local venda = select(11, GetItemInfo(f.id)) or 0
     local liquido = math.floor(preco * 0.95) - math.max(1, math.floor(venda * 0.60))
     if liquido <= venda then return nil, "o preço caiu: vale mais no vendedor" end
@@ -477,10 +494,14 @@ end
 function GPS:AnunciarAtual()
     local f = fila[atual]
     if not f then return end
-    local preco, motivo = PrecoDeAnuncio(f)
+    local preco, motivo, suspeito = PrecoDeAnuncio(f)
     if not preco then
         local c = cotacao[f.id]
-        if c and GetTime() - c.t <= 60 then
+        if suspeito then
+            cotacao[f.id] = nil
+            self:Print((GetItemInfo(f.id) or "item") .. ": " .. motivo .. ". Conferindo de novo.")
+            self:CotarItem(f.id)
+        elseif c and GetTime() - c.t <= 60 then
             -- já conferido e não vale a pena no leilão: sai da lista
             descartados[f.id] = { motivo = motivo, t = GetTime() }
             self:Print((GetItemInfo(f.id) or "item") .. " saiu da lista: " .. (motivo or "não dá lucro no leilão agora"))
@@ -629,8 +650,14 @@ function GPS:AtualizarPainelScan()
     p.aviso:SetPoint("RIGHT", p, "RIGHT", -10, 0)
     local f = fila[atual]
     if f then
-        local preco, motivo = PrecoDeAnuncio(f)
-        p.anunciar:SetText(preco and string.format("Anunciar %d a %s", f.qtd, Ouro(preco)) or "Conferindo preço...")
+        local preco, motivo, suspeito = PrecoDeAnuncio(f)
+        -- preço vencido (mais de 60 s): confere de novo sozinho, sem precisar de clique
+        local c = cotacao[f.id]
+        if not preco and not suspeito and (not c or GetTime() - c.t > 60) and not tentativas[f.id] then
+            C_Timer.After(0, function() GPS:CotarItem(f.id) end)
+        end
+        p.anunciar:SetText(preco and string.format("Anunciar %d a %s", f.qtd, Ouro(preco))
+            or (suspeito and "Conferir de novo") or "Conferindo preço...")
         p.anunciar:Enable()
         p.pular:Enable()
         p.aviso:SetText(preco and "1 clique = 1 anúncio, 1c abaixo do mais barato." or (motivo or ""))
