@@ -320,6 +320,7 @@ function GPS:FinalizarScan(anuncios)
             C_Timer.After(0, function()
                 GPSProfissaoDB.ultimoScan = agora
                 self.escaneando = nil
+                if self.ZerarPainelDoScan then pcall(self.ZerarPainelDoScan, self) end
                 if self.InvalidarVendas then self:InvalidarVendas() end
                 if self.InvalidarFazerHoje then self:InvalidarFazerHoje() end
                 self.scanFase, self.scanResultado, self.scanEtapa = "pronto", n, nil

@@ -151,6 +151,10 @@ function GPS:PrecoDeVendaSeguro(id)
     local p = GPSProfissaoDB.precos and GPSProfissaoDB.precos[id]
     if not p or not p.min or not p.t then return nil, "sem scan" end
     if self:Agora() - p.t > FRESCO then return nil, "scan antigo" end
+    -- só vale o preço do ÚLTIMO scan (ou mais novo que ele). Item que não apareceu no scan
+    -- de agora não usa o preço de um scan anterior.
+    local ultimo = GPSProfissaoDB.ultimoScan
+    if ultimo and p.t < ultimo then return nil, "não apareceu no último scan" end
     local unit = math.min(p.min, p.b or p.min) - 1
     if unit <= 0 then return nil, "sem scan" end
     return unit
@@ -458,8 +462,9 @@ function GPS:CalcularVendas()
             local r = EhOrdem(id) and self:AvaliarOrdem(id)
             if r then
                 local qtd = q.bolsa + q.banco
-                if r.conselho == "vender" and r.vender and r.vender > 0 then
-                    local unit = self:PrecoDeVendaSeguro(id)
+                local unitOrdem = self:PrecoDeVendaSeguro(id) -- só com preço do último scan
+                if r.conselho == "vender" and r.vender and r.vender > 0 and unitOrdem then
+                    local unit = unitOrdem
                     table.insert(lista, { id = id, qtd = qtd, banco = q.banco, bolsa = q.bolsa, vendedor = 0,
                         onde = "leilao", unit = unit, leilao = r.vender * qtd, valor = r.vender * qtd, ganho = r.vender * qtd,
                         gratis = qtd, comprados = 0, criados = 0, desconhecidos = 0, origemTexto = "ordem de artesão" })

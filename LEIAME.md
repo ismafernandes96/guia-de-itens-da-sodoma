@@ -470,3 +470,7 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Itens que não empilham (equipamentos, planos, receitas): o preço é lido com a chave exata que o leilão devolve, e todas as páginas de resultados são lidas.
 - Se o leilão não responde, o addon pergunta de novo (até 3 vezes) antes de concluir que ninguém está vendendo. Só nesse caso usa o preço justo do scan (nunca o mais barato antigo).
 - A linha mostra "conferindo..." até ter o preço de agora, e a dica mostra "Mais barato agora" ao lado de "Anunciar a".
+
+## Novidades da 1.34.11
+- "Para anunciar agora" e "Vender agora" usam só o scan de agora. Item que não apareceu no último scan não usa mais o preço de um scan anterior e fica fora da lista de leilão.
+- Ao terminar um scan, o painel esquece tudo que veio de antes (itens lembrados, itens descartados, preços conferidos) e monta a lista do zero.

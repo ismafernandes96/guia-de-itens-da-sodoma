@@ -449,6 +449,14 @@ PrecoDeAnuncio = function(f)
     return preco
 end
 
+-- Scan novo: esquece tudo que veio de scans anteriores (itens lembrados, descartados e preços
+-- conferidos) e a lista é montada do zero com o scan de agora.
+function GPS:ZerarPainelDoScan()
+    wipe(lembrados); wipe(descartados); wipe(cotacao); wipe(tentativas)
+    fila, atual = {}, 1
+    if self.painelScan then self.painelScan.filaMontada = nil end
+end
+
 function GPS:PrecoDeAnuncioDe(f) return PrecoDeAnuncio(f) end
 function GPS:CotacaoDe(id) local c = cotacao[id]; return c and GetTime() - c.t <= 60 and c or nil end
 
