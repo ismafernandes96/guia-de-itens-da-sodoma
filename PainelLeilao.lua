@@ -182,13 +182,8 @@ local function CriarPainel()
                 GameTooltip:AddLine(" ")
                 GameTooltip:AddLine("|cff33ccffGuia de Itens da Sodoma|r")
                 local preco = select(1, GPS:PrecoDeAnuncioDe(f))
-                local c = GPS:CotacaoDe(f.id)
-                if c and c.preco then
-                    GameTooltip:AddDoubleLine("Mais barato agora:", Ouro(c.preco), 1, 0.82, 0, 1, 1, 1)
-                elseif c and c.semResposta then
-                    GameTooltip:AddDoubleLine("Mais barato agora:", "ninguém anuncia", 1, 0.82, 0, 0.8, 0.8, 0.8)
-                end
-                GameTooltip:AddDoubleLine("Anunciar a:", preco and (Ouro(preco) .. " cada") or "conferindo...", 1, 0.82, 0, 1, 1, 1)
+                if f.unit then GameTooltip:AddDoubleLine("Mais barato no scan:", Ouro(f.unit + 1), 1, 0.82, 0, 1, 1, 1) end
+                GameTooltip:AddDoubleLine("Anunciar a:", preco and (Ouro(preco) .. " cada") or "escaneie de novo", 1, 0.82, 0, 1, 1, 1)
                 if f.recebe and f.recebe > 0 then
                     GameTooltip:AddDoubleLine("Você recebe:", Ouro(math.floor(f.recebe)) .. " cada", 1, 0.82, 0, 0.3, 1, 0.4)
                 end
@@ -274,62 +269,23 @@ local PrecoDeAnuncio -- definida mais abaixo
 -- enquanto a conferência não chega): 1c abaixo do mais barato, menos taxa de 5% e depósito,
 -- maior que o vendedor, maior que o custo e não 25% abaixo do normal.
 local function AindaDaLucro(e)
-    local preco, motivo, suspeito = PrecoDeAnuncio(e)
-    if preco or suspeito then return true end -- suspeito: fica na lista e confere de novo
-    local c = cotacao[e.id]
-    if not c or GetTime() - c.t > 60 then
-        -- ainda não conferido: decide pelo preço do scan
-        local unit = GPS.PrecoDeVendaSeguro and GPS:PrecoDeVendaSeguro(e.id)
-        if not unit then return true end
-        local venda = select(11, GetItemInfo(e.id)) or 0
-        local liquido = math.floor(unit * 0.95) - math.max(1, math.floor(venda * 0.60))
-        if liquido <= venda then return false, "o vendedor paga mais" end
-        if liquido <= (e.custo or 0) then return false, "daria prejuízo" end
-        return true
-    end
-    return false, motivo
+    -- a lista é a mesma do "Vender agora": quem decide se dá lucro é ele
+    return true
 end
 
 local function MontarFila()
-    local nova, vistos = {}, {}
+    -- Exatamente os itens de leilão do "Vender agora" que estão na bolsa, com o mesmo preço
+    -- (scan de agora), sem conferência extra no leilão.
+    local nova = {}
     for _, it in ipairs(GPS.VendasDoInventario and GPS:VendasDoInventario() or {}) do
-        if it.onde == "leilao" and (it.bolsa or 0) > 0 then
+        if it.onde == "leilao" and (it.bolsa or 0) > 0 and it.unit then
             local porDia = GPS.VendaPorDia and GPS:VendaPorDia(it.id)
-            -- vende aos poucos: no máximo o que vende num dia (se o addon souber)
             local qtd = it.bolsa
             if porDia and porDia >= 1 then qtd = math.min(qtd, math.max(1, porDia)) end
-            local e = { id = it.id, qtd = qtd, unit = it.unit, custo = it.custo or 0,
+            table.insert(nova, { id = it.id, qtd = qtd, unit = it.unit, custo = it.custo or 0,
                 valor = it.leilao * qtd / math.max(1, it.qtd), recebe = it.leilao / math.max(1, it.qtd),
                 vendedor = it.vendedor and it.vendedor / math.max(1, it.qtd) or 0, porDia = porDia,
-                origem = it.origemTexto }
-            local d = descartados[it.id]
-            if d and GetTime() - d.t < 1800 then
-                vistos[it.id] = true -- conferido há pouco e não dava lucro: fica de fora
-            else
-                table.insert(nova, e)
-                vistos[it.id] = true
-                lembrados[it.id] = { e = e, t = GetTime() }
-            end
-        end
-    end
-    for id, l in pairs(lembrados) do
-        if not vistos[id] then
-            local n = NaBolsa(id)
-            -- só continua se ainda der lucro com o preço mais recente (scan ou conferência)
-            if n > 0 and GetTime() - l.t < 3600 and AindaDaLucro(l.e) then
-                l.e.qtd = math.min(l.e.qtd, n)
-                table.insert(nova, l.e)
-            else
-                lembrados[id] = nil
-            end
-        end
-    end
-    for i = #nova, 1, -1 do
-        local ok, motivo = AindaDaLucro(nova[i])
-        if not ok then
-            descartados[nova[i].id] = { motivo = motivo, t = GetTime() }
-            lembrados[nova[i].id] = nil
-            table.remove(nova, i)
+                origem = it.origemTexto })
         end
     end
     table.sort(nova, function(a, b) return (a.valor or 0) > (b.valor or 0) end)
@@ -349,6 +305,7 @@ end
 
 -- Pergunta ao leilão o preço de agora (não precisa de clique)
 function GPS:CotarItem(id, repeticao)
+    do return end -- desligado: o painel usa o preço do scan (o mesmo do "Vender agora")
     if not (C_AuctionHouse and C_AuctionHouse.SendSearchQuery and C_AuctionHouse.MakeItemKey) then return end
     local chave = C_AuctionHouse.MakeItemKey(id)
     local ordem = { { sortOrder = Enum.AuctionHouseSortOrder.Price, reverseSort = false } }
@@ -433,37 +390,16 @@ for _, e in ipairs({ "COMMODITY_SEARCH_RESULTS_UPDATED", "ITEM_SEARCH_RESULTS_UP
     pcall(GPS.eventos.RegisterEvent, GPS.eventos, e)
 end
 
--- Preço que o botão vai usar agora: 1c abaixo do mais barato de outra pessoa; se só existe anúncio seu, o mesmo preço
+-- Preço que o botão usa: o mesmo do "Vender agora" (1c abaixo do mais barato do último scan)
 PrecoDeAnuncio = function(f)
-    local c = cotacao[f.id]
-    if not c or GetTime() - c.t > 60 then return nil, "conferindo o preço..." end
-    -- Preço do anúncio = 1 cobre abaixo do anúncio MAIS BARATO de outra pessoa AGORA.
-    -- Se só existe anúncio seu: o mesmo preço do seu. Se ninguém anuncia: o preço justo do scan
-    -- (nunca o mais barato antigo, que já foi vendido).
-    local preco
-    if c.preco then
-        preco = c.preco - 1
-    elseif c.meu then
-        preco = c.meu
-    else
-        local p = GPSProfissaoDB.precos and GPSProfissaoDB.precos[f.id]
-        preco = math.max(f.unit or 0, p and p.min or 0)
+    -- Preço = o mesmo do "Vender agora": 1 cobre abaixo do mais barato do ÚLTIMO scan.
+    -- Só anuncia com scan de até 30 minutos; mais velho que isso, pede scan novo.
+    local ultimo = GPSProfissaoDB.ultimoScan
+    if not ultimo or GPS:Agora() - ultimo > 1800 then
+        return nil, "o scan tem mais de 30 min: escaneie de novo para anunciar"
     end
-    if not preco or preco <= 0 then return nil, "sem preço" end
-    -- Conferência final com o scan de agora: se o "mais barato agora" ficou muito abaixo do
-    -- mais barato do scan, algo está errado (ou alguém derrubou o preço): não anuncia sozinho.
-    local ps = GPSProfissaoDB.precos and GPSProfissaoDB.precos[f.id]
-    local ref = ps and ps.min and math.min(ps.min, ps.b or ps.min)
-    if ref and ref > 0 and ps.t and GPS:Agora() - ps.t < 1800 and preco < ref * 0.6 then
-        return nil, string.format("o leilão mostra %s, bem abaixo do scan (%s): confira antes", Ouro(preco + 1), Ouro(ref)), true
-    end
-    local venda = select(11, GetItemInfo(f.id)) or 0
-    local liquido = math.floor(preco * 0.95) - math.max(1, math.floor(venda * 0.60))
-    if liquido <= venda then return nil, "o preço caiu: vale mais no vendedor" end
-    if liquido <= f.custo then return nil, "o preço caiu: daria prejuízo" end
-    local normal = GPS.PrecoNormal and GPS:PrecoNormal(f.id)
-    if normal and preco < normal * 0.75 then return nil, "preço 25% abaixo do normal: espere" end
-    return preco
+    if not f.unit or f.unit <= 0 then return nil, "sem preço no scan" end
+    return f.unit
 end
 
 -- Scan novo: esquece tudo que veio de scans anteriores (itens lembrados, descartados e preços
@@ -494,22 +430,9 @@ end
 function GPS:AnunciarAtual()
     local f = fila[atual]
     if not f then return end
-    local preco, motivo, suspeito = PrecoDeAnuncio(f)
+    local preco, motivo = PrecoDeAnuncio(f)
     if not preco then
-        local c = cotacao[f.id]
-        if suspeito then
-            cotacao[f.id] = nil
-            self:Print((GetItemInfo(f.id) or "item") .. ": " .. motivo .. ". Conferindo de novo.")
-            self:CotarItem(f.id)
-        elseif c and GetTime() - c.t <= 60 then
-            -- já conferido e não vale a pena no leilão: sai da lista
-            descartados[f.id] = { motivo = motivo, t = GetTime() }
-            self:Print((GetItemInfo(f.id) or "item") .. " saiu da lista: " .. (motivo or "não dá lucro no leilão agora"))
-            if self.painelScan then self.painelScan.filaMontada = nil end
-            self:AtualizarPainelScan()
-        else
-            self:CotarItem(f.id) -- conferindo: o botão vira "Anunciar" (ou o item sai) quando o leilão responder
-        end
+        self:Print(motivo or "sem preço")
         return
     end
     local loc = LocalNaBolsa(f.id)
@@ -627,7 +550,7 @@ function GPS:AtualizarPainelScan()
             l.icone:SetTexture(icone or GPS:IconeItem(f.id))
             l.nome:SetText((nome or GPS:NomeDoItem(f.id)) .. " |cffaaaaaax" .. f.qtd .. "|r")
             local preco = PrecoDeAnuncio(f)
-            l.valor:SetText(preco and Ouro(preco) or "|cff999999conferindo...|r")
+            l.valor:SetText(preco and Ouro(preco) or "|cff999999scan velho|r")
             if i == atual then l.fundo:SetColorTexture(1, 0.82, 0, 0.16) else l.fundo:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.03 or 0) end
             l:Show()
         else
@@ -656,8 +579,7 @@ function GPS:AtualizarPainelScan()
         if not preco and not suspeito and (not c or GetTime() - c.t > 60) and not tentativas[f.id] then
             C_Timer.After(0, function() GPS:CotarItem(f.id) end)
         end
-        p.anunciar:SetText(preco and string.format("Anunciar %d a %s", f.qtd, Ouro(preco))
-            or (suspeito and "Conferir de novo") or "Conferindo preço...")
+        p.anunciar:SetText(preco and string.format("Anunciar %d a %s", f.qtd, Ouro(preco)) or "Escaneie de novo")
         p.anunciar:Enable()
         p.pular:Enable()
         p.aviso:SetText(preco and "1 clique = 1 anúncio, 1c abaixo do mais barato." or (motivo or ""))

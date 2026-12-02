@@ -480,3 +480,7 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Trava final: se o "mais barato agora" estiver muito abaixo (menos de 60%) do mais barato do scan feito há menos de 30 min, o addon não anuncia. O botão vira "Conferir de novo" e o chat explica.
 - O preço conferido vence em 60 s; o painel confere de novo sozinho, sem precisar clicar.
 - Scan um pouco mais rápido (usa mais tempo de cada quadro enquanto você está na Casa de Leilões).
+
+## Novidades da 1.35.0
+- Painel do leilão simplificado: "Para anunciar agora" mostra exatamente os itens de leilão do "Vender agora" que estão na bolsa, com o mesmo preço (1 cobre abaixo do mais barato do último scan). Não existe mais a conferência extra no leilão, que fazia itens sumirem e mostrava preços diferentes.
+- O botão "Anunciar" continua com 1 clique por anúncio, mas só funciona com scan de até 30 minutos. Com scan mais velho, ele pede para escanear de novo.
