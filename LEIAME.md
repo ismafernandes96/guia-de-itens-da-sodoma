@@ -484,3 +484,9 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 ## Novidades da 1.35.0
 - Painel do leilão simplificado: "Para anunciar agora" mostra exatamente os itens de leilão do "Vender agora" que estão na bolsa, com o mesmo preço (1 cobre abaixo do mais barato do último scan). Não existe mais a conferência extra no leilão, que fazia itens sumirem e mostrava preços diferentes.
 - O botão "Anunciar" continua com 1 clique por anúncio, mas só funciona com scan de até 30 minutos. Com scan mais velho, ele pede para escanear de novo.
+
+## Novidades da 1.35.1
+- Painel do leilão: antes de anunciar, o addon busca o item na aba Browse do leilão (o mesmo preço que você vê na coluna Price) e anuncia 1 cobre abaixo do mais barato de AGORA. O scan só monta a lista.
+- O preço conferido vale 30 segundos. Sem resposta do leilão, o botão vira "Conferir de novo" e nada é anunciado.
+- Se com o preço de agora o item não compensar (vendedor paga mais, abaixo do que você pagou ou 25% abaixo do normal), o botão vira "Tirar da lista" e o chat explica o motivo.
+- Na lista, o preço cinza com "~" é só a referência do scan; o branco é o conferido agora.
