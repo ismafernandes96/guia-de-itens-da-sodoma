@@ -501,3 +501,8 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - O painel do leilão só remonta a lista quando o "Vender agora" muda, em vez de a cada 3 segundos.
 - As linhas do Guia na dica dos itens são calculadas uma vez e reaproveitadas por 3 segundos (o jogo refaz a dica várias vezes por segundo enquanto o mouse está em cima).
 - O "Fazer hoje" também só recalcula quando a bolsa ou os preços mudam (ou a cada 30 segundos).
+
+## Novidades da 1.35.4
+- Preço fora da realidade: quando o anúncio mais barato está mais de 3x acima do preço normal (ex.: Copper Claymore de 16s anunciada a 333g), o addon usa o preço NORMAL para decidir o que vender, o que criar e o que mostrar nas dicas. Não aparece mais como "em alta" (+202348%).
+- Esses anúncios absurdos também não entram no histórico, para o "normal" não subir com preços que ninguém paga.
+- No painel do leilão, se o mais barato de agora estiver fora da realidade, o anúncio sai pelo preço normal.

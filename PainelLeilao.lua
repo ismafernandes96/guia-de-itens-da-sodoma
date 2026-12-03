@@ -417,6 +417,8 @@ PrecoDeAnuncio = function(f)
         preco = c.preco - 1      -- 1 cobre abaixo do mais barato de agora
     end
     if preco <= 0 then return nil, "sem preço", "prejuizo" end
+    -- o mais barato de agora está muito acima do normal (ninguém compra): anuncia pelo normal
+    if GPS.PrecoRealista then preco = GPS:PrecoRealista(f.id, preco) end
     local liquido, venda = Liquido(f.id, preco)
     if liquido <= venda then
         return nil, string.format("a %s não vale: o vendedor paga %s e o leilão deixaria %s", Ouro(preco), Ouro(venda), Ouro(math.max(0, liquido))), "prejuizo"

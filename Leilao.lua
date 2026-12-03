@@ -32,6 +32,10 @@ function GPS:RegistrarHistorico(id, preco, t, horaPronta)
     GPSProfissaoDB.historico[id] = h
     t = t or GPS:Agora()
     if h.ultimoT == t then return end -- o mesmo scan chegando de mais de uma pessoa
+    -- anúncio fora da realidade (mais de 3x o normal) não entra no histórico, senão o "normal"
+    -- vai subindo com anúncios que ninguém compra
+    local normal = GPS.PrecoNormal and GPS:PrecoNormal(id)
+    if normal and normal > 0 and preco > normal * 3 then return end
     h.ultimoT = t
     local dia = math.floor(t / 86400)
     local d = h[dia] or { s = 0, n = 0 }
