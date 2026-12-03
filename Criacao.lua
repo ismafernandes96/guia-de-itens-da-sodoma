@@ -607,7 +607,7 @@ end
 local LUCRO_MIN, MARGEM_MIN = 500, 0.10   -- pelo menos 5 prata por criação e 10% de margem
 local cacheHoje, cacheHojeEm = nil, 0
 function GPS:FazerHoje()
-    if cacheHoje and GetTime() - cacheHojeEm < 5 then return cacheHoje end
+    if cacheHoje and GetTime() - cacheHojeEm < 30 then return cacheHoje end
     cacheHoje, cacheHojeEm = self:CalcularFazerHoje(), GetTime()
     return cacheHoje
 end

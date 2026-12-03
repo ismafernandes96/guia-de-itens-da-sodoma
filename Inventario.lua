@@ -96,6 +96,8 @@ end
 
 function GPS:BAG_UPDATE_DELAYED()
     if self.InvalidarVendas then self:InvalidarVendas() end
+    if self.InvalidarFazerHoje then self:InvalidarFazerHoje() end
+    if self.LimparCacheDica then self:LimparCacheDica() end
     if self.bancoAberto then self:LerBanco() end
     self:Atualizar()
 end
@@ -163,8 +165,10 @@ end
 -- A lista é guardada por 2 s (abas, tabela e painel pedem várias vezes seguidas)
 local cacheVendas, cacheVendasEm = nil, 0
 function GPS:InvalidarVendas() cacheVendas = nil end
+function GPS:VersaoVendas() return cacheVendas end -- muda (outra tabela) sempre que recalcula
 function GPS:VendasDoInventario(n)
-    if not cacheVendas or GetTime() - cacheVendasEm > 2 then
+    -- recalcula quando algo muda (bolsa, scan, preços da rede, anúncio) ou a cada 30 s
+    if not cacheVendas or GetTime() - cacheVendasEm > 30 then
         cacheVendas, cacheVendasEm = self:CalcularVendas(), GetTime()
     end
     local lista = cacheVendas

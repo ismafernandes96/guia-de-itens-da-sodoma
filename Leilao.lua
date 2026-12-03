@@ -323,6 +323,7 @@ function GPS:FinalizarScan(anuncios)
                 if self.ZerarPainelDoScan then pcall(self.ZerarPainelDoScan, self) end
                 if self.InvalidarVendas then self:InvalidarVendas() end
                 if self.InvalidarFazerHoje then self:InvalidarFazerHoje() end
+                if self.LimparCacheDica then self:LimparCacheDica() end
                 self.scanFase, self.scanResultado, self.scanEtapa = "pronto", n, nil
                 pcall(self.Limpeza, self)
                 self:Print(string.format("scan concluído: %d itens com preço.", n))

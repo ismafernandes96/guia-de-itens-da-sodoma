@@ -495,3 +495,9 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Corrigido o travamento ao selecionar um item no painel do leilão: o addon podia pedir o preço ao leilão sem parar (um pedido puxava o outro). Agora é no máximo 1 busca por item a cada 30 segundos sozinho, ou 1 a cada 3 segundos com clique.
 - O preço só é buscado sozinho quando você seleciona o item. Depois de 30 segundos o botão vira "Conferir preço" e um clique busca de novo; assim o addon não fica trocando o que aparece na sua aba Browse.
 - O preço do scan na lista aparece em cinza, sem o "~" que parecia um sinal de menos.
+
+## Novidades da 1.35.3
+- Mais leve: a lista do "Vender agora" (que lê toda a bolsa e os preços) era recalculada a cada 2 segundos. Agora só é recalculada quando algo muda (bolsa, scan, preços da rede, anúncio) ou a cada 30 segundos.
+- O painel do leilão só remonta a lista quando o "Vender agora" muda, em vez de a cada 3 segundos.
+- As linhas do Guia na dica dos itens são calculadas uma vez e reaproveitadas por 3 segundos (o jogo refaz a dica várias vezes por segundo enquanto o mouse está em cima).
+- O "Fazer hoje" também só recalcula quando a bolsa ou os preços mudam (ou a cada 30 segundos).

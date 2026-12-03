@@ -573,9 +573,11 @@ function GPS:AtualizarPainelScan()
         p:SetHeight(p:GetHeight())
         return
     end
-    if not p.filaMontada or (GetTime() - (p.filaMontada or 0)) > 3 then
+    -- só remonta a lista quando o "Vender agora" foi recalculado (bolsa, scan, anúncio)
+    local versao = GPS.VendasDoInventario and GPS:VendasDoInventario()
+    if not p.filaMontada or p.versaoVendas ~= versao then
         MontarFila()
-        p.filaMontada = GetTime()
+        p.filaMontada, p.versaoVendas = GetTime(), versao
         if fila[atual] and not cotacao[fila[atual].id] then self:CotarItem(fila[atual].id) end -- 1x a cada 30 s no máximo
     end
     local total = 0

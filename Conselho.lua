@@ -710,15 +710,41 @@ local function DicaNoTooltip(tooltip, itemID)
     tooltip:Show()
 end
 
+-- O jogo refaz a dica várias vezes por segundo enquanto o mouse está em cima do item.
+-- As linhas do Guia são calculadas 1 vez e reaproveitadas por 3 s (ou até mudar bolsa/scan).
+local cacheDica = {}
+function GPS:LimparCacheDica() wipe(cacheDica) end
+local Gravador = {}
+Gravador.__index = Gravador
+function Gravador:AddLine(...) self.n = self.n + 1; self.l[self.n] = { 1, ... } end
+function Gravador:AddDoubleLine(...) self.n = self.n + 1; self.l[self.n] = { 2, ... } end
+function Gravador:Show() end
+local function DicaComCache(tooltip, itemID)
+    if not itemID then return end
+    local c = cacheDica[itemID]
+    if not c or GetTime() - c.t > 3 then
+        c = setmetatable({ l = {}, n = 0, t = GetTime() }, Gravador)
+        local ok = pcall(DicaNoTooltip, c, itemID)
+        if not ok then c.n = 0 end
+        cacheDica[itemID] = c
+    end
+    if c.n == 0 then return end
+    for i = 1, c.n do
+        local linha = c.l[i]
+        if linha[1] == 1 then tooltip:AddLine(unpack(linha, 2)) else tooltip:AddDoubleLine(unpack(linha, 2)) end
+    end
+    tooltip:Show()
+end
+
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, dados)
         if tooltip == GameTooltip or tooltip == ItemRefTooltip then
-            DicaNoTooltip(tooltip, dados and dados.id)
+            DicaComCache(tooltip, dados and dados.id)
         end
     end)
 elseif GameTooltip and GameTooltip.HookScript then
     GameTooltip:HookScript("OnTooltipSetItem", function(tooltip)
         local _, link = tooltip:GetItem()
-        DicaNoTooltip(tooltip, link and tonumber(link:match("item:(%d+)")))
+        DicaComCache(tooltip, link and tonumber(link:match("item:(%d+)")))
     end)
 end
