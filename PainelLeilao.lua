@@ -318,14 +318,20 @@ local VALIDADE = 30      -- segundos que um preço conferido vale para anunciar
 local ESPERA = 4         -- segundos esperando a resposta do leilão
 local consultando        -- { id, nome, t }
 
-local function MandarBusca(id)
+local ultimoPedido = {}  -- [id] = GetTime() da última busca pedida (evita repetir sem parar)
+
+local function MandarBusca(id, tentativa)
     local AH = C_AuctionHouse
     if not (AH and AH.SendBrowseQuery) then return false end
     local nome = GetItemInfo(id)
     if not nome then return false end
     if AH.IsThrottledMessageSystemReady and not AH.IsThrottledMessageSystemReady() then
-        C_Timer.After(0.5, function() if fila[atual] and fila[atual].id == id then GPS:CotarItem(id) end end)
-        return true
+        -- leilão ocupado: tenta de novo em 1 s, no máximo 5 vezes (sem chamar mais nada)
+        if (tentativa or 1) < 5 then
+            C_Timer.After(1, function() MandarBusca(id, (tentativa or 1) + 1) end)
+            return true
+        end
+        return false
     end
     local consulta = {
         searchString = nome,
@@ -337,21 +343,25 @@ local function MandarBusca(id)
     return ok
 end
 
-function GPS:CotarItem(id)
+-- Uma busca por item. Sozinho: no máximo 1 a cada 30 s. Clique: no máximo 1 a cada 3 s.
+-- Nunca redesenha o painel na hora (isso fazia um laço que travava o jogo).
+function GPS:CotarItem(id, clique)
     if not id then return end
-    if consultando and consultando.id == id and GetTime() - consultando.t < ESPERA then return end
-    cotacao[id] = nil
-    if not MandarBusca(id) then return end
-    local pedido = GetTime()
-    C_Timer.After(ESPERA + 0.1, function()
+    local agora = GetTime()
+    local ultimo = ultimoPedido[id]
+    if ultimo and agora - ultimo < (clique and 3 or VALIDADE) then return end
+    ultimoPedido[id] = agora
+    if not MandarBusca(id) then
+        cotacao[id] = { t = agora, falhou = true }
+        return
+    end
+    C_Timer.After(ESPERA + 1, function()
         local c = cotacao[id]
-        if not c or c.t < pedido then
+        if not c or c.t < agora then
             cotacao[id] = { t = GetTime(), falhou = true } -- o leilão não respondeu: NÃO anuncia
             if consultando and consultando.id == id then consultando = nil end
-            GPS:AtualizarPainelScan()
         end
     end)
-    self:AtualizarPainelScan()
 end
 
 -- Lê os resultados da aba Browse (também quando VOCÊ busca algo na mão: aproveita o preço)
@@ -424,7 +434,7 @@ end
 -- Scan novo: esquece tudo que veio de scans anteriores (itens lembrados, descartados e preços
 -- conferidos) e a lista é montada do zero com o scan de agora.
 function GPS:ZerarPainelDoScan()
-    wipe(lembrados); wipe(descartados); wipe(cotacao); wipe(tentativas)
+    wipe(lembrados); wipe(descartados); wipe(cotacao); wipe(tentativas); wipe(ultimoPedido)
     fila, atual = {}, 1
     if self.painelScan then self.painelScan.filaMontada = nil end
 end
@@ -460,7 +470,7 @@ function GPS:AnunciarAtual()
             if fila[atual] then self:CotarItem(fila[atual].id) end
             self:AtualizarPainelScan()
         else
-            self:CotarItem(f.id) -- conferindo / falhou: pergunta de novo
+            self:CotarItem(f.id, true) -- clique: pergunta de novo (no máximo 1 a cada 3 s)
         end
         return
     end
@@ -478,7 +488,7 @@ function GPS:AnunciarAtual()
     end)
     if not ok then self:Print("o leilão recusou o anúncio: " .. tostring(erro)); return end
     self:Print(string.format("anunciado: %s a %s cada.", select(2, GetItemInfo(f.id)) or "item", Ouro(preco)))
-    cotacao[f.id] = nil -- o próximo anúncio do mesmo item confere de novo (agora o seu é o mais barato)
+    cotacao[f.id] = nil; ultimoPedido[f.id] = nil -- o próximo anúncio do mesmo item confere de novo
 end
 
 function GPS:AUCTION_HOUSE_AUCTION_CREATED()
@@ -566,7 +576,7 @@ function GPS:AtualizarPainelScan()
     if not p.filaMontada or (GetTime() - (p.filaMontada or 0)) > 3 then
         MontarFila()
         p.filaMontada = GetTime()
-        if fila[atual] and not cotacao[fila[atual].id] then self:CotarItem(fila[atual].id) end
+        if fila[atual] and not cotacao[fila[atual].id] then self:CotarItem(fila[atual].id) end -- 1x a cada 30 s no máximo
     end
     local total = 0
     for _, f in ipairs(fila) do total = total + (f.valor or 0) end
@@ -581,7 +591,7 @@ function GPS:AtualizarPainelScan()
             l.nome:SetText((nome or GPS:NomeDoItem(f.id)) .. " |cffaaaaaax" .. f.qtd .. "|r")
             -- preço conferido agora (branco) ou, enquanto não confere, o do scan (cinza, só referência)
             local preco = PrecoDeAnuncio(f)
-            l.valor:SetText(preco and Ouro(preco) or ("|cff888888~" .. Ouro(f.unit or 0) .. "|r"))
+            l.valor:SetText(preco and Ouro(preco) or ("|cff888888" .. Ouro(f.unit or 0) .. "|r"))
             if i == atual then l.fundo:SetColorTexture(1, 0.82, 0, 0.16) else l.fundo:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.03 or 0) end
             l:Show()
         else
@@ -605,13 +615,15 @@ function GPS:AtualizarPainelScan()
     local f = fila[atual]
     if f then
         local preco, motivo, estado = PrecoDeAnuncio(f)
-        -- sem preço de agora (ou vencido): pergunta ao leilão sozinho, sem precisar de clique
-        local c = cotacao[f.id]
-        if estado == "conferindo" and not (consultando and consultando.id == f.id) and (not c or GetTime() - c.t > VALIDADE) then
-            C_Timer.After(0, function() GPS:CotarItem(f.id) end)
+        -- Preço vencido NÃO é buscado de novo sozinho (para não mexer na sua aba Browse a cada
+        -- 30 s): o botão vira "Conferir preço" e um clique busca de novo.
+        local buscando = consultando and consultando.id == f.id and GetTime() - consultando.t < ESPERA + 1
+        if estado == "conferindo" and not buscando and cotacao[f.id] then
+            estado, motivo = "vencido", "o preço conferido tem mais de 30 s. Clique para conferir de novo."
         end
         p.anunciar:SetText(preco and string.format("Anunciar %d a %s", f.qtd, Ouro(preco))
-            or (estado == "prejuizo" and "Tirar da lista") or (estado == "falhou" and "Conferir de novo") or "Conferindo preço...")
+            or (estado == "prejuizo" and "Tirar da lista") or (estado == "falhou" and "Conferir de novo")
+            or (estado == "vencido" and "Conferir preço") or "Conferindo preço...")
         p.anunciar:Enable()
         p.pular:Enable()
         p.aviso:SetText(preco and "1 clique = 1 anúncio, 1c abaixo do mais barato de AGORA." or (motivo or ""))

@@ -490,3 +490,8 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - O preço conferido vale 30 segundos. Sem resposta do leilão, o botão vira "Conferir de novo" e nada é anunciado.
 - Se com o preço de agora o item não compensar (vendedor paga mais, abaixo do que você pagou ou 25% abaixo do normal), o botão vira "Tirar da lista" e o chat explica o motivo.
 - Na lista, o preço cinza com "~" é só a referência do scan; o branco é o conferido agora.
+
+## Novidades da 1.35.2
+- Corrigido o travamento ao selecionar um item no painel do leilão: o addon podia pedir o preço ao leilão sem parar (um pedido puxava o outro). Agora é no máximo 1 busca por item a cada 30 segundos sozinho, ou 1 a cada 3 segundos com clique.
+- O preço só é buscado sozinho quando você seleciona o item. Depois de 30 segundos o botão vira "Conferir preço" e um clique busca de novo; assim o addon não fica trocando o que aparece na sua aba Browse.
+- O preço do scan na lista aparece em cinza, sem o "~" que parecia um sinal de menos.
