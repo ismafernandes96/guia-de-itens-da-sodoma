@@ -12,12 +12,32 @@ local function Registros()
     return GPSProfissaoChar.origem
 end
 
--- r = { d = dropados, c = criados, p = comprados, custo = total pago, cc = valor dos materiais dos criados }
+-- r = { d = dropados, c = criados, p = comprados (vendedor ou leilão), custo = total pago,
+--       cc = valor dos materiais dos criados, j = recebidos de outro jogador (correio) }
 local function Registro(id)
     local R = Registros()
-    R[id] = R[id] or { d = 0, c = 0, p = 0, custo = 0, cc = 0 }
+    R[id] = R[id] or { d = 0, c = 0, p = 0, custo = 0, cc = 0, j = 0 }
     R[id].cc = R[id].cc or 0
+    R[id].j = R[id].j or 0
     return R[id]
+end
+
+-- Correção única: até a 1.35.5 tudo que você CRIAVA era anotado como "dropado".
+-- Itens que você sabe fazer (receitas da sua profissão) e estão como dropados passam a "criados".
+local function CorrigirCriadosAntigos()
+    if (GPSProfissaoChar.origemVersao or 0) >= 2 then return end
+    if not GPS.SeiFazer then return end
+    local mudou = 0
+    for id, r in pairs(Registros()) do
+        if (r.d or 0) > 0 and GPS:SeiFazer(id) then
+            local a = GPS.AnalisarReceita and GPS:AnalisarReceita(id)
+            local custo = a and not a.faltaPreco and a.custo or 0
+            r.c, r.cc, r.d = (r.c or 0) + r.d, (r.cc or 0) + custo * r.d, 0
+            mudou = mudou + 1
+        end
+    end
+    GPSProfissaoChar.origemVersao = 2
+    if mudou > 0 and GPS.InvalidarVendas then GPS:InvalidarVendas() end
 end
 
 -- Quanto valiam os materiais de uma criação (preenchido por Conhecimento.lua)
@@ -27,11 +47,16 @@ GPS.custoCriacao = GPS.custoCriacao or {}
 -- Entradas
 ----------------------------------------------------------------------
 
+-- Transforma o texto do jogo ("You create: %sx%d.") em padrão de busca.
+-- (Até a 1.35.5 o "%" não era protegido: NENHUM aviso de saque batia e tudo virava "dropado".)
 local function Padrao(modelo)
     if not modelo then return nil end
-    local p = modelo:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1")
-    return "^" .. p:gsub("%%%%s", "(.+)"):gsub("%%%%d", "(%%d+)") .. "$"
+    local p = modelo:gsub("([%%%(%)%.%+%-%*%?%[%]%^%$])", "%%%1")
+    p = p:gsub("%%%%%d%%%$s", "(.+)"):gsub("%%%%%d%%%$d", "(%%d+)") -- formas "%1$s"
+    p = p:gsub("%%%%s", "(.+)"):gsub("%%%%d", "(%%d+)")
+    return "^" .. p .. "$"
 end
+GPS.PadraoDoJogo = Padrao
 
 local TIPOS -- { { padrão, tipo } } montado na primeira vez
 local function Tipos()
@@ -106,13 +131,14 @@ end
 -- Quando o total cai (usou, vendeu, destruiu), tira das origens na mesma proporção
 local function Conciliar(id, r)
     local tem = GPS:Quantidade(id)
-    local soma = r.d + r.c + r.p
+    r.j = r.j or 0
+    local soma = r.d + r.c + r.p + r.j
     if soma > tem then
         -- Sem conhecer o banco, a conta pode estar incompleta: escala numa cópia, sem apagar nada
         if not GPS:BancoConhecido() then
             local f = tem / soma
-            local c = { d = math.floor(r.d * f), c = math.floor(r.c * f), custo = 0 }
-            c.p = tem - c.d - c.c
+            local c = { d = math.floor(r.d * f), c = math.floor(r.c * f), j = math.floor(r.j * f), custo = 0 }
+            c.p = tem - c.d - c.c - c.j
             c.custo = (r.p > 0 and r.custo / r.p or 0) * c.p
             c.cc = (r.c > 0 and (r.cc or 0) / r.c or 0) * c.c
             return c, tem
@@ -126,8 +152,9 @@ local function Conciliar(id, r)
         local ccUnit = r.c > 0 and (r.cc or 0) / r.c or 0
         r.d = math.floor(r.d * f)
         r.c = math.floor(r.c * f)
+        r.j = math.floor(r.j * f)
         r.cc = ccUnit * r.c
-        r.p = tem - r.d - r.c          -- o arredondamento sobra para "comprado" (mais seguro)
+        r.p = tem - r.d - r.c - r.j    -- o arredondamento sobra para "comprado" (mais seguro)
         r.custo = custoUnit * r.p
     end
     return r, tem
@@ -135,6 +162,7 @@ end
 
 -- { gratis = n, comprado = n, custoUnit = c, desconhecido = n, tem = n }
 function GPS:OrigemDoItem(id)
+    CorrigirCriadosAntigos()
     local r = Registros()[id]
     local tem
     if r then r, tem = Conciliar(id, r) end
@@ -152,6 +180,8 @@ function GPS:OrigemDoItem(id)
         desconhecido = math.max(0, tem - r.d - r.c - r.p),
         tem = tem,
         }
+        -- recebidos de outro jogador: custo desconhecido (contam como "sem origem" para o lucro)
+        o.jogador = math.min(r.j or 0, o.desconhecido)
     end
     -- Sem origem, mas com "<Feito por VOCÊ>" no item: foi você que criou. Custo = materiais da receita.
     -- (um item assinado por você também nunca é drop: corrige anotações antigas erradas)
@@ -185,7 +215,10 @@ function GPS:TextoOrigem(o)
         table.insert(partes, string.format("|cffffcc33%d comprado%s|r%s", o.comprado, o.comprado > 1 and "s" or "",
             o.custoUnit and (" (" .. self:Ouro(o.custoUnit) .. " cada)") or ""))
     end
-    if o.desconhecido > 0 then table.insert(partes, "|cff999999" .. o.desconhecido .. " sem origem conhecida|r") end
+    local jog = o.jogador or 0
+    if jog > 0 then table.insert(partes, "|cffaaccff" .. jog .. " de outro jogador|r") end
+    local semOrigem = o.desconhecido - jog
+    if semOrigem > 0 then table.insert(partes, "|cff999999" .. semOrigem .. " sem origem conhecida|r") end
     return table.concat(partes, ", ")
 end
 
@@ -266,22 +299,26 @@ end
 local function AnotarPostagem(id, n)
     if not id or not n or n <= 0 then return end
     local L = NoLeilao()
-    local e = L[id] or { c = 0, cc = 0, d = 0, p = 0, custo = 0, n = 0 }
+    local e = L[id] or { c = 0, cc = 0, d = 0, p = 0, custo = 0, n = 0, j = 0 }
+    e.j = e.j or 0
     local r = Registros()[id]
     if r then
-        local soma = r.d + r.c + r.p
+        r.j = r.j or 0
+        local soma = r.d + r.c + r.p + r.j
         local tem = math.max(GPS:Quantidade(id), soma, n)
         local function Parte(x) return math.min(x, math.floor(n * x / tem + 0.5)) end
-        local nc, nd, np = Parte(r.c), Parte(r.d), Parte(r.p)
+        local nc, nd, np, nj = Parte(r.c), Parte(r.d), Parte(r.p), Parte(r.j)
         -- se toda a quantidade tem origem conhecida, as partes somam exatamente n
         local alvo = math.min(n, soma)
         if soma >= tem then
-            local falta = alvo - (nc + nd + np)
+            local falta = alvo - (nc + nd + np + nj)
             while falta > 0 do
-                if r.c - nc > 0 then nc = nc + 1 elseif r.d - nd > 0 then nd = nd + 1 elseif r.p - np > 0 then np = np + 1 else break end
+                if r.c - nc > 0 then nc = nc + 1 elseif r.d - nd > 0 then nd = nd + 1
+                elseif r.p - np > 0 then np = np + 1 elseif r.j - nj > 0 then nj = nj + 1 else break end
                 falta = falta - 1
             end
         end
+        r.j, e.j = r.j - nj, e.j + nj
         local ccUnit = r.c > 0 and (r.cc or 0) / r.c or 0
         local custoUnit = r.p > 0 and r.custo / r.p or 0
         r.c, r.cc = r.c - nc, (r.cc or 0) - ccUnit * nc
@@ -300,17 +337,20 @@ local function VoltouDoLeilao(id, n, cancelado)
     local L = NoLeilao()
     local e = L[id]
     if e then
-        local soma = e.c + e.d + e.p
+        e.j = e.j or 0
+        local soma = e.c + e.d + e.p + e.j
         local k = math.min(n, soma)
         if k > 0 then
             local function Parte(x) return math.min(x, math.floor(k * x / soma + 0.5)) end
-            local nc, nd, np = Parte(e.c), Parte(e.d), Parte(e.p)
-            local falta = k - (nc + nd + np)
+            local nc, nd, np, nj = Parte(e.c), Parte(e.d), Parte(e.p), Parte(e.j)
+            local falta = k - (nc + nd + np + nj)
             while falta > 0 do
-                if e.c - nc > 0 then nc = nc + 1 elseif e.d - nd > 0 then nd = nd + 1 elseif e.p - np > 0 then np = np + 1 else break end
+                if e.c - nc > 0 then nc = nc + 1 elseif e.d - nd > 0 then nd = nd + 1
+                elseif e.p - np > 0 then np = np + 1 elseif e.j - nj > 0 then nj = nj + 1 else break end
                 falta = falta - 1
             end
             local r = Registro(id)
+            r.j, e.j = r.j + nj, e.j - nj
             local ccUnit = e.c > 0 and e.cc / e.c or 0
             local custoUnit = e.p > 0 and e.custo / e.p or 0
             r.c, r.cc = r.c + nc, r.cc + ccUnit * nc
@@ -321,7 +361,7 @@ local function VoltouDoLeilao(id, n, cancelado)
             e.p, e.custo = e.p - np, e.custo - custoUnit * np
         end
         e.n = e.n - n
-        if e.n <= 0 or e.c + e.d + e.p <= 0 then L[id] = nil end
+        if e.n <= 0 or e.c + e.d + e.p + e.j <= 0 then L[id] = nil end
     end
     if not cancelado then
         local x = Encalhes()[id]
@@ -373,20 +413,38 @@ local function AnexoDoCorreio(indice, anexo)
     return id, tonumber(qtd) or 1
 end
 
+local ASSUNTO_GANHOU = AUCTION_WON_MAIL_SUBJECT and Padrao(AUCTION_WON_MAIL_SUBJECT)
+
 local function PegouDoCorreio(indice, anexo)
-    local _, _, _, assunto = GetInboxHeaderInfo(indice)
+    local _, _, remetente, assunto = GetInboxHeaderInfo(indice)
     assunto = assunto or ""
     local expirou = ASSUNTO_EXPIROU and assunto:match(ASSUNTO_EXPIROU)
     local cancelou = ASSUNTO_CANCELOU and assunto:match(ASSUNTO_CANCELOU)
+    local ganhou = ASSUNTO_GANHOU and assunto:match(ASSUNTO_GANHOU)
+    -- compra no leilão: quanto pagou (fatura do correio)
+    local pago
+    if ganhou and GetInboxInvoiceInfo then
+        local tipo, _, _, lance = GetInboxInvoiceInfo(indice)
+        if tipo == "buyer" and lance and lance > 0 then pago = lance end
+    end
+    -- carta de outra pessoa (não é do leilão nem do sistema)
+    local deJogador = not (expirou or cancelou or ganhou) and remetente and remetente ~= ""
+        and not (GetInboxInvoiceInfo and GetInboxInvoiceInfo(indice))
     local anexos = anexo and { anexo } or {}
     if not anexo then for a = 1, (ATTACHMENTS_MAX_RECEIVE or 16) do anexos[#anexos + 1] = a end end
     for _, a in ipairs(anexos) do
         local id, qtd = AnexoDoCorreio(indice, a)
         if id then
             GPS.ultimoCorreio[id] = GetTime()
+            local p = { id = id, n = qtd, base = GPS:Quantidade(id), t = GetTime() }
             if expirou or cancelou then
-                table.insert(correioPendente, { id = id, n = qtd, base = GPS:Quantidade(id), t = GetTime(), cancelado = cancelou and true })
+                p.tipo, p.cancelado = "voltou", cancelou and true
+            elseif ganhou then
+                p.tipo, p.custoUnit = "comprou", pago and math.floor(pago / math.max(1, qtd)) or nil
+            elseif deJogador then
+                p.tipo = "jogador"
             end
+            if p.tipo then table.insert(correioPendente, p) end
         end
     end
 end
@@ -401,7 +459,14 @@ function GPS:ConferirCorreioOrigem()
     for i = #correioPendente, 1, -1 do
         local c = correioPendente[i]
         if self:Quantidade(c.id) >= c.base + c.n then
-            VoltouDoLeilao(c.id, c.n, c.cancelado)
+            if c.tipo == "voltou" then
+                VoltouDoLeilao(c.id, c.n, c.cancelado)
+            elseif c.tipo == "comprou" then
+                self:RegistrarCompraOrigem(c.id, c.n, c.custoUnit or 0)
+            elseif c.tipo == "jogador" then
+                local r = Registro(c.id); r.j = r.j + c.n
+            end
+            if self.InvalidarVendas then self:InvalidarVendas() end
             table.remove(correioPendente, i)
         elseif GetTime() - c.t > 60 then
             table.remove(correioPendente, i)

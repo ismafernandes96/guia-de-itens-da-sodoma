@@ -190,6 +190,8 @@ local function CriarPainel()
                 end
                 if f.unit then GameTooltip:AddDoubleLine("No scan:", Ouro(f.unit + 1), 1, 0.82, 0, 0.7, 0.7, 0.7) end
                 GameTooltip:AddDoubleLine("Anunciar a:", preco and (Ouro(preco) .. " cada") or "conferindo...", 1, 0.82, 0, 1, 1, 1)
+                local aviso = GPS.TextoForaDoNormal and GPS:TextoForaDoNormal(f.id, preco or f.unit)
+                if aviso then GameTooltip:AddLine(aviso, 1, 1, 1, true) end
                 if f.recebe and f.recebe > 0 then
                     GameTooltip:AddDoubleLine("Você recebe:", Ouro(math.floor(f.recebe)) .. " cada", 1, 0.82, 0, 0.3, 1, 0.4)
                 end
@@ -279,24 +281,52 @@ local function AindaDaLucro(e)
     return true
 end
 
+local function NaBolsa(id)
+    local f = (C_Item and C_Item.GetItemCount) or GetItemCount
+    return f and f(id, false) or 0
+end
+
 local function MontarFila()
-    -- Exatamente os itens de leilão do "Vender agora" que estão na bolsa, com o mesmo preço
-    -- (scan de agora), sem conferência extra no leilão.
-    local nova = {}
+    -- Os itens de leilão do "Vender agora" que estão na bolsa.
+    -- Um item que entrou na lista FICA nela até: você anunciar tudo (sai da bolsa),
+    -- o preço de AGORA mostrar prejuízo, ou fazer um scan novo. Assim nada aparece e some sozinho
+    -- quando o "Vender agora" é recalculado (preços da rede, bolsa mexendo); o preço do anúncio é
+    -- sempre conferido ao vivo antes de anunciar.
+    local selecionado = fila[atual] and fila[atual].id
+    local nova, vistos = {}, {}
     for _, it in ipairs(GPS.VendasDoInventario and GPS:VendasDoInventario() or {}) do
         if it.onde == "leilao" and (it.bolsa or 0) > 0 and it.unit and not descartados[it.id] then
             local porDia = GPS.VendaPorDia and GPS:VendaPorDia(it.id)
             local qtd = it.bolsa
             if porDia and porDia >= 1 then qtd = math.min(qtd, math.max(1, porDia)) end
-            table.insert(nova, { id = it.id, qtd = qtd, unit = it.unit, custo = it.custo or 0,
+            local e = { id = it.id, qtd = qtd, unit = it.unit, custo = it.custo or 0,
                 valor = it.leilao * qtd / math.max(1, it.qtd), recebe = it.leilao / math.max(1, it.qtd),
                 vendedor = it.vendedor and it.vendedor / math.max(1, it.qtd) or 0, porDia = porDia,
-                origem = it.origemTexto })
+                origem = it.origemTexto }
+            table.insert(nova, e)
+            vistos[it.id] = true
+            lembrados[it.id] = e
         end
     end
-    table.sort(nova, function(a, b) return (a.valor or 0) > (b.valor or 0) end)
+    for id, e in pairs(lembrados) do
+        if not vistos[id] and not descartados[id] then
+            local tem = NaBolsa(id)
+            if tem > 0 then
+                e.qtd = math.min(e.qtd, tem)
+                table.insert(nova, e)
+            else
+                lembrados[id] = nil
+            end
+        end
+    end
+    table.sort(nova, function(a, b)
+        if (a.valor or 0) ~= (b.valor or 0) then return (a.valor or 0) > (b.valor or 0) end
+        return a.id < b.id
+    end)
     fila = nova
-    if atual > #fila then atual = 1 end
+    -- continua no mesmo item que estava selecionado (a lista pode ter mudado de ordem)
+    atual = 1
+    for i, e in ipairs(fila) do if e.id == selecionado then atual = i break end end
 end
 
 local function LocalNaBolsa(id)
@@ -417,8 +447,6 @@ PrecoDeAnuncio = function(f)
         preco = c.preco - 1      -- 1 cobre abaixo do mais barato de agora
     end
     if preco <= 0 then return nil, "sem preço", "prejuizo" end
-    -- o mais barato de agora está muito acima do normal (ninguém compra): anuncia pelo normal
-    if GPS.PrecoRealista then preco = GPS:PrecoRealista(f.id, preco) end
     local liquido, venda = Liquido(f.id, preco)
     if liquido <= venda then
         return nil, string.format("a %s não vale: o vendedor paga %s e o leilão deixaria %s", Ouro(preco), Ouro(venda), Ouro(math.max(0, liquido))), "prejuizo"

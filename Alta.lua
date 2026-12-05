@@ -30,44 +30,32 @@ end
 
 function GPS:PrecoNormal(id) return (PrecoNormal(id)) end
 
--- Preço "fora da realidade": anúncio muito acima do normal (ex.: alguém pôs uma espada de 16s
--- a 333g). O anúncio existe, mas ninguém compra por esse preço. Acima de 3x o normal, o addon
--- usa o preço NORMAL para decidir (vender, criar, dicas) e não chama de "em alta".
+-- Preço "fora da realidade": o anúncio mais barato está muito acima do normal (ex.: espada de
+-- 16s anunciada a 333g). O addon MOSTRA e USA o preço real do leilão, mas avisa que
+-- normalmente não vende por esse valor.
 local LIMITE_REAL = 3
-function GPS:PrecoRealista(id, preco)
-    if not preco then return preco end
+function GPS:ForaDoNormal(id, preco)
+    if not preco then return nil end
     local normal = PrecoNormal(id)
-    if normal and normal > 0 and preco > normal * LIMITE_REAL then return normal, true, normal end
-    return preco, false, normal
+    if normal and normal > 0 and preco > normal * LIMITE_REAL then return normal end
+end
+function GPS:TextoForaDoNormal(id, preco, curto)
+    local normal = self:ForaDoNormal(id, preco)
+    if not normal then return nil end
+    if curto then return "|cffff6060normalmente não vende|r" end
+    return string.format("|cffff6060Normalmente não vende por esse preço|r |cff999999(o normal é %s)|r", self:Ouro(normal))
 end
 
--- O preço usado em todo o addon passa por essa conferência
-local antigoPreco = GPS.Preco
-function GPS:Preco(id)
-    local p, t, fonte, dias = antigoPreco(self, id)
-    if p and fonte == "scan" then
-        local real, fora = self:PrecoRealista(id, p)
-        if fora then return real, t, "normal", dias end
-    end
-    return p, t, fonte, dias
-end
-local antigoSeguro = GPS.PrecoDeVendaSeguro
-function GPS:PrecoDeVendaSeguro(id)
-    local unit, motivo = antigoSeguro(self, id)
-    if not unit then return unit, motivo end
-    local real, fora = self:PrecoRealista(id, unit)
-    if fora then return real, "anúncios muito acima do normal: vale o normal", true end
-    return unit
-end
-
--- Está em alta? Devolve { atual, normal, pct, dias } ou nil
 function GPS:EmAlta(id)
     local p = GPSProfissaoDB.precos and GPSProfissaoDB.precos[id]
     if not p or not p.min or not p.t or self:Agora() - p.t > FRESCO then return nil end
     local normal, dias = PrecoNormal(id)
     if not normal or normal <= 0 then return nil end
-    if p.min > normal * LIMITE_REAL then return nil end -- fora da realidade, não é "alta"
     local pct = p.min / normal - 1
+    -- muito acima do normal: não é "alta", é anúncio que ninguém compra (aviso no lugar do %)
+    if p.min > normal * LIMITE_REAL then
+        return { atual = p.min, normal = normal, pct = pct, dias = dias, fora = true }
+    end
     -- precisa subir 30% e pelo menos 20 cobre por unidade (evita alarme em item de 1 cobre)
     if pct >= ALTA_MIN and p.min - normal >= 20 then
         return { atual = p.min, normal = normal, pct = pct, dias = dias }
@@ -75,6 +63,10 @@ function GPS:EmAlta(id)
 end
 
 function GPS:TextoAlta(alta, curto)
+    if alta.fora then
+        if curto then return "|cffff6060normalmente não vende|r" end
+        return string.format("|cffff6060Normalmente não vende por esse preço|r |cff999999(normal %s, %d dias)|r", self:Ouro(alta.normal), alta.dias)
+    end
     local pct = math.floor(alta.pct * 100 + 0.5)
     if curto then return SETA .. "|cffffd100+" .. pct .. "%|r" end
     return string.format("%s |cffffd100Em alta: +%d%% acima do normal|r |cff999999(normal %s, %d dias)|r",
@@ -87,7 +79,7 @@ function GPS:ItensEmAlta()
     local itens = self.ItensDoPersonagem and self:ItensDoPersonagem() or {}
     for id, q in pairs(itens) do
         local alta = self:EmAlta(id)
-        if alta then
+        if alta and not alta.fora then -- a janela "Em alta" não mostra anúncios fora da realidade
             local qtd = q.bolsa + q.banco
             local precisa = 0
             for _, u in ipairs(self.UsoNasRotas and self:UsoNasRotas(id) or {}) do precisa = precisa + (u.precisa or 0) end

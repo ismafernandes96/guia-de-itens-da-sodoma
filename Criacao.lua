@@ -357,7 +357,11 @@ end
 -- Quanto custa conseguir um material agora: o mais barato entre vendedor e leilão
 local FRESCO = 8 * 3600
 local function CustoMaterial(id)
-    local vend = GPS.PrecoDeCompra and GPS:PrecoDeCompra(id)
+    local vend, limitado = nil, nil
+    if GPS.PrecoDeCompra then vend, limitado = GPS:PrecoDeCompra(id) end
+    -- vendedor com estoque limitado (poucas unidades, demora para repor) não serve de preço
+    -- para fazer várias: vale o leilão, se tiver preço
+    if vend and limitado and GPS:Preco(id) then vend = nil end
     local ah, _, tipo = GPS:Preco(id)
     -- com scan recente: o preço médio das 20 unidades mais baratas (é o que você paga comprando de verdade)
     local p = GPSProfissaoDB.precos and GPSProfissaoDB.precos[id]
@@ -369,6 +373,7 @@ local function CustoMaterial(id)
 end
 
 function GPS:ReceitaDe(produto) return Receitas()[produto] end
+function GPS:SeiFazer(produto) return Minhas()[produto] ~= nil end
 
 -- Este item é material de alguma receita que ESTE personagem sabe? (ex.: carne para Culinária)
 local usoMeuCache, usoMeuEm = nil, 0

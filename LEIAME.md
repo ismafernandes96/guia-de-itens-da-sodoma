@@ -506,3 +506,23 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Preço fora da realidade: quando o anúncio mais barato está mais de 3x acima do preço normal (ex.: Copper Claymore de 16s anunciada a 333g), o addon usa o preço NORMAL para decidir o que vender, o que criar e o que mostrar nas dicas. Não aparece mais como "em alta" (+202348%).
 - Esses anúncios absurdos também não entram no histórico, para o "normal" não subir com preços que ninguém paga.
 - No painel do leilão, se o mais barato de agora estiver fora da realidade, o anúncio sai pelo preço normal.
+
+## Novidades da 1.35.5
+- O addon volta a mostrar e usar SEMPRE o preço real do leilão. Quando esse preço está mais de 3x acima do normal (ex.: Copper Claymore de 16s anunciada a 333g), aparece o aviso "normalmente não vende por esse preço" (com o preço normal) no lugar do "em alta +202348%": no Vender agora, no Fazer hoje, nas dicas dos itens e no painel do leilão.
+- A janela "Em alta no leilão" não mostra esses itens.
+
+## Novidades da 1.35.6
+- Origem dos itens corrigida: o addon não reconhecia NENHUM aviso de saque do jogo (erro no formato do texto), então tudo o que você criava aparecia como "dropado". Agora reconhece:
+  - criado por você (com o valor dos materiais);
+  - dropado / coletado;
+  - comprado no vendedor (com o preço pago);
+  - comprado no leilão (novo: lê o valor pago na carta do leilão);
+  - voltou do leilão (expirou ou cancelado): volta com a origem que tinha antes;
+  - recebido de outro jogador pelo correio (novo: "de outro jogador").
+- Correção automática dos registros antigos: itens que você sabe fazer e estavam como "dropados" passam a "criados" (uma vez só).
+- O aviso "vendeu no leilão" também voltou a ser reconhecido.
+
+## Novidades da 1.35.7
+- Painel do leilão: um item que entrou em "Para anunciar agora" fica na lista até você anunciar tudo, o preço de agora mostrar prejuízo ou você fazer um scan novo. Antes, itens apareciam e sumiam sozinhos quando o "Vender agora" era recalculado (preços recebidos da rede, bolsa mexendo). O preço continua sendo conferido ao vivo antes de cada anúncio.
+- O item selecionado no painel não muda mais sozinho quando a lista muda de ordem.
+- Custo das receitas: preço de vendedor com estoque limitado não é mais usado quando o item tem preço no leilão (ex.: Gromsblood aparecia a 10s "vendedor" em vez do preço do leilão).
