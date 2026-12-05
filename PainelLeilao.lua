@@ -51,7 +51,14 @@ local function CriarPainel()
     local M = 10
     local p = CreateFrame("Frame", "GPSProfissaoPainelScan", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
     p:SetWidth(LARGURA_C)
-    p:SetFrameStrata("HIGH")
+    -- Mesma camada das janelas do jogo (leilão, profissões): quem estiver na frente fica na
+    -- frente. Clicar no painel traz ele para frente, como as janelas da Blizzard.
+    p:SetFrameStrata("MEDIUM")
+    if p.SetToplevel then p:SetToplevel(true) end
+    p:SetScript("OnShow", function(self)
+        local ah = AuctionHouseFrame
+        if ah and ah.GetFrameStrata then self:SetFrameStrata(ah:GetFrameStrata()) end
+    end)
     -- A mesma moldura da Casa de Leilões (borda de metal, fundo de pedra, barra de título)
     local moldura
     for _, modelo in ipairs({ "DefaultPanelTemplate", "DefaultPanelFlatTemplate", "ButtonFrameTemplate" }) do

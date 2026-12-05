@@ -526,3 +526,6 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Painel do leilão: um item que entrou em "Para anunciar agora" fica na lista até você anunciar tudo, o preço de agora mostrar prejuízo ou você fazer um scan novo. Antes, itens apareciam e sumiam sozinhos quando o "Vender agora" era recalculado (preços recebidos da rede, bolsa mexendo). O preço continua sendo conferido ao vivo antes de cada anúncio.
 - O item selecionado no painel não muda mais sozinho quando a lista muda de ordem.
 - Custo das receitas: preço de vendedor com estoque limitado não é mais usado quando o item tem preço no leilão (ex.: Gromsblood aparecia a 10s "vendedor" em vez do preço do leilão).
+
+## Novidades da 1.35.8
+- O painel do leilão fica na mesma camada das janelas do jogo: a janela de profissão (e outras) aberta por cima cobre o painel, em vez de o painel atravessar tudo. Clicar no painel traz ele para frente.
