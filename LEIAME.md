@@ -529,3 +529,10 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 
 ## Novidades da 1.35.8
 - O painel do leilão fica na mesma camada das janelas do jogo: a janela de profissão (e outras) aberta por cima cobre o painel, em vez de o painel atravessar tudo. Clicar no painel traz ele para frente.
+
+## Novidades da 1.35.9
+- "Fazer hoje" → "Todas as receitas": agora mostra TODAS as receitas da profissão, mesmo as que você não sabe (marcadas com "(não sei)"), dando lucro ou prejuízo. Marque "Só as que eu sei" para ver só as suas.
+- Como o addon aprende o catálogo: quando alguém abre a janela de uma profissão, o addon lê também as receitas ainda não aprendidas dela (1 vez por sessão) e passa para a guilda/amigos pela rede. Antes ele só guardava as receitas aprendidas, por isso a Alquimia aparecia quase vazia para quem não é alquimista.
+- Para a lista de Alquimia ficar completa, o alquimista do grupo precisa abrir a janela de Alquimia uma vez com esta versão.
+- Sem queda de FPS: as receitas não aprendidas são lidas aos poucos (no máximo ~2 ms por quadro) e o custo/lucro de todas as receitas é calculado em segundo plano, também aos poucos. Enquanto calcula, a lista mostra "calculando N...".
+- O jogo também entrega receitas do Season of Discovery que não existem no Forever: elas ficam de fora (na Ferraria, 441 de 507 receitas são reais).

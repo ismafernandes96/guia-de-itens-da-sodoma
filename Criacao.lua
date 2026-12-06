@@ -136,6 +136,46 @@ local function Guardar(prof, produto, n, reagentes, dificuldade)
     if not antes then filaRede[produto] = true end
 end
 
+-- Receita que o personagem NÃO sabe: entra só no catálogo da profissão (para "Todas as receitas"),
+-- sem marcar como "sei fazer"
+local function GuardarCatalogo(prof, produto, n, reagentes)
+    if not prof or not produto or #reagentes == 0 then return end
+    local R = Receitas()
+    local antes = R[produto]
+    if antes and antes.prof == prof[1] then return end -- já conhecida no catálogo
+    R[produto] = { prof = prof[1], n = n or 1, r = reagentes, t = GPS:Agora(), cat = true }
+    filaRede[produto] = true
+end
+local catalogoLido = {} -- [profissão] = quantas receitas a janela tinha (lê as não aprendidas 1x por sessão)
+-- Leitura das receitas não aprendidas: ~2 ms por quadro, para não travar ao abrir a profissão
+local filaCatalogo = {}
+local leitorCatalogo = CreateFrame("Frame")
+leitorCatalogo:Hide()
+leitorCatalogo:SetScript("OnUpdate", function(self)
+    local ok = pcall(function()
+        local T = C_TradeSkillUI
+        local inicio = debugprofilestop()
+        while #filaCatalogo > 0 and debugprofilestop() - inicio < 2 do
+            local item = table.remove(filaCatalogo)
+            local esq = T.GetRecipeSchematic(item[2], false)
+            if esq and esq.outputItemID then
+                local reag = {}
+                for _, slot in ipairs(esq.reagentSlotSchematics or {}) do
+                    local r = slot.reagents and slot.reagents[1]
+                    if r and r.itemID then table.insert(reag, { r.itemID, slot.quantityRequired or 1 }) end
+                end
+                GuardarCatalogo(item[1], esq.outputItemID, ((esq.quantityMin or 1) + (esq.quantityMax or 1)) / 2, reag)
+            end
+        end
+    end)
+    if not ok or #filaCatalogo == 0 then
+        wipe(filaCatalogo)
+        self:Hide()
+        GPS.catalogo = nil
+        if GPS.janelaCriar and GPS.janelaCriar:IsShown() then GPS:AtualizarCriar() end
+    end
+end)
+
 local function LerJanelaAntiga()
     if not GetNumTradeSkills or not GetTradeSkillLine then return 0 end
     local nome = GetTradeSkillLine()
@@ -183,7 +223,24 @@ local function LerJanelaModerna()
         for _, id in ipairs(T.GetFilteredRecipeIDs() or {}) do aprendidas[id] = true end
         if next(aprendidas) == nil then aprendidas = nil end
     end
-    for _, rid in ipairs(T.GetAllRecipeIDs() or {}) do
+    local todas = T.GetAllRecipeIDs() or {}
+    -- as não aprendidas (catálogo da profissão) só são lidas 1x por sessão, ou se a lista mudar
+    local lerCatalogo = catalogoLido[prof[1]] ~= #todas
+    catalogoLido[prof[1]] = #todas
+    -- O cliente do Forever traz também receitas do Season of Discovery (feitiços 400.000-999.999)
+    -- que não existem no Forever. Testado no jogo (Ferraria, 6/dez/2026): 507 receitas, 66 do SoD.
+    -- Fora do catálogo: essas receitas e os grupos (categorias) onde elas estão.
+    local function DoSoD(rid) return rid >= 400000 and rid < 1000000 end
+    local gruposSoD = {}
+    if lerCatalogo then
+        for _, rid in ipairs(todas) do
+            if DoSoD(rid) then
+                local ri = T.GetRecipeInfo(rid)
+                if ri and ri.categoryID then gruposSoD[ri.categoryID] = true end
+            end
+        end
+    end
+    for _, rid in ipairs(todas) do
         local ri = T.GetRecipeInfo(rid)
         local sabe = ri and ri.learned == true and not ri.isDummyRecipe
         if sabe and T.IsRecipeLearned then sabe = T.IsRecipeLearned(rid) ~= false end
@@ -202,8 +259,12 @@ local function LerJanelaModerna()
                 AnotarRecarga(esq.outputItemID, ri.name, falta or 0)
                 lidas = lidas + 1
             end
+        elseif lerCatalogo and ri and not ri.isDummyRecipe and not DoSoD(rid)
+            and (ri.categoryID or 0) ~= 0 and not gruposSoD[ri.categoryID] then
+            table.insert(filaCatalogo, { prof, rid }) -- lida aos poucos (sem queda de FPS)
         end
     end
+    if #filaCatalogo > 0 then leitorCatalogo:Show() end
     return lidas
 end
 
@@ -562,7 +623,8 @@ function GPS:MercadoDasProfissoes(prof, soMinhas)
     local lista = {}
     for produto, rec in pairs(Receitas()) do
         if (not prof or rec.prof == prof) and (not soMinhas or Minhas()[produto]) then
-            local a = self:AnalisarReceita(produto)
+            -- tudo pelo analisador em segundo plano (centenas de receitas): sem queda de FPS
+            local a = self:AnaliseRapida(produto)
             if a then table.insert(lista, a) end
         end
     end
@@ -616,7 +678,11 @@ function GPS:FazerHoje()
     cacheHoje, cacheHojeEm = self:CalcularFazerHoje(), GetTime()
     return cacheHoje
 end
-function GPS:InvalidarFazerHoje() cacheHoje = nil; if GPS.InvalidarListaHoje then GPS:InvalidarListaHoje() end end
+function GPS:InvalidarFazerHoje()
+    cacheHoje = nil
+    if GPS.InvalidarListaHoje then GPS:InvalidarListaHoje() end
+    if GPS.NovosPrecosParaAnalise then GPS:NovosPrecosParaAnalise() end
+end
 
 function GPS:CalcularFazerHoje()
     local profs = self:MinhasProfissoes()
@@ -656,6 +722,46 @@ end
 
 -- Lista completa da aba "Fazer hoje": primeiro as que dão lucro certo, depois todas as outras
 -- receitas das suas profissões com preço (lucro menor ou prejuízo), para você comparar.
+----------------------------------------------------------------------
+-- Analisador em segundo plano: calcula o custo/lucro das receitas aos poucos,
+-- no máximo ~2 ms por quadro, para nunca derrubar o FPS (centenas de receitas no catálogo).
+----------------------------------------------------------------------
+local analises = {}        -- [produto] = { a = análise, v = versão dos preços }
+local versaoPrecos = 1     -- muda quando preços ou bolsa mudam
+local filaAnalise, naFila = {}, {}
+local ORCAMENTO_ANALISE = 2 -- ms por quadro
+local trabalhador = CreateFrame("Frame")
+trabalhador:Hide()
+trabalhador:SetScript("OnUpdate", function(self)
+    local ok, err = pcall(function()
+        local inicio = debugprofilestop()
+        while #filaAnalise > 0 and debugprofilestop() - inicio < ORCAMENTO_ANALISE do
+            local produto = table.remove(filaAnalise)
+            naFila[produto] = nil
+            analises[produto] = { a = GPS:AnalisarReceita(produto), v = versaoPrecos }
+        end
+    end)
+    if not ok then GPSProfissaoDB.ultimoErro = tostring(err) end
+    if #filaAnalise == 0 or not ok then
+        wipe(filaAnalise); wipe(naFila)
+        self:Hide()
+        GPS:InvalidarListaHoje()
+        if GPS.janelaCriar and GPS.janelaCriar:IsShown() then GPS:AtualizarCriar() end
+    end
+end)
+-- Análise pronta (mesmo que de preços um pouco antigos) ou nil; se precisar, entra na fila
+function GPS:AnaliseRapida(produto)
+    local c = analises[produto]
+    if (not c or c.v ~= versaoPrecos) and not naFila[produto] then
+        naFila[produto] = true
+        table.insert(filaAnalise, produto)
+        trabalhador:Show()
+    end
+    return c and c.a
+end
+function GPS:AnalisesPendentes() return #filaAnalise end
+function GPS:NovosPrecosParaAnalise() versaoPrecos = versaoPrecos + 1 end
+
 local cacheLista, cacheListaEm = nil, 0
 function GPS:InvalidarListaHoje() cacheLista = nil end
 function GPS:ListaHoje()
@@ -685,7 +791,7 @@ function GPS:ListaHoje()
     local aprender = {}
     for produto, rec in pairs(Receitas()) do
         if profs[rec.prof] and not minhas[produto] then
-            local a = self:AnalisarReceita(produto)
+            local a = self:AnaliseRapida(produto) -- calculada aos poucos, sem travar
             if a and a.certo and not a.faltaPreco and not a.semVenda and a.onde == "leilão"
                 and a.lucro >= LUCRO_MIN and (a.margem or 0) >= MARGEM_MIN then
                 a.aprender = true
@@ -1009,13 +1115,17 @@ function GPS:AtualizarCriar()
         else
             j.sub:SetText("Nenhuma dá lucro certo hoje. Veja abaixo as receitas que você sabe (|cffff6655vermelho = prejuízo|r)." .. aviso)
         end
+    elseif #lista == 0 and (self.AnalisesPendentes and self:AnalisesPendentes() or 0) > 0 then
+        j.sub:SetText("|cffffd100Calculando " .. self:AnalisesPendentes() .. " receitas aos poucos (para não travar o jogo)...|r")
     elseif #lista == 0 then
         j.sub:SetText("Nenhuma receita ainda. Abra a janela da sua profissão (Alquimia, Ferraria...) uma vez: "
             .. "o addon lê as receitas e passa para a guilda. Quem tem a profissão ensina o addon de todo mundo.")
     else
-        j.sub:SetText(string.format("%s: |cff4dff66%d com lucro|r de %d receitas%s",
+        local pend = self.AnalisesPendentes and self:AnalisesPendentes() or 0
+        j.sub:SetText(string.format("%s: |cff4dff66%d com lucro|r de %d receitas%s%s",
             self.criarProf or "Todas as profissões", comLucro, #lista,
-            melhor and ("  •  melhor agora: " .. (GetItemInfo(melhor.id) or "?") .. " |cff4dff66+" .. self:Ouro(melhor.lucro) .. "|r") or ""))
+            melhor and ("  •  melhor agora: " .. (GetItemInfo(melhor.id) or "?") .. " |cff4dff66+" .. self:Ouro(melhor.lucro) .. "|r") or "",
+            pend > 0 and ("  |cffffd100calculando " .. pend .. "...|r") or ""))
     end
 
     local pag = self.criarPagina or 0
@@ -1031,7 +1141,8 @@ function GPS:AtualizarCriar()
             if GetItemQualityColor and q then r, g, b = GetItemQualityColor(q) end
             local n = a.n ~= 1 and (" x" .. (a.n % 1 == 0 and a.n or string.format("%.1f", a.n))) or ""
             local rec = a.recarga and (" |cff66bbff(" .. (a.recarga <= 24 and "1x/dia" or ("1x/" .. math.floor(a.recarga / 24 + 0.5) .. " dias")) .. ")|r") or ""
-            l.cols[1]:SetText(CorDaDificuldade(a.sabe) .. (nome or GPS:NomeDoItem(a.id)) .. "|r" .. n .. rec)
+            l.cols[1]:SetText(CorDaDificuldade(a.sabe) .. (nome or GPS:NomeDoItem(a.id)) .. "|r" .. n .. rec
+                .. ((not hoje and not a.sabe) and Cinza(" (não sei)") or ""))
             if a.sabe == nil or a.sabe == "trivial" or a.sabe == "easy" then l.cols[1]:SetTextColor(r, g, b) else l.cols[1]:SetTextColor(1, 1, 1) end
             local est = a.estimado and "|cffffd100~|r" or ""
             l.cols[2]:SetText(a.faltaPreco and "|cffff6655sem preço|r" or (est .. self:Ouro(a.custo)))
