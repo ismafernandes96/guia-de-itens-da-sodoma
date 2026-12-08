@@ -544,3 +544,6 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Aviso sutil (pontinho dourado) nas abas Conversa e Pedidos quando chega mensagem ou pedido novo.
 - Ao entrar no jogo (3 s depois), o addon lê as receitas sozinho: abre a 1ª profissão, lê, abre a 2ª, lê e fecha, com a janela invisível (menos de 1 segundo). Não faz nada em combate nem com outra janela do jogo aberta (leilão, correio, banco, vendedor...): espera e tenta de novo. É opcional e vem DESLIGADO: ligue em Configurações ("Ler as receitas das profissões sozinho ao entrar no jogo") ou com /gps autoprofissao.
 - Vendas por hora mais certas: a conta agora é por vendedor (reposição com outro preço ou outra quantidade não conta como venda) e soma as vendas pelas horas observadas, com mais peso para os dias recentes. Mostra "~" e "ainda pouca medida" enquanto há poucas comparações de scans.
+
+## Novidades da 1.36.1
+- Corrigido: Shift + clique para dividir uma pilha de itens abria a janela de dividir e ela sumia na hora. O addon só fecha essa janela quando o clique é usado pelo Guia (pesquisa ou pedido, com o Guia aberto). Com o Guia fechado, dividir pilha funciona normal.

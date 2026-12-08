@@ -982,13 +982,18 @@ function GPS:PesquisarLink(link)
     local agora = GetTime()
     if self.ultimoLink == id and agora - (self.ultimoLinkEm or 0) < 0.2 then return end
     self.ultimoLink, self.ultimoLinkEm = id, agora
-    -- Shift + clique numa pilha abre a janela de dividir: fecha ela
-    C_Timer.After(0, function()
-        if StackSplitFrame and StackSplitFrame:IsShown() then StackSplitFrame:Hide() end
-    end)
+    -- Shift + clique numa pilha abre a janela de dividir. Só fecha essa janela quando o clique
+    -- foi usado pelo Guia (pesquisa ou pedido). Com o Guia fechado, dividir pilha funciona normal.
+    -- (até a 1.36.0 fechava sempre: a janela de dividir abria e sumia)
+    local function FecharDividir()
+        C_Timer.After(0, function()
+            if StackSplitFrame and StackSplitFrame:IsShown() then StackSplitFrame:Hide() end
+        end)
+    end
     -- Pedidos aberto: o item vai para o pedido
-    if self.LinkNosPedidos and self:LinkNosPedidos(link) then return end
-    if not self.guia or not self.guia:IsShown() then return end
+    if self.LinkNosPedidos and self:LinkNosPedidos(link) then FecharDividir() return end
+    if not self.guia or not self.guia:IsVisible() then return end
+    FecharDividir()
     local nome = GetItemInfo(id) or link:match("%[(.-)%]") or ""
     self.guia.edit:SetText(nome)
     self.guia.edit:ClearFocus()

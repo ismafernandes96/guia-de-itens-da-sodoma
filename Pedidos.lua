@@ -482,7 +482,7 @@ end
 -- (Chamado pelo Guia.lua, que carrega depois e cuida de todos os Shift + cliques.)
 function GPS:LinkNosPedidos(link)
     local j = self.janelaPedidos
-    if not (j and j:IsShown() and link) then return false end
+    if not (j and j:IsVisible() and link) then return false end
     local id = tonumber(link:match("item:(%d+)"))
     if not id then return false end
     if j.aba ~= "meus" then j.aba = "meus"; self:AtualizarPedidos() end
