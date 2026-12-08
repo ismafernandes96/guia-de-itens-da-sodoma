@@ -322,7 +322,14 @@ local function LerDepois()
     agendado = true
     C_Timer.After(0.5, function() agendado = nil; GPS:LerReceitas(); GPS:BotaoNaProfissao() end)
 end
-GPS.TRADE_SKILL_SHOW = LerDepois
+GPS.TRADE_SKILL_SHOW = function(...)
+    -- abertura automática do login: a janela fica invisível desde o primeiro quadro
+    if GPS.abrindoProfissaoSozinho and GPS.abrindoProfissaoSozinho() then
+        local f = ProfessionsFrame or TradeSkillFrame
+        if f and f.SetAlpha then f:SetAlpha(0) end
+    end
+    return LerDepois(...)
+end
 GPS.TRADE_SKILL_UPDATE = LerDepois
 GPS.TRADE_SKILL_LIST_UPDATE = LerDepois
 for _, ev in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_UPDATE", "TRADE_SKILL_LIST_UPDATE" }) do
@@ -780,7 +787,8 @@ function GPS:ListaHoje()
                 a = self:AnalisarReceita(produto)
                 if a and (a.faltaPreco or a.semVenda) then a = nil end
             end
-            if a then table.insert(lista, a) end
+            -- só o que dá lucro (as com prejuízo ficam em "Todas as receitas")
+            if a and (a.ok or (a.lucro or 0) > 0) then table.insert(lista, a) end
         end
     end
     table.sort(lista, function(x, y)
@@ -802,6 +810,14 @@ function GPS:ListaHoje()
     end
     table.sort(aprender, function(x, y) return x.lucro > y.lucro end)
     for i = 1, math.min(5, #aprender) do table.insert(lista, aprender[i]) end
+    -- Itens de receita na bolsa: aprender ou vender?
+    for _, r in ipairs(self:ReceitasNaBolsa()) do
+        local c = r.criacao
+        table.insert(lista, { id = r.id, n = 1, custo = 0, receita = r.venda or 0, materiais = {}, prof = r.prof,
+            lucro = (r.vale == "aprender" and c and c.lucro) or r.venda or 0,
+            porHora = r.giro and r.giro.porHora, giroAmostras = r.giro and r.giro.amostras or 0,
+            pode = r.qtd or 1, aVenda = r.aVenda, receitaBolsa = r, semVenda = not r.venda and r.vale ~= "aprender" })
+    end
     cacheLista, cacheListaEm = lista, GetTime()
     return lista
 end
@@ -1007,6 +1023,10 @@ end
 function GPS:TooltipReceita(dono, a)
     GameTooltip:SetOwner(dono, "ANCHOR_RIGHT")
     GameTooltip:SetItemByID(a.id)
+    if a.receitaBolsa then -- item de receita na bolsa: as linhas do Guia já vêm na dica do item
+        GameTooltip:Show()
+        return
+    end
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(string.format("|cffffd100%s|r  •  faz %s por vez", a.prof, a.n % 1 == 0 and a.n or string.format("%.1f", a.n)))
     GameTooltip:AddLine("Materiais:", 1, 0.82, 0)
@@ -1111,9 +1131,9 @@ function GPS:AtualizarCriar()
         if #lista == 0 then
             j.sub:SetText(j.sub:GetText() .. aviso)
         elseif certas > 0 then
-            j.sub:SetText(string.format("|cff4dff66%d dá(ão) lucro certo hoje|r. Abaixo, as outras receitas que você sabe: |cffff6655vermelho = prejuízo|r.", certas) .. aviso)
+            j.sub:SetText(string.format("|cff4dff66%d dá(ão) lucro certo hoje|r. Abaixo, outras que dão algum lucro (vendem pouco ou sem histórico). Prejuízo: em \"Todas as receitas\".", certas) .. aviso)
         else
-            j.sub:SetText("Nenhuma dá lucro certo hoje. Veja abaixo as receitas que você sabe (|cffff6655vermelho = prejuízo|r)." .. aviso)
+            j.sub:SetText("Nenhuma dá lucro certo hoje. Abaixo, as que dão algum lucro; as com prejuízo estão em \"Todas as receitas\"." .. aviso)
         end
     elseif #lista == 0 and (self.AnalisesPendentes and self:AnalisesPendentes() or 0) > 0 then
         j.sub:SetText("|cffffd100Calculando " .. self:AnalisesPendentes() .. " receitas aos poucos (para não travar o jogo)...|r")
@@ -1161,7 +1181,16 @@ function GPS:AtualizarCriar()
                 or string.format("~%d/dia", math.max(1, math.floor(a.porHora * 24 + 0.5))))) or Cinza("?")
             l.cols[6]:SetText(vende)
             l.cols[7]:SetText(a.pode > 0 and ("|cffffffff" .. a.pode .. "|r") or Cinza("0"))
-            if hoje then
+            if hoje and a.receitaBolsa then
+                local r = a.receitaBolsa
+                l.cols[1]:SetText((nome or GPS:NomeDoItem(a.id)) .. Cinza(" (receita na bolsa)"))
+                l.cols[2]:SetText(Cinza("-"))
+                l.cols[3]:SetText(r.venda and self:Ouro(r.venda) or Cinza("sem preço"))
+                l.cols[4]:SetText(r.vale == "aprender" and r.criacao and ("|cff4dff66+" .. self:Ouro(r.criacao.lucro) .. "|r" .. Cinza("/un")) or Cinza("-"))
+                l.cols[5]:SetText(a.aVenda and tostring(a.aVenda) or Cinza("-"))
+                l.cols[7]:SetText(r.vale == "aprender" and "|cff66bbffaprender|r" or (r.vale == "vender" and "|cff4dff66vender|r" or Cinza("guardar")))
+                l.fundo:SetColorTexture(0.9, 0.75, 0.3, 0.07)
+            elseif hoje then
                 l.cols[5]:SetText(a.aVenda and tostring(a.aVenda) or Cinza("-"))
                 if a.aprender then
                     l.cols[1]:SetText("|cff66bbff" .. (nome or GPS:NomeDoItem(a.id)) .. "|r" .. Cinza(" (aprender)"))
@@ -1234,4 +1263,202 @@ function GPS:BotaoNaProfissao()
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     janela.gpsLucro = b
+end
+
+----------------------------------------------------------------------
+-- Ler as receitas sozinho ao entrar no jogo: 3 s depois de entrar, abre a 1ª profissão, lê,
+-- abre a 2ª, lê e fecha. A janela fica invisível nesse meio segundo e não abre se você estiver
+-- em combate ou com outra janela do jogo aberta (leilão, correio, banco, vendedor...).
+-- Opcional e DESLIGADO por padrão: liga nas configurações do addon ou com /gps autoprofissao.
+----------------------------------------------------------------------
+local LINHAS_DE_CRIACAO = { [171] = true, [164] = true, [185] = true, [129] = true, [202] = true,
+    [165] = true, [197] = true, [333] = true, [186] = true }   -- 186 = Mineração (fundir)
+local abrindoSozinho, jaLeuNestaSessao
+GPS.abrindoProfissaoSozinho = function() return abrindoSozinho end
+
+local function Janela() return ProfessionsFrame or TradeSkillFrame end
+local function Invisivel(sim)
+    local f = Janela()
+    if f and f.SetAlpha then f:SetAlpha(sim and 0 or 1) end
+end
+local function Terminar()
+    if abrindoSozinho then pcall(C_TradeSkillUI.CloseTradeSkill) end
+    abrindoSozinho = nil
+    C_Timer.After(0.2, function() Invisivel(false) end)
+end
+
+local function OutraJanelaAberta()
+    for _, nome in ipairs({ "AuctionHouseFrame", "MailFrame", "BankFrame", "MerchantFrame", "TradeFrame",
+        "GossipFrame", "QuestFrame", "ClassTrainerFrame", "GuildBankFrame" }) do
+        local f = _G[nome]
+        if f and f.IsShown and f:IsShown() then return true end
+    end
+    local f = Janela()
+    return f and f:IsShown() -- o jogador já abriu uma profissão
+end
+
+local function AbrirProximas(fila)
+    if #fila == 0 or InCombatLockdown() then return Terminar() end
+    local linha = table.remove(fila, 1)
+    abrindoSozinho = true
+    Invisivel(true)
+    if not pcall(C_TradeSkillUI.OpenTradeSkill, linha) then return AbrirProximas(fila) end
+    local espera = 0
+    local function Conferir()
+        if not abrindoSozinho then return end
+        if InCombatLockdown() then return Terminar() end
+        Invisivel(true)
+        local pronta = C_TradeSkillUI.IsTradeSkillReady and C_TradeSkillUI.IsTradeSkillReady()
+        if pronta or espera >= 25 then
+            pcall(GPS.LerReceitas, GPS)
+            C_Timer.After(0.3, function() AbrirProximas(fila) end) -- próxima profissão, ou fecha
+        else
+            espera = espera + 1
+            C_Timer.After(0.2, Conferir)
+        end
+    end
+    C_Timer.After(0.2, Conferir)
+end
+
+function GPS:AbrirProfissoesSozinho(tentativa)
+    -- opcional, vem DESLIGADO: liga nas configurações (ou /gps autoprofissao)
+    if GPSProfissaoDB.autoProfissoes ~= true or abrindoSozinho or jaLeuNestaSessao then return end
+    if not (C_TradeSkillUI and C_TradeSkillUI.OpenTradeSkill and GetProfessions and GetProfessionInfo) then return end
+    -- em combate ou com outra janela aberta: espera e tenta de novo (até ~2 min), sem atrapalhar
+    if InCombatLockdown() or OutraJanelaAberta() then
+        if (tentativa or 0) < 12 then C_Timer.After(10, function() GPS:AbrirProfissoesSozinho((tentativa or 0) + 1) end) end
+        return
+    end
+    local fila = {}
+    for _, idx in ipairs({ GetProfessions() }) do
+        if idx then
+            local _, _, _, _, _, _, linha = GetProfessionInfo(idx)
+            if linha and LINHAS_DE_CRIACAO[linha] then table.insert(fila, linha) end
+        end
+    end
+    if #fila == 0 then return end
+    jaLeuNestaSessao = true
+    AbrirProximas(fila)
+end
+
+local antigoEntrou = GPS.PLAYER_ENTERING_WORLD
+function GPS:PLAYER_ENTERING_WORLD(entrou, recarregou, ...)
+    if antigoEntrou then antigoEntrou(self, entrou, recarregou, ...) end
+    -- só ao entrar no jogo ou /reload (não a cada tela de carregamento)
+    if entrou or recarregou then
+        C_Timer.After(3, function() pcall(GPS.AbrirProfissoesSozinho, GPS) end)
+    end
+end
+pcall(GPS.eventos.RegisterEvent, GPS.eventos, "PLAYER_ENTERING_WORLD")
+
+local antigoLoginProf = GPS.PLAYER_LOGIN
+function GPS:PLAYER_LOGIN(...)
+    if antigoLoginProf then antigoLoginProf(self, ...) end
+    -- versões de teste desligavam o som durante a abertura: devolve, se ficou guardado
+    if GPSProfissaoDB.somParaVoltar ~= nil and SetCVar then pcall(SetCVar, "Sound_EnableSFX", GPSProfissaoDB.somParaVoltar) end
+    GPSProfissaoDB.somParaVoltar = nil
+end
+
+----------------------------------------------------------------------
+-- Itens de receita (Recipe, Plans, Pattern, Formula, Schematic, Manual):
+-- vale mais aprender (e fazer) ou vender? Para que profissão serve? Vende bem?
+----------------------------------------------------------------------
+-- subclasse do item de receita (classe 9) -> profissão do addon
+local SUBCLASSE_RECEITA = { [1] = "Couraria", [2] = "Alfaiataria", [3] = "Engenharia", [4] = "Ferraria",
+    [5] = "Culinária", [6] = "Alquimia", [7] = "Primeiros Socorros", [8] = "Encantamento", [9] = "Pesca" }
+local cacheProdutoDaReceita = {}
+
+-- Produto que o item de receita ensina (pelo nome: "Plans: Mithril Spurs" -> "Mithril Spurs")
+local function ProdutoDaReceita(itemReceita)
+    local c = cacheProdutoDaReceita[itemReceita]
+    if c and (c[1] or GetTime() - c[2] < 60) then return c[1] or nil end -- não achou: tenta de novo em 1 min
+    local nome = GetItemInfo(itemReceita)
+    if not nome then return nil end
+    local alvo = nome:match("^[^:]+:%s*(.+)$")
+    local achou = false
+    if alvo then
+        for produto in pairs(Receitas()) do
+            if GetItemInfo(produto) == alvo then achou = produto break end
+        end
+    end
+    cacheProdutoDaReceita[itemReceita] = { achou, GetTime() }
+    return achou or nil
+end
+
+-- { prof, produto, temProf, sabe, criacao = análise, venda = líquido no leilão, vale = "aprender"/"vender"/"guardar", motivo }
+function GPS:AnalisarItemDeReceita(id)
+    local _, _, _, _, _, _, _, _, _, _, venda, classe, sub = GetItemInfo(id)
+    if classe ~= 9 then return nil end
+    local prof = SUBCLASSE_RECEITA[sub]
+    local r = { prof = prof, temProf = prof and self:MinhasProfissoes()[prof] or false }
+    r.produto = ProdutoDaReceita(id)
+    r.sabe = r.produto and Minhas()[r.produto] ~= nil
+    local preco = self:PrecoDeVendaSeguro(id)
+    r.venda = preco and math.floor(preco * 0.95) or nil
+    r.giro = self.GiroDoItem and self:GiroDoItem(id)
+    local p = GPSProfissaoDB.precos and GPSProfissaoDB.precos[id]
+    r.aVenda = p and p.q
+    if r.produto and r.temProf and not r.sabe then r.criacao = self:AnaliseRapida(r.produto) end
+    local c = r.criacao
+    if not r.temProf then
+        r.vale, r.motivo = r.venda and "vender" or "guardar",
+            "Só serve para " .. (prof or "outra profissão") .. ", que você não tem."
+    elseif r.sabe then
+        r.vale, r.motivo = r.venda and "vender" or "guardar", "Você já sabe esta receita."
+    elseif c and not c.faltaPreco and not c.semVenda and (c.lucro or 0) > 0 then
+        -- aprender vale se o lucro de alguns dias de venda passa o que o leilão paga pela receita
+        local porDia = c.porHora and c.porHora * 24 * 0.5 or 1
+        local lucroSemana = c.lucro * math.max(1, math.min(porDia, 20)) * 7
+        if not r.venda or lucroSemana > r.venda then
+            r.vale, r.motivo = "aprender", string.format("Fazendo, lucro de %s por criação (~%s em uma semana).",
+                self:Ouro(c.lucro), self:Ouro(lucroSemana))
+        else
+            r.vale, r.motivo = "vender", string.format("Vender a receita (%s) rende mais que fazer (%s por criação, vende pouco).",
+                self:Ouro(r.venda), self:Ouro(c.lucro))
+        end
+    elseif c and (c.lucro or 0) <= 0 and not c.faltaPreco then
+        r.vale, r.motivo = r.venda and "vender" or "guardar", "Fazer dá prejuízo hoje: melhor vender a receita."
+    else
+        r.vale, r.motivo = r.venda and "vender" or "guardar", "Ainda sem preço para saber se fazer compensa (faça um scan)."
+    end
+    return r
+end
+
+-- Linhas para as dicas (tooltip) de um item de receita
+function GPS:LinhasItemDeReceita(id)
+    local r = self:AnalisarItemDeReceita(id)
+    if not r then return nil end
+    local l = {}
+    table.insert(l, (r.temProf and "|cff4dff66" or "|cffff9933") .. "Receita de " .. (r.prof or "?") .. (r.temProf and " (você tem)" or " (você não tem)") .. "|r")
+    local cor = r.vale == "aprender" and "|cff66bbff" or (r.vale == "vender" and "|cff4dff66" or "|cffaaaaaa")
+    table.insert(l, cor .. "Melhor: " .. (r.vale == "aprender" and "aprender e fazer" or (r.vale == "vender" and "vender no leilão" or "guardar")) .. "|r  " .. Cinza(r.motivo))
+    if r.giro then
+        table.insert(l, self:TextoGiro(id))
+    end
+    if r.aVenda then
+        table.insert(l, Cinza(string.format("No leilão agora: %d à venda%s", r.aVenda,
+            r.aVenda >= 10 and " (comum: aparece bastante)" or (r.aVenda <= 1 and " (rara)" or ""))))
+    end
+    return l
+end
+
+-- Itens de receita que estão na bolsa, para o "Fazer hoje"
+function GPS:ReceitasNaBolsa()
+    local res = {}
+    if not (C_Container and C_Container.GetContainerNumSlots) then return res end
+    local vistos = {}
+    for bolsa = 0, 4 do
+        for slot = 1, C_Container.GetContainerNumSlots(bolsa) do
+            local id = C_Container.GetContainerItemID(bolsa, slot)
+            if id and not vistos[id] and select(12, GetItemInfo(id)) == 9 then
+                vistos[id] = true
+                local r = self:AnalisarItemDeReceita(id)
+                if r then
+                    r.id, r.qtd = id, self:Quantidade(id)
+                    table.insert(res, r)
+                end
+            end
+        end
+    end
+    return res
 end

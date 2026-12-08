@@ -13,7 +13,7 @@ local ABAS = {
     { chave = "pedidos", nome = "Pedidos", icone = "Interface\\Icons\\INV_Letter_15" },
     { chave = "grafico", nome = "Gráfico", icone = "Interface\\Icons\\INV_Misc_Note_01" },
     { chave = "farm", nome = "Onde farmar", icone = "Interface\\Icons\\INV_Misc_Pelt_Wolf_01" },
-    { chave = "gps", nome = "GPS de Profissão", icone = "Interface\\AddOns\\GPSProfissao\\Icone\\GPSProfissao", acao = true },
+    { chave = "gps", nome = "GPS de Profissão", icone = "Interface\\AddOns\\GPSProfissao\\Icone\\GPSProfissao" },
     { chave = "conversa", nome = "Conversa", icone = "Interface\\Icons\\INV_Letter_02" },
 
 }
@@ -29,6 +29,7 @@ local function JanelaDaAba(chave)
     if chave == "pedidos" or chave == "conversa" then return GPS.janelaPedidos end
     if chave == "grafico" then return GPS.janelaGrafico end
     if chave == "farm" then return GPS.janelaFarm end
+    if chave == "gps" then return GPS.rastreador end
 end
 
 -- Coloca uma janela dentro do Guia (sem título, sem borda, sem arrastar)
@@ -183,7 +184,7 @@ local function CriarAbas()
                 grafico = "Preço de um item por hora do dia, 7 dias e 30 dias.",
                 farm = "Quais monstros comuns rendem mais ouro hoje com os materiais que derrubam, e onde ficam.",
                 conversa = "Chat só de quem usa o addon na guilda e nos amigos. Nada vai para o chat do jogo.",
-                gps = "Abre o GPS de Profissão (guia 1-300) ao lado da tela.",
+                gps = "GPS de Profissão: o guia 1-300 das suas profissões, do nível em que você está.",
             }
             GameTooltip:AddLine(dicas[a.chave], 1, 1, 1, true)
             GameTooltip:Show()
@@ -250,9 +251,20 @@ function GPS:AtualizarContadoresAbas()
         n.pedidos = c
     end)
     n.conversa = self.conversaNaoLidas or 0
+    -- aviso sutil (pontinho dourado no canto da aba) quando chega conversa ou pedido novo
+    local novo = { conversa = (self.conversaNaoLidas or 0) > 0, pedidos = (self.pedidosNovos or 0) > 0 }
     for _, b in ipairs(g.abas) do
         TextoDaAba(b, n[b.chave])
         b.textoFeito = true
+        if novo[b.chave] ~= nil then
+            if not b.selo then
+                b.selo = b:CreateTexture(nil, "OVERLAY", nil, 7)
+                b.selo:SetSize(10, 10)
+                b.selo:SetPoint("TOPRIGHT", b, "TOPRIGHT", -6, GPSProfissaoDB.abasEmCima and -4 or -6)
+                b.selo:SetTexture("Interface\\COMMON\\Indicator-Yellow")
+            end
+            b.selo:SetShown(novo[b.chave] and g.aba ~= b.chave)
+        end
     end
 end
 
@@ -311,6 +323,18 @@ function GPS:MostrarAba(chave, ...)
             Encaixar(self.janelaGrafico)
             self.janelaGrafico:Show()
             self:DesenharGrafico()
+        elseif chave == "gps" then
+            -- o GPS de Profissão agora é uma aba (antes era uma janela solta na tela)
+            if #self:Escolhidas() == 0 then
+                self:DetectarProfissoes()
+                if #self:Escolhidas() == 0 then g:Hide(); return self:AbrirEscolha() end
+            end
+            if not self.rastreador then self:CriarInterface() end
+            Encaixar(self.rastreador)
+            if self.rastreador.trocar then self.rastreador.trocar:Hide() end
+            GPSProfissaoChar.minimizado = false
+            self.rastreador:Show()
+            self:Atualizar()
         elseif chave == "farm" then
             self:AbrirFarm()
             Encaixar(self.janelaFarm)

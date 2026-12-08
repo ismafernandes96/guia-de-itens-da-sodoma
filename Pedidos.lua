@@ -105,6 +105,7 @@ function GPS:ReceberPedidos(msg, remetente)
         pedidos[chave] = { autor = quem, id = id, item = item, qtd = qtd, preco = preco or 0, nota = Limpo(nota, 60),
             t = novo and self:Agora() or pedidos[chave].t, visto = self:Agora() }
         if novo and self:Quantidade(item) > 0 then self.pedidoNovoQueTenho = true end
+        if novo and not self:SouEu(quem) then self.pedidosNovos = (self.pedidosNovos or 0) + 1 end
     elseif tipo == "X" then
         local id = tonumber(msg:match("^X:(%w+)") or "", 36)
         if id then pedidos[quem .. "#" .. id] = nil end
@@ -121,12 +122,16 @@ function GPS:ReceberPedidos(msg, remetente)
         if texto ~= "" then
             table.insert(conversa, { quem = quem, texto = texto, t = self:Agora() })
             while #conversa > MAX_CONVERSA do table.remove(conversa, 1) end
-            self.conversaNova = true
-            self.conversaNaoLidas = (self.conversaNaoLidas or 0) + 1
+            if not self:SouEu(quem) then
+                self.conversaNova = true
+                self.conversaNaoLidas = (self.conversaNaoLidas or 0) + 1
+            end
         end
     end
     self:AtualizarSeloPedidos()
     self:AtualizarPedidos()
+    if self.guia then self.guia.contadoEm = 0 end -- o aviso na aba aparece na hora
+    if self.AtualizarContadoresAbas then self:AtualizarContadoresAbas() end
 end
 
 local antigoMensagem = GPS.MensagemPrecos
@@ -410,7 +415,7 @@ end
 
 function GPS:AtualizarPedidos()
     local j = self.janelaPedidos
-    if not j or not j:IsShown() then return end
+    if not j or not j:IsVisible() then return end -- só com o Guia aberto (senão marcaria como lido)
     Limpar()
     local pedidos, meus, conversa = DB()
     for _, b in ipairs(j.abas) do b:SetAlpha(b.chave == j.aba and 1 or 0.6) end
@@ -444,6 +449,7 @@ function GPS:AtualizarPedidos()
         end
         j.rodape:SetText(Cinza("Os pedidos valem 24 h e são reanunciados a cada 10 min. Quem mandar aparece aqui."))
     else
+        self.pedidosNovos = 0 -- viu a lista de pedidos
         local lista = {}
         for _, p in pairs(pedidos) do table.insert(lista, p) end
         -- primeiro os que você pode atender

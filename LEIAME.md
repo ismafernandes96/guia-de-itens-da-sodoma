@@ -536,3 +536,11 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Para a lista de Alquimia ficar completa, o alquimista do grupo precisa abrir a janela de Alquimia uma vez com esta versão.
 - Sem queda de FPS: as receitas não aprendidas são lidas aos poucos (no máximo ~2 ms por quadro) e o custo/lucro de todas as receitas é calculado em segundo plano, também aos poucos. Enquanto calcula, a lista mostra "calculando N...".
 - O jogo também entrega receitas do Season of Discovery que não existem no Forever: elas ficam de fora (na Ferraria, 441 de 507 receitas são reais).
+
+## Novidades da 1.36.0
+- GPS de Profissão agora é uma aba do Guia (não é mais uma janela solta na tela). O clique direito no botão do addon abre direto essa aba.
+- Fazer hoje (Hoje) mostra só o que dá lucro. As receitas com prejuízo continuam em "Todas as receitas".
+- Itens de receita (Recipe, Plans, Pattern...) na bolsa aparecem no Fazer hoje com o conselho: aprender e fazer, ou vender no leilão. A dica do item diz para qual profissão serve (e se você tem), se vende bem e se aparece muito no leilão.
+- Aviso sutil (pontinho dourado) nas abas Conversa e Pedidos quando chega mensagem ou pedido novo.
+- Ao entrar no jogo (3 s depois), o addon lê as receitas sozinho: abre a 1ª profissão, lê, abre a 2ª, lê e fecha, com a janela invisível (menos de 1 segundo). Não faz nada em combate nem com outra janela do jogo aberta (leilão, correio, banco, vendedor...): espera e tenta de novo. É opcional e vem DESLIGADO: ligue em Configurações ("Ler as receitas das profissões sozinho ao entrar no jogo") ou com /gps autoprofissao.
+- Vendas por hora mais certas: a conta agora é por vendedor (reposição com outro preço ou outra quantidade não conta como venda) e soma as vendas pelas horas observadas, com mais peso para os dias recentes. Mostra "~" e "ainda pouca medida" enquanto há poucas comparações de scans.

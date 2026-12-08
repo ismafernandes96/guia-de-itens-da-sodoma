@@ -312,6 +312,7 @@ end
 
 function GPS:PosicionarRastreador()
     local f = self.rastreador
+    if f.gpsDentroDoGuia then return end -- dentro da aba "GPS de Profissão"
     f:ClearAllPoints()
     local p = GPSProfissaoChar.pos
     if p then
@@ -509,7 +510,7 @@ function GPS:CriarInterface()
 
     -- O botão aparece sempre (login e /reload). O painel lembra se estava aberto.
     self.iconeFlutuante:Show()
-    if GPSProfissaoChar.minimizado ~= false or #self:Escolhidas() == 0 then f:Hide() end
+    f:Hide() -- o GPS de Profissão abre como aba do Guia (clique direito no botão ou aba "GPS de Profissão")
 
     -- Primeira vez com este personagem: escolher as 2 profissões
     -- Detecta sozinho as profissões que o personagem já tem
@@ -525,9 +526,11 @@ function GPS:Linha(i)
 end
 
 function GPS:AlternarRastreador()
-    if #self:Escolhidas() == 0 then return self:Restaurar() end
-    if self.rastreador:IsShown() then
-        self:Minimizar()
+    -- abre/fecha a aba "GPS de Profissão" do Guia
+    local g = self.guia
+    if g and g:IsShown() and g.aba == "gps" then
+        g:Hide()
+        GPSProfissaoChar.minimizado = true
     else
         self:Restaurar()
     end
@@ -539,6 +542,7 @@ function GPS:Minimizar()
 end
 
 function GPS:Restaurar()
+    if self.MostrarAba then return self:MostrarAba("gps") end
     if #self:Escolhidas() == 0 then
         self:DetectarProfissoes()
         if #self:Escolhidas() == 0 then return self:AbrirEscolha() end
@@ -696,7 +700,7 @@ function GPS:AtualizarInterface(skills)
     self.chaveAtual, self.etapaAtual = chave, etapa
     self.resumoMissao = etapa and (def.nome .. ": " .. etapa.titulo) or (def.nome .. ": rota completa")
 
-    if not f:IsShown() then return end
+    if not f:IsVisible() then return end -- dentro da aba: só desenha com o Guia aberto
 
     self:AtualizarAbas(skills)
 
@@ -1609,18 +1613,25 @@ function GPS:CriarConfig()
             GPS:Print("venda automática no vendedor: " .. (v and "|cff4dff66ligada|r (só materiais que rendem mais no vendedor; nunca comida, equipamento ou o que suas receitas usam)" or "|cffff6655desligada|r"))
         end))
 
+    add(Caixinha(c, "Ler as receitas das profissões sozinho ao entrar no jogo", 598,
+        function() return GPSProfissaoDB.autoProfissoes == true end,
+        function(v)
+            GPSProfissaoDB.autoProfissoes = v
+            GPS:Print("ler as profissões ao entrar: " .. (v and "|cff4dff66ligado|r (3 s depois de entrar, abre, lê e fecha; vale a partir do próximo login)" or "|cffff6655desligado|r"))
+        end))
+
     local trocar = Botao(c, "Trocar profissões", 150, 26)
-    trocar:SetPoint("TOPLEFT", M, -610)
+    trocar:SetPoint("TOPLEFT", M, -636)
     trocar:SetScript("OnClick", function() c:Hide(); GPS:AbrirEscolha() end)
     local padrao = Botao(c, "Restaurar padrão", 150, 26)
-    padrao:SetPoint("TOPRIGHT", -M, -610)
+    padrao:SetPoint("TOPRIGHT", -M, -636)
     padrao:SetScript("OnClick", function()
         GPSProfissaoDB.aparencia = nil
         GPS:TamanhoIcone(1)
         GPS:AplicarAparencia()
     end)
 
-    c:SetHeight(610 + 26 + M)
+    c:SetHeight(636 + 26 + M)
 end
 
 function GPS:AtualizarConfig()

@@ -646,6 +646,17 @@ local function DicaNoTooltip(tooltip, itemID)
         local ok, era = pcall(GPS.DicaDeOrdem, GPS, tooltip, itemID)
         if ok and era then return end
     end
+    -- Item de receita (Recipe, Plans, Pattern...): para quem serve e se vale aprender ou vender
+    if GPS.LinhasItemDeReceita then
+        local ok, linhas = pcall(GPS.LinhasItemDeReceita, GPS, itemID)
+        if ok and linhas then
+            tooltip:AddLine(" ")
+            tooltip:AddLine("|cff33ccffGuia de Itens da Sodoma|r")
+            for _, t in ipairs(linhas) do tooltip:AddLine(t, 1, 1, 1, true) end
+            tooltip:Show()
+            return
+        end
+    end
     if not GPS:ItemDeProfissao(itemID) then
         -- Itens comuns (poções, comida...): só mostra se comprar e revender vale a pena
         local compra = GPS.LinhaDeCompra and GPS:Preco(itemID) and GPS:LinhaDeCompra(itemID)
