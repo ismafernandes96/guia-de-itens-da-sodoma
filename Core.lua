@@ -437,8 +437,8 @@ SlashCmdList.GPSPROFISSAO = function(msg)
         GPS:Print("aprender veios e ervas pelo minimapa: " .. (GPSProfissaoDB.semMinimapa and "|cffff6655desligado|r" or "|cff4dff66ligado|r")
             .. (GPS.pontosMinimapa and (" (" .. GPS.pontosMinimapa .. " pontos aprendidos nesta sessão)") or ""))
     elseif msg == "autoprofissao" then
-        GPSProfissaoDB.autoProfissoes = GPSProfissaoDB.autoProfissoes ~= true
-        GPS:Print("abrir as profissões sozinho ao entrar: " .. (GPSProfissaoDB.autoProfissoes and "LIGADO" or "desligado"))
+        GPSProfissaoDB.autoProfissoes = nil
+        GPS:Print("abrir as profissões sozinho não é possível no Forever: o jogo bloqueia addons de abrir essa janela. Abra a profissão uma vez que o addon lê as receitas.")
     elseif msg == "autovenda" then
         GPS:AlternarAutoVenda()
     elseif msg == "receitas" then

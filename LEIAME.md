@@ -547,3 +547,9 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 
 ## Novidades da 1.36.1
 - Corrigido: Shift + clique para dividir uma pilha de itens abria a janela de dividir e ela sumia na hora. O addon só fecha essa janela quando o clique é usado pelo Guia (pesquisa ou pedido, com o Guia aberto). Com o Guia fechado, dividir pilha funciona normal.
+
+## Novidades da 1.36.2
+- Configurações: abrem ao lado do Guia (à direita; se não couber na tela, à esquerda), não mais por cima dele, e com fundo sem transparência (antes o conteúdo do Guia aparecia através da janela).
+
+## Novidades da 1.36.3
+- Removida a opção "Ler as receitas das profissões sozinho ao entrar no jogo": no Forever o jogo bloqueia addons de abrir a janela de profissão (aparecia "Interface action failed because of an AddOn"). As receitas continuam sendo lidas quando você abre a profissão.

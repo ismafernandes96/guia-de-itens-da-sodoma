@@ -1321,6 +1321,10 @@ local function AbrirProximas(fila)
 end
 
 function GPS:AbrirProfissoesSozinho(tentativa)
+    -- DESATIVADO: no Forever abrir a janela de profissão por addon é bloqueado pelo jogo
+    -- ("Interface action failed because of an AddOn", testado em 8/dez/2026). Fica só a leitura
+    -- quando o jogador abre a profissão.
+    do return end
     -- opcional, vem DESLIGADO: liga nas configurações (ou /gps autoprofissao)
     if GPSProfissaoDB.autoProfissoes ~= true or abrindoSozinho or jaLeuNestaSessao then return end
     if not (C_TradeSkillUI and C_TradeSkillUI.OpenTradeSkill and GetProfessions and GetProfessionInfo) then return end

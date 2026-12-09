@@ -179,6 +179,11 @@ local function CriarMoldura(f)
                 if ButtonFrameTemplate_HidePortrait and m.PortraitContainer then pcall(ButtonFrameTemplate_HidePortrait, m) end
                 if m.Inset then m.Inset:Hide() end
                 if m.CloseButton then m.CloseButton:Hide() end
+                if f.gpsFundoSolido then -- janelas por cima de outras (configurações): fundo sem transparência
+                    local t = m:CreateTexture(nil, "BACKGROUND", nil, -8)
+                    t:SetPoint("TOPLEFT", 4, -4); t:SetPoint("BOTTOMRIGHT", -4, 4)
+                    t:SetColorTexture(0.07, 0.06, 0.05, 0.98)
+                end
                 local tt = m.TitleText or (m.TitleContainer and m.TitleContainer.TitleText)
                 if tt then tt:SetText("") end
                 f.moldura = m
@@ -1506,6 +1511,13 @@ function GPS:CriarConfig()
     local LARGURA_C = 340
     local c = CriarJanela("GPSProfissaoConfig", LARGURA_C, "Configurações do GPS")
     self.config = c
+    c.gpsFundoSolido = true
+    if c.moldura then -- a moldura já existia: põe o fundo sólido nela também
+        local t = c.moldura:CreateTexture(nil, "BACKGROUND", nil, -8)
+        t:SetPoint("TOPLEFT", 4, -4); t:SetPoint("BOTTOMRIGHT", -4, 4)
+        t:SetColorTexture(0.07, 0.06, 0.05, 0.98)
+    end
+    if c.SetBackdropColor and not (c.moldura and c.moldura:IsShown()) then c:SetBackdropColor(COR.fundo[1], COR.fundo[2], COR.fundo[3], 0.98) end
     c:SetFrameStrata("DIALOG")
     c:SetPoint("CENTER", UIParent, "CENTER", -200, 60)
     c:Hide()
@@ -1613,25 +1625,18 @@ function GPS:CriarConfig()
             GPS:Print("venda automática no vendedor: " .. (v and "|cff4dff66ligada|r (só materiais que rendem mais no vendedor; nunca comida, equipamento ou o que suas receitas usam)" or "|cffff6655desligada|r"))
         end))
 
-    add(Caixinha(c, "Ler as receitas das profissões sozinho ao entrar no jogo", 598,
-        function() return GPSProfissaoDB.autoProfissoes == true end,
-        function(v)
-            GPSProfissaoDB.autoProfissoes = v
-            GPS:Print("ler as profissões ao entrar: " .. (v and "|cff4dff66ligado|r (3 s depois de entrar, abre, lê e fecha; vale a partir do próximo login)" or "|cffff6655desligado|r"))
-        end))
-
     local trocar = Botao(c, "Trocar profissões", 150, 26)
-    trocar:SetPoint("TOPLEFT", M, -636)
+    trocar:SetPoint("TOPLEFT", M, -610)
     trocar:SetScript("OnClick", function() c:Hide(); GPS:AbrirEscolha() end)
     local padrao = Botao(c, "Restaurar padrão", 150, 26)
-    padrao:SetPoint("TOPRIGHT", -M, -636)
+    padrao:SetPoint("TOPRIGHT", -M, -610)
     padrao:SetScript("OnClick", function()
         GPSProfissaoDB.aparencia = nil
         GPS:TamanhoIcone(1)
         GPS:AplicarAparencia()
     end)
 
-    c:SetHeight(636 + 26 + M)
+    c:SetHeight(610 + 26 + M)
 end
 
 function GPS:AtualizarConfig()
@@ -1644,11 +1649,27 @@ function GPS:AtualizarConfig()
     if c.amostra.SetBackdropColor then c.amostra:SetBackdropColor(COR.fundo[1], COR.fundo[2], COR.fundo[3], 1) end
 end
 
+-- As configurações abrem ao LADO do Guia (direita; se não couber, esquerda), nunca por cima dele
+local function EncostarConfig(c, g)
+    if not (g and g:IsVisible()) then return end
+    local ui = UIParent:GetEffectiveScale()
+    local direitaTela = UIParent:GetRight() * ui
+    local larguraC = c:GetWidth() * c:GetEffectiveScale()
+    local direitaG = (g:GetRight() or 0) * g:GetEffectiveScale()
+    c:ClearAllPoints()
+    if direitaG + larguraC + 6 <= direitaTela then
+        c:SetPoint("TOPLEFT", g, "TOPRIGHT", 4, 0)
+    else
+        c:SetPoint("TOPRIGHT", g, "TOPLEFT", -4, 0)
+    end
+end
+
 function GPS:AlternarConfig()
     if self.config:IsShown() then
         self.config:Hide()
     else
         self:AtualizarConfig()
+        EncostarConfig(self.config, self.guia)
         self.config:Show()
     end
 end
