@@ -5792,7 +5792,7 @@ GPS.ITENS_NOMES = [==[
 17709;1;Recipe: Elixir of Frost Power
 6663;2;Recipe: Elixir of Giant Growth
 9298;2;Recipe: Elixir of Giants
-21547;2;Recipe: Elixir of Greater Firepower
+21547;2;Recipe: Elixir of Holy Power
 3396;1;Recipe: Elixir of Lesser Agility
 2553;2;Recipe: Elixir of Minor Agility
 6211;1;Recipe: Elixir of Ogre's Strength
@@ -7865,7 +7865,7 @@ GPS.ITENS_NOMES = [==[
 11407;0;Torn Bear Pelt
 5136;0;Torn Furry Ear
 4102;0;Torn Note
-23199;3;Totem of the Storm
+23199;3;Totem of the Maelstrom
 1806;0;Tough Cloak
 1080;1;Tough Condor Meat
 4540;1;Tough Hunk of Bread
@@ -8518,3 +8518,17 @@ GPS.ITENS_NOMES = [==[
 6244;1;ggggfg
 11183;1;xdds
 ]==]
+
+-- Itens que viraram "vinculados ao pegar" nos hotfixes do Forever (nov-dez/2026):
+-- não dá para trocar nem pedir, então ficam fora das sugestões dos Pedidos.
+GPS.ITENS_PRESOS = {
+    [15741] = true, -- Pattern: Stormshroud Pants (8/dez)
+    [18652] = true, -- Schematic: Gyrofreeze Ice Reflector (8/dez)
+    [5530] = true,  -- Blinding Powder (25/nov, temporário)
+    -- venenos de Rogue (25/nov, temporário)
+    [3775] = true, [3776] = true,
+    [2892] = true, [2893] = true, [8984] = true, [8985] = true, [20844] = true,
+    [6947] = true, [6949] = true, [6950] = true, [8926] = true, [8927] = true, [8928] = true,
+    [5237] = true, [6951] = true, [9186] = true,
+    [10918] = true, [10920] = true, [10921] = true, [10922] = true,
+}

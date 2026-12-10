@@ -2,7 +2,7 @@
 ## Title: |cff33ccffGuia de Itens da Sodoma|r
 ## Notes: Guarde ou venda cada item, todo dia, com scan da Casa de Leilões, e GPS de Profissão 1-300, em português.
 ## Author: Ismael Fernandes
-## Version: 1.36.3
+## Version: 1.36.4
 ## X-License: GPL-3.0
 ## OptionalDeps: QuestieDB, Auctionator
 ## IconTexture: Interface\AddOns\GPSProfissao\Icone\GPSProfissao

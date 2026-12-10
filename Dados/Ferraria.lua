@@ -13,6 +13,7 @@ local function R(id, nome, qtd) return { id = id, nome = nome, qtd = qtd } end
 
 -- Reagentes
 local PEDRA_BRUTA, PEDRA_PESADA, PEDRA_SOLIDA, PEDRA_DENSA = 2835, 2838, 7912, 12365
+local PEDRA_GROSSEIRA = 2836
 local B_COBRE, B_BRONZE, B_FERRO, B_ACO, B_MITRILO, B_VERAPRATA, B_TORIO = 2840, 2841, 3575, 3859, 3860, 6037, 12359
 local AMOLAR_GROSSEIRA, AMOLAR_PESADA, AMOLAR_SOLIDA = 3478, 3486, 7966
 local TINTA_VERDE, COURO_MEDIO, TECIDO_MAGICO = 2605, 2319, 4338
@@ -86,10 +87,11 @@ GPS:RegistrarProfissao({
             dica = "Requer skill 50 e nível 10.",
         },
         {
-            tipo = "craftar", de = 75, ate = 85, qtd = 39,
-            titulo = "Pedra de Amolar Rudimentar",
-            receita = { id = 3470, nome = "Pedra de Amolar Rudimentar" },
-            reagentes = { R(PEDRA_BRUTA, "Pedra Bruta", 2) },
+            tipo = "craftar", de = 75, ate = 85, qtd = 15,
+            titulo = "Pedra de Amolar Grosseira",
+            receita = { id = AMOLAR_GROSSEIRA, nome = "Pedra de Amolar Grosseira" },
+            reagentes = { R(PEDRA_GROSSEIRA, "Pedra Grosseira", 2) },
+            dica = "Hotfix de nov/2026: dá ponto até 90. Guarde as pedras: a rota usa 4 delas mais à frente.",
         },
         {
             tipo = "craftar", de = 85, ate = 89, qtd = 7,

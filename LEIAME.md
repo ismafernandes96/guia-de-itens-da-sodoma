@@ -553,3 +553,9 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 
 ## Novidades da 1.36.3
 - Removida a opção "Ler as receitas das profissões sozinho ao entrar no jogo": no Forever o jogo bloqueia addons de abrir a janela de profissão (aparecia "Interface action failed because of an AddOn"). As receitas continuam sendo lidas quando você abre a profissão.
+
+## Novidades da 1.36.4
+- Dados atualizados com os hotfixes do Forever (nov-dez/2026):
+  - Rota de Ferraria: de 75 a 85 agora faz Pedra de Amolar Grosseira (dá ponto até 90 depois do hotfix), e as pedras já servem para as receitas mais à frente.
+  - Nomes novos: Totem of the Storm agora é Totem of the Maelstrom; Recipe: Elixir of Greater Firepower agora é Recipe: Elixir of Holy Power.
+  - Pedidos não sugerem mais itens que viraram vinculados ao pegar: Pattern: Stormshroud Pants, Schematic: Gyrofreeze Ice Reflector, venenos de Rogue e Blinding Powder (temporário).

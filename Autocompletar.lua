@@ -41,8 +41,10 @@ end
 local function MontarIndice()
     if indice then return end
     indice = {}
+    local presos = GPS.ITENS_PRESOS or {}
     for id, q, nome in (GPS.ITENS_NOMES or ""):gmatch("(%d+);(%d);([^\n]+)") do
-        Adicionar(tonumber(id), tonumber(q), nome)
+        id = tonumber(id)
+        if not presos[id] then Adicionar(id, tonumber(q), nome) end
     end
     -- itens do Guia, receitas e bolsa (inclui os novos do Forever) + nomes em português do Guia
     for id, e in pairs(GPS:CatalogoItens()) do
