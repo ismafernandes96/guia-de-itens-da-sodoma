@@ -38,8 +38,10 @@ end
 --   com um botão que anuncia item por item, 1 cobre abaixo do mais barato.
 ----------------------------------------------------------------------
 
-local LARGURA_C = 300
+local LARGURA_C = 350
 local LINHAS_G = 10
+local ALT_L = 26   -- altura de cada linha da lista (era 21)
+local Y_LISTA = -126
 local ICONE = "Interface\\AddOns\\GPSProfissao\\Icone\\GPSProfissao"
 local DURACAO = 3 -- a mais longa (o lucro já conta o depósito dela)
 
@@ -100,7 +102,7 @@ local function CriarPainel()
     cab:SetFrameLevel(p.topo)
     p.cab = cab
     p.icone = cab:CreateTexture(nil, "OVERLAY")
-    p.icone:SetSize(16, 16)
+    p.icone:SetSize(18, 18)
     p.icone:SetPoint("TOPLEFT", 8, -3)
     p.icone:SetTexture(ICONE)
     p.nome = cab:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -108,20 +110,20 @@ local function CriarPainel()
     p.nome:SetText("Sodoma")
     -- Status (luz + texto) logo abaixo do título
     p.luz = cab:CreateTexture(nil, "OVERLAY")
-    p.luz:SetSize(10, 10)
+    p.luz:SetSize(12, 12)
     p.luz:SetPoint("TOPLEFT", M, -32)
-    p.status = cab:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    p.status = cab:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     p.status:SetPoint("LEFT", p.luz, "RIGHT", 4, 0)
     p.status:SetPoint("RIGHT", p, "RIGHT", -M, 0)
     p.status:SetJustifyH("LEFT")
-    p.status2 = cab:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    p.status2:SetPoint("TOPLEFT", p.luz, "BOTTOMLEFT", 0, -3)
+    p.status2 = cab:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    p.status2:SetPoint("TOPLEFT", p.luz, "BOTTOMLEFT", 0, -4)
     p.status2:SetPoint("RIGHT", p, "RIGHT", -M, 0)
     p.status2:SetJustifyH("LEFT")
 
     -- Botão vermelho de scan (igual ao "Search" do leilão)
-    p.botao = UI.Botao(p, "Escanear leilão", LARGURA_C - 2 * M, 24)
-    p.botao:SetPoint("TOPLEFT", M, -62)
+    p.botao = UI.Botao(p, "Escanear leilão", LARGURA_C - 2 * M, 30)
+    p.botao:SetPoint("TOPLEFT", M, -64)
     p.botao:SetFrameLevel(p.topo)
     p.botao.brilho = p.botao:CreateTexture(nil, "OVERLAY")
     p.botao.brilho:SetPoint("TOPLEFT", -3, 3)
@@ -142,10 +144,10 @@ local function CriarPainel()
 
     -- Barrinha fina (aparece só quando tem algo acontecendo)
     p.barra = CreateFrame("StatusBar", nil, p)
-    p.barra:SetPoint("TOPLEFT", M, -90)
-    p.barra:SetPoint("TOPRIGHT", -M, -90)
+    p.barra:SetPoint("TOPLEFT", M, -98)
+    p.barra:SetPoint("TOPRIGHT", -M, -98)
     p.barra:SetFrameLevel(p.topo)
-    p.barra:SetHeight(4)
+    p.barra:SetHeight(5)
     p.barra:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
     p.barra:SetStatusBarColor(1, 0.82, 0)
     p.barra:SetMinMaxValues(0, 1)
@@ -154,37 +156,42 @@ local function CriarPainel()
     p.barra.fundo:SetColorTexture(1, 1, 1, 0.08)
 
     -- Gaveta
-    p.titulo = cab:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    p.titulo:SetPoint("TOPLEFT", M, -100)
+    p.titulo = cab:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    p.titulo:SetPoint("TOPLEFT", M, -108)
     p.titulo:SetText("Para anunciar agora")
-    p.total = cab:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    p.total:SetPoint("TOPRIGHT", -M, -100)
+    p.total = cab:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    p.total:SetPoint("TOPRIGHT", -M, -108)
     p.linhas = {}
     for i = 1, LINHAS_G do
         local l = CreateFrame("Button", nil, p)
-        l:SetHeight(20)
+        l:SetHeight(ALT_L - 1)
         l:SetFrameLevel(p.topo)
-        l:SetPoint("TOPLEFT", M, -114 - (i - 1) * 21)
-        l:SetPoint("TOPRIGHT", -M, -114 - (i - 1) * 21)
+        l:SetPoint("TOPLEFT", M, Y_LISTA - (i - 1) * ALT_L)
+        l:SetPoint("TOPRIGHT", -M, Y_LISTA - (i - 1) * ALT_L)
         l.fundo = l:CreateTexture(nil, "BACKGROUND")
         l.fundo:SetAllPoints()
         l.icone = l:CreateTexture(nil, "ARTWORK")
-        l.icone:SetSize(18, 18)
+        l.icone:SetSize(23, 23)
         l.icone:SetPoint("LEFT", 1, 0)
-        l.nome = l:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        l.nome = l:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         l.nome:SetPoint("LEFT", l.icone, "RIGHT", 4, 0)
-        l.nome:SetPoint("RIGHT", -96, 0)
+        l.nome:SetPoint("RIGHT", -112, 0)
         l.nome:SetJustifyH("LEFT")
         l.nome:SetWordWrap(false)
-        l.valor = l:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        l.valor = l:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         l.valor:SetPoint("RIGHT", -2, 0)
         l.valor:SetJustifyH("RIGHT")
+        -- ícone do estado do preço: "?" amarelo = não tenho certeza; X vermelho = não está no leilão
+        l.estado = l:CreateTexture(nil, "OVERLAY")
+        l.estado:SetSize(16, 16)
+        l.estado:SetPoint("RIGHT", l.valor, "LEFT", -3, 0)
+        l.estado:Hide()
         l:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
         l:SetScript("OnEnter", function(s)
             if not s.id then return end
             GameTooltip:SetOwner(s, "ANCHOR_LEFT")
             GameTooltip:SetItemByID(s.id)
-            local f = s.indice and fila[s.indice]
+            local f = s.indice and GPS:ItemDaFila(s.indice)
             if f then
                 GameTooltip:AddLine(" ")
                 GameTooltip:AddLine("|cff33ccffGuia de Itens da Sodoma|r")
@@ -196,7 +203,13 @@ local function CriarPainel()
                     GameTooltip:AddDoubleLine("Mais barato agora:", "ninguém vende", 1, 0.82, 0, 0.8, 0.8, 0.8)
                 end
                 if f.unit then GameTooltip:AddDoubleLine("No scan:", Ouro(f.unit + 1), 1, 0.82, 0, 0.7, 0.7, 0.7) end
-                GameTooltip:AddDoubleLine("Anunciar a:", preco and (Ouro(preco) .. " cada") or "conferindo...", 1, 0.82, 0, 1, 1, 1)
+                if f.fora and f.ultimoReal then
+                    GameTooltip:AddDoubleLine("Último preço real visto:", Ouro(f.ultimoReal), 1, 0.82, 0, 0.7, 0.7, 0.7)
+                end
+                GameTooltip:AddDoubleLine("Anunciar a:", preco and (Ouro(preco) .. " cada") or "-", 1, 0.82, 0, 1, 1, 1)
+                local est, txt = GPS:EstadoDaLinhaDe(f)
+                if est == "fora" then GameTooltip:AddLine(txt, 1, 0.38, 0.38, true)
+                elseif est == "incerto" then GameTooltip:AddLine(txt, 1, 0.82, 0, true) end
                 local aviso = GPS.TextoForaDoNormal and GPS:TextoForaDoNormal(f.id, preco or f.unit)
                 if aviso then GameTooltip:AddLine(aviso, 1, 1, 1, true) end
                 if f.recebe and f.recebe > 0 then
@@ -207,6 +220,7 @@ local function CriarPainel()
                 end
                 if f.porDia then GameTooltip:AddDoubleLine("Vende por dia:", "~" .. math.floor(f.porDia), 1, 0.82, 0, 1, 1, 1) end
                 if f.origem then GameTooltip:AddLine("Seus: " .. f.origem, 0.8, 0.8, 0.8, true) end
+                if f.melhoria then GameTooltip:AddLine("Pode ser melhoria para você: " .. f.melhoria .. ".", 0.4, 0.73, 1, true) end
                 GameTooltip:AddLine("Clique para escolher; depois \"Anunciar\".", 0.6, 0.6, 0.6, true)
             end
             GameTooltip:Show()
@@ -215,13 +229,13 @@ local function CriarPainel()
         l:SetScript("OnClick", function(s) if s.indice then GPS:EscolherParaAnunciar(s.indice) end end)
         p.linhas[i] = l
     end
-    p.vazio = cab:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    p.vazio:SetPoint("TOPLEFT", M, -116)
+    p.vazio = cab:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    p.vazio:SetPoint("TOPLEFT", M, Y_LISTA - 2)
     p.vazio:SetPoint("RIGHT", -M, 0)
     p.vazio:SetJustifyH("LEFT")
 
     -- Botão de anunciar (um clique = um anúncio) e "pular"
-    p.anunciar = UI.Botao(p, "Anunciar", LARGURA_C - 2 * M - 54, 26)
+    p.anunciar = UI.Botao(p, "Anunciar", LARGURA_C - 2 * M - 66, 32)
     p.anunciar:SetFrameLevel(p.topo)
     p.anunciar:SetScript("OnClick", function() GPS:AnunciarAtual() end)
     p.anunciar:SetScript("OnEnter", function(s)
@@ -232,10 +246,29 @@ local function CriarPainel()
         GameTooltip:Show()
     end)
     p.anunciar:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    p.pular = UI.Botao(p, "Pular", 50, 26)
+    -- Campo de preço: aparece quando o item escolhido NÃO está no leilão (você decide o preço)
+    p.campo = CreateFrame("EditBox", nil, p, "InputBoxTemplate")
+    p.campo:SetSize(110, 24)
+    p.campo:SetAutoFocus(false)
+    p.campo:SetFrameLevel(p.topo)
+    p.campo:SetFontObject("GameFontHighlight")
+    p.campo.rotulo = cab:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    p.campo.rotulo:SetPoint("RIGHT", p.campo, "LEFT", -10, 0)
+    p.campo.rotulo:SetText("Seu preço (cada):")
+    p.campo.ajuda = cab:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    p.campo.ajuda:SetPoint("LEFT", p.campo, "RIGHT", 6, 0)
+    p.campo.ajuda:SetText("ex.: 12g 50s")
+    p.campo:SetScript("OnTextChanged", function(s, doUsuario)
+        if doUsuario and s.id then GPS:DigitarPreco(s.id, s:GetText()) end
+    end)
+    p.campo:SetScript("OnEnterPressed", function(s) s:ClearFocus(); GPS:AtualizarPainelScan() end)
+    p.campo:SetScript("OnEscapePressed", function(s) s:ClearFocus() end)
+    p.campo:Hide(); p.campo.rotulo:Hide(); p.campo.ajuda:Hide()
+
+    p.pular = UI.Botao(p, "Pular", 62, 32)
     p.pular:SetFrameLevel(p.topo)
     p.pular:SetScript("OnClick", function() GPS:PularAnuncio() end)
-    p.aviso = cab:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    p.aviso = cab:CreateFontString(nil, "OVERLAY", "GameFontDisable")
     p.aviso:SetJustifyH("LEFT")
 
     local tempo = 0
@@ -293,6 +326,24 @@ local function NaBolsa(id)
     return f and f(id, false) or 0
 end
 
+-- Sufixo ("of the Eagle") da peça na bolsa, como o leilão vê (itemKey.itemSuffix); 0 = sem sufixo
+local function SufixoNaBolsa(id)
+    local AH = C_AuctionHouse
+    if not (AH and AH.GetItemKeyFromItem and GPS.LinkNaBolsa and GPS:LinkNaBolsa(id)) then return 0 end
+    for bolsa = 0, 4 do
+        for slot = 1, (C_Container.GetContainerNumSlots(bolsa) or 0) do
+            local i = C_Container.GetContainerItemInfo(bolsa, slot)
+            if i and i.itemID == id and not i.isBound then
+                local ok, chave = pcall(AH.GetItemKeyFromItem, ItemLocation:CreateFromBagAndSlot(bolsa, slot))
+                return ok and chave and chave.itemSuffix or 0
+            end
+        end
+    end
+    return 0
+end
+
+local precoDigitado = {} -- [id] = preço que você digitou (item que não está no leilão)
+
 local function MontarFila()
     -- Os itens de leilão do "Vender agora" que estão na bolsa.
     -- Um item que entrou na lista FICA nela até: você anunciar tudo (sai da bolsa),
@@ -302,14 +353,15 @@ local function MontarFila()
     local selecionado = fila[atual] and fila[atual].id
     local nova, vistos = {}, {}
     for _, it in ipairs(GPS.VendasDoInventario and GPS:VendasDoInventario() or {}) do
-        if it.onde == "leilao" and (it.bolsa or 0) > 0 and it.unit and not descartados[it.id] then
+        if it.onde == "leilao" and (it.bolsa or 0) > 0 and (it.unit or it.fora) and not descartados[it.id] then
             local porDia = GPS.VendaPorDia and GPS:VendaPorDia(it.id)
             local qtd = it.bolsa
             if porDia and porDia >= 1 then qtd = math.min(qtd, math.max(1, porDia)) end
             local e = { id = it.id, qtd = qtd, unit = it.unit, custo = it.custo or 0,
-                valor = it.leilao * qtd / math.max(1, it.qtd), recebe = it.leilao / math.max(1, it.qtd),
+                valor = (it.leilao or 0) * qtd / math.max(1, it.qtd), recebe = (it.leilao or 0) / math.max(1, it.qtd),
                 vendedor = it.vendedor and it.vendedor / math.max(1, it.qtd) or 0, porDia = porDia,
-                origem = it.origemTexto }
+                origem = it.origemTexto, melhoria = it.melhoria, incerto = it.incerto,
+                fora = it.fora, ultimoReal = it.ultimoReal, sufixo = SufixoNaBolsa(it.id) }
             table.insert(nova, e)
             vistos[it.id] = true
             lembrados[it.id] = e
@@ -411,8 +463,14 @@ local function LerBrowse()
         local id = r.itemKey and r.itemKey.itemID
         if id and r.minPrice and r.minPrice > 0 then
             local c = achou[id]
-            if not c or r.minPrice < c.preco then
-                achou[id] = { preco = r.minPrice, meu = r.containsOwnerItem, qtd = r.totalQuantity, t = agora }
+            if not c then c = { porSufixo = {}, t = agora, qtd = 0 }; achou[id] = c end
+            if not c.preco or r.minPrice < c.preco then c.preco, c.meu = r.minPrice, r.containsOwnerItem end
+            c.qtd = c.qtd + (r.totalQuantity or 0)
+            -- cada sufixo ("of the Eagle") é uma linha própria no leilão, com preço próprio
+            local suf = r.itemKey.itemSuffix or 0
+            local ps = c.porSufixo[suf]
+            if not ps or r.minPrice < ps.preco then
+                c.porSufixo[suf] = { preco = r.minPrice, meu = r.containsOwnerItem, qtd = r.totalQuantity }
             end
         end
     end
@@ -437,47 +495,111 @@ local function Liquido(id, preco)
     return math.floor(preco * 0.95) - math.max(1, math.floor(venda * 0.60)), venda
 end
 
--- Devolve: preço, motivo, estado ("conferindo" | "falhou" | "prejuizo" | nil)
+-- Devolve: preço, motivo, estado
+--   estado nil        = preço certo (anúncio da mesma peça no leilão agora)
+--   "incerto"         = tem preço, mas o motivo diz por que não dá para ter certeza (anuncia mesmo assim)
+--   "fora"            = este item não está no leilão: só anuncia com o preço que você digitar
+--   "conferindo" | "falhou" | "vencido" | "prejuizo"
 PrecoDeAnuncio = function(f)
     local c = cotacao[f.id]
     if not c or GetTime() - c.t > VALIDADE then return nil, "conferindo o preço de agora no leilão...", "conferindo" end
     if c.falhou then return nil, "o leilão não respondeu. Clique para conferir de novo.", "falhou" end
-    local preco
+    local preco, incerto, digitado
+    local alvo = c
+    if not c.ninguem and (f.sufixo or 0) ~= 0 and c.porSufixo then
+        -- peça com sufixo: vale o anúncio do MESMO sufixo
+        alvo = c.porSufixo[f.sufixo]
+        if not alvo then alvo, incerto = c, "no leilão só tem esta peça com outro sufixo" end
+    end
     if c.ninguem then
-        -- ninguém vende agora: o preço justo do scan (sem concorrência, não precisa baixar)
-        local p = GPSProfissaoDB.precos and GPSProfissaoDB.precos[f.id]
-        preco = p and p.min
-        if not preco then return nil, "ninguém vende e não há preço no scan", "prejuizo" end
-    elseif c.meu then
-        preco = c.preco          -- o mais barato pode ser o seu: empata, não se rebaixa
+        preco, digitado = precoDigitado[f.id], true
+        if not preco then
+            return nil, "Este item não está no leilão. Digite o preço abaixo e anuncie.", "fora"
+        end
+    elseif alvo.meu then
+        preco = alvo.preco          -- o mais barato é o seu: empata, não se rebaixa
+        incerto = incerto or "o anúncio mais barato é o seu"
     else
-        preco = c.preco - 1      -- 1 cobre abaixo do mais barato de agora
+        preco = alvo.preco - 1      -- 1 cobre abaixo do mais barato de agora
     end
     if preco <= 0 then return nil, "sem preço", "prejuizo" end
     local liquido, venda = Liquido(f.id, preco)
     if liquido <= venda then
         return nil, string.format("a %s não vale: o vendedor paga %s e o leilão deixaria %s", Ouro(preco), Ouro(venda), Ouro(math.max(0, liquido))), "prejuizo"
     end
+    if digitado then return preco, "preço digitado por você (ninguém vende esta peça agora)", "incerto" end
     if f.custo and f.custo > 0 and liquido <= f.custo then
         return nil, string.format("a %s você recebe %s, menos do que pagou (%s)", Ouro(preco), Ouro(liquido), Ouro(f.custo)), "prejuizo"
     end
     local normal = GPS.PrecoNormal and GPS:PrecoNormal(f.id)
-    if normal and preco < normal * 0.75 then
+    if normal and preco < normal * 0.75 and not incerto then
         return nil, string.format("a %s está mais de 25%% abaixo do normal (%s): espere subir", Ouro(preco), Ouro(normal)), "prejuizo"
     end
+    if GPS.ForaDoNormal and GPS:ForaDoNormal(f.id, preco) then
+        incerto = incerto or string.format("muito acima do normal (%s): pode não vender", Ouro(normal or 0))
+    elseif (alvo.qtd or 0) <= 1 and not normal then
+        incerto = incerto or "só 1 anúncio no leilão e sem histórico para comparar"
+    end
+    if incerto then return preco, incerto, "incerto" end
     return preco
 end
+
+-- Estado para o ícone da linha: o da conferência de agora, ou o do scan enquanto não confere
+local function EstadoDaLinha(f)
+    local preco, motivo, estado = PrecoDeAnuncio(f)
+    if estado == "conferindo" or estado == "falhou" then
+        if f.fora then return "fora", "Este item não está no leilão (último scan)." end
+        if f.incerto then return "incerto", "Não tenho certeza do preço: " .. f.incerto .. "." end
+        return nil
+    end
+    if estado == "fora" then return "fora", "Este item não está no leilão." end
+    if estado == "incerto" then return "incerto", "Não tenho certeza do preço: " .. motivo .. "." end
+    return estado, motivo
+end
+function GPS:EstadoDaLinhaDe(f) return EstadoDaLinha(f) end
+function GPS:ItemDaFila(i) return fila[i] end
+local ICONE_ESTADO = {
+    incerto = "Interface\\RAIDFRAME\\ReadyCheck-Waiting",
+    fora = "Interface\\RAIDFRAME\\ReadyCheck-NotReady",
+}
 
 -- Scan novo: esquece tudo que veio de scans anteriores (itens lembrados, descartados e preços
 -- conferidos) e a lista é montada do zero com o scan de agora.
 function GPS:ZerarPainelDoScan()
     wipe(lembrados); wipe(descartados); wipe(cotacao); wipe(tentativas); wipe(ultimoPedido)
     fila, atual = {}, 1
-    if self.painelScan then self.painelScan.filaMontada = nil end
+    if self.painelScan then self.painelScan.filaMontada = nil; self.painelScan.campo.id = nil end
 end
 
 function GPS:PrecoDeAnuncioDe(f) return PrecoDeAnuncio(f) end
 function GPS:CotacaoDe(id) local c = cotacao[id]; return c and GetTime() - c.t <= 30 and c or nil end
+
+-- "12g 50s", "12.5" (= 12g 50s), "80s", "1g 2s 3c" -> cobre (nil se não entendeu)
+local function LerPreco(texto)
+    texto = (texto or ""):lower():gsub(",", ".")
+    if texto:find("[gsc]") then
+        local total, achou = 0, false
+        for n, u in texto:gmatch("([%d%.]+)%s*([gsc])") do
+            local v = tonumber(n)
+            if v then
+                achou = true
+                total = total + v * (u == "g" and 10000 or u == "s" and 100 or 1)
+            end
+        end
+        return achou and total > 0 and math.floor(total + 0.5) or nil
+    end
+    local v = tonumber(texto)
+    return v and v > 0 and math.floor(v * 10000 + 0.5) or nil
+end
+local function TextoDoPreco(cobre)
+    local g, sv, c = math.floor(cobre / 10000), math.floor(cobre % 10000 / 100), cobre % 100
+    local t = {}
+    if g > 0 then t[#t + 1] = g .. "g" end
+    if sv > 0 then t[#t + 1] = sv .. "s" end
+    if c > 0 or #t == 0 then t[#t + 1] = c .. "c" end
+    return table.concat(t, " ")
+end
+function GPS:DigitarPreco(id, texto) precoDigitado[id] = LerPreco(texto) end
 
 function GPS:EscolherParaAnunciar(i)
     atual = i
@@ -498,6 +620,12 @@ function GPS:AnunciarAtual()
     if not f then return end
     local preco, motivo, estado = PrecoDeAnuncio(f)
     if not preco then
+        if estado == "fora" then
+            local campo = self.painelScan and self.painelScan.campo
+            if campo and campo:IsShown() then campo:SetFocus() end
+            self:Print((select(2, GetItemInfo(f.id)) or "item") .. ": não está no leilão. Digite o preço no campo e clique em Anunciar.")
+            return
+        end
         if estado == "prejuizo" then
             -- com o preço de AGORA não compensa: sai da lista até o próximo scan
             self:Print((select(2, GetItemInfo(f.id)) or "item") .. ": " .. motivo .. ". Tirei da lista.")
@@ -630,7 +758,11 @@ function GPS:AtualizarPainelScan()
             l.nome:SetText((nome or GPS:NomeDoItem(f.id)) .. " |cffaaaaaax" .. f.qtd .. "|r")
             -- preço conferido agora (branco) ou, enquanto não confere, o do scan (cinza, só referência)
             local preco = PrecoDeAnuncio(f)
-            l.valor:SetText(preco and Ouro(preco) or ("|cff888888" .. Ouro(f.unit or 0) .. "|r"))
+            local est = EstadoDaLinha(f)
+            if preco then l.valor:SetText(Ouro(preco))
+            elseif est == "fora" then l.valor:SetText("|cffff6060não está no leilão|r")
+            else l.valor:SetText("|cff888888" .. Ouro(f.unit or 0) .. "|r") end
+            if ICONE_ESTADO[est] then l.estado:SetTexture(ICONE_ESTADO[est]); l.estado:Show() else l.estado:Hide() end
             if i == atual then l.fundo:SetColorTexture(1, 0.82, 0, 0.16) else l.fundo:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.03 or 0) end
             l:Show()
         else
@@ -643,7 +775,32 @@ function GPS:AtualizarPainelScan()
         or "Escaneie para ver o que vale anunciar.")
 
     -- Botão de anunciar
-    local y = -114 - (n > 0 and n * 21 or (p.vazio:GetStringHeight() + 6)) - 6
+    local y = Y_LISTA - (n > 0 and n * ALT_L or (p.vazio:GetStringHeight() + 6)) - 8
+    -- campo de preço só para item que não está no leilão
+    local sel = fila[atual]
+    local estSel
+    if sel then estSel = select(3, PrecoDeAnuncio(sel)) end
+    local ninguem = sel and cotacao[sel.id] and cotacao[sel.id].ninguem
+    local mostrarCampo = sel and (estSel == "fora" or (sel.fora and estSel == "conferindo")
+        or (ninguem and estSel == "incerto"))
+    local campo = p.campo
+    if mostrarCampo then
+        if campo.id ~= sel.id then
+            campo.id = sel.id
+            -- já vem com o último preço real desta peça (se ela já apareceu à venda); você confere e muda
+            local inicial = precoDigitado[sel.id] or sel.ultimoReal
+            if inicial and not precoDigitado[sel.id] then precoDigitado[sel.id] = inicial end
+            campo:SetText(inicial and TextoDoPreco(inicial) or "")
+        end
+        campo:ClearAllPoints()
+        campo:SetPoint("TOPLEFT", p, "TOPLEFT", 10 + 130, y - 2)
+        campo:Show(); campo.rotulo:Show(); campo.ajuda:Show()
+        y = y - 32
+    else
+        campo:Hide(); campo.rotulo:Hide(); campo.ajuda:Hide()
+        if campo:HasFocus() then campo:ClearFocus() end
+        campo.id = nil
+    end
     p.anunciar:ClearAllPoints()
     p.anunciar:SetPoint("TOPLEFT", 10, y)
     p.pular:ClearAllPoints()
@@ -662,10 +819,18 @@ function GPS:AtualizarPainelScan()
         end
         p.anunciar:SetText(preco and string.format("Anunciar %d a %s", f.qtd, Ouro(preco))
             or (estado == "prejuizo" and "Tirar da lista") or (estado == "falhou" and "Conferir de novo")
-            or (estado == "vencido" and "Conferir preço") or "Conferindo preço...")
+            or (estado == "vencido" and "Conferir preço") or (estado == "fora" and "Digite o preço")
+            or "Conferindo preço...")
         p.anunciar:Enable()
         p.pular:Enable()
-        p.aviso:SetText(preco and "1 clique = 1 anúncio, 1c abaixo do mais barato de AGORA." or (motivo or ""))
+        if estado == "incerto" then
+            p.aviso:SetText("|TInterface\\RAIDFRAME\\ReadyCheck-Waiting:14:14|t |cffffd100Não tenho certeza do preço:|r " .. (motivo or ""))
+        elseif estado == "fora" then
+            p.aviso:SetText("|TInterface\\RAIDFRAME\\ReadyCheck-NotReady:14:14|t |cffff6060Este item não está no leilão.|r Digite o preço acima"
+                .. (f.ultimoReal and " (veio com o último preço real visto)." or " (ele nunca apareceu à venda nos seus scans)."))
+        else
+            p.aviso:SetText(preco and "1 clique = 1 anúncio, 1c abaixo do mais barato de AGORA." or (motivo or ""))
+        end
     else
         p.anunciar:SetText("Anunciar")
         p.anunciar:Disable()
@@ -674,7 +839,7 @@ function GPS:AtualizarPainelScan()
     end
     local ah = JanelaDoLeilao()
     local minimo = ah and math.floor(ah:GetHeight() / 2) or 0
-    p:SetHeight(math.max(-y + 26 + 4 + p.aviso:GetStringHeight() + 18, minimo))
+    p:SetHeight(math.max(-y + 32 + 6 + p.aviso:GetStringHeight() + 18, minimo))
 end
 
 function GPS:MostrarPainelScan()

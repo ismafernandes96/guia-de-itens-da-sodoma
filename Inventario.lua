@@ -278,6 +278,44 @@ function GPS:PodeSerMelhoria(id)
     end
 end
 
+-- Link da primeira unidade sem vínculo deste item na bolsa (para achar a variação dele)
+local function LinkNaBolsa(id)
+    if not (C_Container and C_Container.GetContainerItemInfo) then return nil end
+    for bolsa = 0, 4 do
+        for slot = 1, (C_Container.GetContainerNumSlots(bolsa) or 0) do
+            local i = C_Container.GetContainerItemInfo(bolsa, slot)
+            if i and i.itemID == id and not i.isBound then return i.hyperlink end
+        end
+    end
+end
+GPS.LinkNaBolsa = function(_, id) return LinkNaBolsa(id) end
+
+-- Preço da MESMA variação (sufixo) no último scan:
+--   unit, nil      = tem anúncio dela (preço do anúncio mais barato - 1c)
+--   nil, "outra"   = o item está no leilão, mas só com outro sufixo
+--   nil, "fora"    = nenhum anúncio desta variação
+--   nil, nil       = item sem sufixo (vale o preço pelo ID)
+function GPS:PrecoDaVariacao(id)
+    local chave = self.Variacao and self:Variacao(LinkNaBolsa(id))
+    if not chave then return nil, nil end
+    local v = GPSProfissaoDB.precosVar and GPSProfissaoDB.precosVar[chave]
+    local ultimo = GPSProfissaoDB.ultimoScan
+    if v and v.t and ultimo and v.t >= ultimo and v.min > 1 then return v.min - 1, nil end
+    local p = GPSProfissaoDB.precos and GPSProfissaoDB.precos[id]
+    if p and p.t and ultimo and p.t >= ultimo then return nil, "outra" end
+    return nil, "fora"
+end
+
+-- Último preço REAL em que esta peça apareceu à venda (scans anteriores), ou nil
+function GPS:UltimoPrecoReal(id)
+    local chave = self.Variacao and self:Variacao(LinkNaBolsa(id))
+    local v = chave and GPSProfissaoDB.precosVar and GPSProfissaoDB.precosVar[chave]
+    if v and v.min then return v.min, v.t end
+    if chave then return nil end -- com sufixo: outra variação não serve
+    local p = GPSProfissaoDB.precos and GPSProfissaoDB.precos[id]
+    if p and p.min and not p.meu then return p.min, p.t end
+end
+
 -- Tem pelo menos um na bolsa que NÃO está vinculado (dá para anunciar)?
 function GPS:TemSemVinculo(id)
     if not (C_Container and C_Container.GetContainerItemInfo) then return true end
@@ -305,9 +343,8 @@ function GPS:CalcularVendas()
       local melhoria = equip and self:PodeSerMelhoria(id)
       if equip and not self:TemSemVinculo(id) then
           -- vinculado: não vai para o leilão (o vendedor ou a desmontagem cuidam disso)
-      elseif melhoria then
-          table.insert(fora, { id = id, motivo = melhoria })
       elseif not self:NuncaVender(id) then
+        -- (item que pode ser melhoria para você continua na lista, só com um aviso)
         local qtd = q.bolsa + q.banco
         local _, _, qualidade, _, _, _, _, _, _, _, venda = GetItemInfo(id)
         venda = venda or 0
@@ -315,8 +352,32 @@ function GPS:CalcularVendas()
         if sobra > 0 then
             local doBanco = math.max(0, sobra - q.bolsa)
             local vendedor = venda * sobra
-            local item = { id = id, qtd = sobra, vendedor = vendedor, banco = doBanco, bolsa = sobra - doBanco }
+            local item = { id = id, qtd = sobra, vendedor = vendedor, banco = doBanco, bolsa = sobra - doBanco,
+                melhoria = melhoria or nil }
             local unit, motivo = self:PrecoDeVendaSeguro(id)
+            -- Equipamento com sufixo ("of the Eagle"): o preço é o da MESMA variação no leilão
+            local scanNovo = GPSProfissaoDB.ultimoScan and self:Agora() - GPSProfissaoDB.ultimoScan <= FRESCO
+            if equip and scanNovo then
+                local vUnit, vEstado = self:PrecoDaVariacao(id)
+                if vUnit then unit, motivo = vUnit, nil
+                elseif vEstado == "outra" and unit then
+                    item.incerto = "no leilão só tem esta peça com outro sufixo"
+                end
+            end
+            if unit and GPSProfissaoDB.precos[id] and GPSProfissaoDB.precos[id].meu then
+                item.incerto = item.incerto or "o único anúncio no leilão é o seu"
+            end
+            -- Não está no leilão: ninguém anunciou este item no último scan (comum com BoE).
+            -- Itens verdes ou melhores e equipamentos entram na lista mesmo assim, SEM preço inventado:
+            -- o painel avisa e você digita o preço (vem preenchido com o último preço real, se houver).
+            if not unit and scanNovo and (motivo == "sem scan" or motivo == "não apareceu no último scan")
+                and ((qualidade or 0) >= 2 or equip) and (not equip or self:TemSemVinculo(id)) then
+                item.onde, item.fora = "leilao", true
+                item.ultimoReal = self:UltimoPrecoReal(id)
+                item.leilao, item.valor, item.ganho = 0, 0, 0
+                table.insert(lista, item)
+                motivo = false
+            end
             if unit then
                 local recebeUnit = math.floor(unit * CORTE_LEILAO)
                 -- depósito: 60% do preço do vendedor (anúncio de 24 h), no mínimo 1 cobre por anúncio.

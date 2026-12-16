@@ -565,3 +565,16 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Rota de Alquimia: Superior Mana Potion agora pede 1 Sungrass e 1 Blindweed (era 2 de cada).
 - Preços: quando o preço de um item sobe de verdade e continua alto (3 scans ou mais, ao longo de 36 horas, com 3+ unidades à venda), o addon aceita o novo preço. Antes, um item que passou de 3x o preço antigo ficava preso no preço velho e com o aviso "normalmente não vende" para sempre.
 - Sem scan recente, o preço usado é o dos últimos 7 dias (antes era o mês inteiro, que ficava atrasado depois de um patch). O "preço normal" usa os últimos 14 dias.
+
+## Novidades da 1.36.6
+- Painel do leilão: o preço é sempre o valor real do anúncio no leilão, nunca inventado. Cada item mostra o que o addon sabe:
+  - sem ícone: preço certo (anúncio da mesma peça no leilão agora);
+  - "?" amarelo, "Não tenho certeza do preço": tem anúncio, mas só da mesma peça com outro sufixo, só o seu, só 1 anúncio sem histórico, ou muito acima do normal. Anuncia mesmo assim, com o motivo escrito;
+  - X vermelho, "Este item não está no leilão": ninguém vende esta peça agora. Aparece um campo para você digitar o preço (vem preenchido com o último preço real em que ela apareceu nos seus scans, se apareceu).
+- Itens que ninguém mais vende (comum com BoE) e equipamentos que podem ser melhoria para você voltam a aparecer na lista (antes sumiam).
+- Preço por variação, como o One for All faz: o mesmo item com sufixo diferente ("of the Eagle", "of the Bear") tem preço próprio. Antes um "of the Monkey" barato puxava o preço do seu "of the Eagle".
+- Seus próprios anúncios não contam mais como preço do scan (antes o addon podia rebaixar o seu próprio anúncio).
+- O addon lê junto o scan completo de outros addons (Auctionator, One for All): preços novos sem esperar os 15 minutos.
+- Painel do leilão maior: letras, ícones, linhas e botões maiores.
+- Corrigido: a dica ao passar o mouse nas linhas do painel do leilão não aparecia.
+- GPS de Profissão abre de uma vez (antes abria com as caixinhas vazias e preenchia depois).

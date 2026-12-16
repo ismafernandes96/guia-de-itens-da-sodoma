@@ -334,7 +334,10 @@ function GPS:MostrarAba(chave, ...)
             if self.rastreador.trocar then self.rastreador.trocar:Hide() end
             GPSProfissaoChar.minimizado = false
             self.rastreador:Show()
-            self:Atualizar()
+            -- desenha tudo AGORA, no mesmo quadro em que a aba aparece (antes esperava 0,3 s e a
+            -- aba abria só com as caixinhas vazias, preenchendo depois)
+            local ok = pcall(function() self:AtualizarInterface(self:LerSkills()) end)
+            if not ok then self:Atualizar() end
         elseif chave == "farm" then
             self:AbrirFarm()
             Encaixar(self.janelaFarm)

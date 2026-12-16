@@ -241,6 +241,14 @@ end
 -- Um único anúncio absurdo (1 unidade por 1 cobre, por exemplo) não distorce o valor.
 local FATIA_JUSTA = 0.15
 
+-- Só os anúncios de OUTRAS pessoas (os seus não são preço de mercado). Se só tem os seus, usa os seus.
+local function DosOutros(anuncios)
+    local outros = {}
+    for _, a in ipairs(anuncios) do if not a[5] then outros[#outros + 1] = a end end
+    if #outros == 0 then return anuncios, true end
+    return outros, false
+end
+
 local function PrecoJusto(anuncios)
     table.sort(anuncios, function(a, b) return a[1] < b[1] end)
     local total = 0
@@ -281,11 +289,64 @@ local function AvisarPainel()
     end
 end
 
--- Etapa 1: ler os anúncios do servidor
-local function ProcessarEmLotes(total, lerLinha, aoTerminar)
-    local anuncios, i = {}, 1
+-- Variação do item (como o One for All faz): o mesmo item com sufixo diferente ("of the Eagle",
+-- "of the Bear") é outra peça, com outro preço. Chave = o link sem encantamento, gemas, ID único e nível,
+-- só com o ID e os bônus. Devolve nil para item sem bônus (aí vale o preço pelo ID).
+function GPS:Variacao(link)
+    local s = type(link) == "string" and link:match("item:[%-%d:]+")
+    if not s then return nil end
+    local f, n = {}, 0
+    for v in (s .. ":"):gmatch("([^:]*):") do n = n + 1; f[n] = v end
+    local id = tonumber(f[2])
+    local nb = tonumber(f[14]) or 0
+    local suf = tonumber(f[8]) or 0 -- sufixo aleatório (clientes clássicos)
+    if not id or (nb == 0 and suf == 0) then return nil end
+    local out = { f[2], tostring(suf), tostring(nb) }
+    for k = 1, nb do out[#out + 1] = f[14 + k] or "" end
+    return table.concat(out, ":"), id
+end
+
+-- Equipamento (arma/armadura): só nele a variação importa (guardado por ID: chamada barata)
+local ehEquip = {}
+local function EquipDoScan(id)
+    local e = ehEquip[id]
+    if e == nil then
+        local classe = select(6, (C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant)(id))
+        e = classe == 2 or classe == 4
+        ehEquip[id] = e
+    end
+    return e
+end
+
+-- Etapa 1: ler os anúncios do servidor.
+-- Os SEUS anúncios entram na lista (as vendas por hora contam por vendedor), mas ficam marcados
+-- e não servem de preço: senão o addon rebaixava o próprio anúncio.
+local function ProcessarEmLotes(total, lerLinha, aoTerminar, linkDe)
+    local anuncios, variacoes, pendentes, i = {}, {}, {}, 1
+    local eu = UnitName and UnitName("player")
     GPS.scanFase, GPS.scanLidos, GPS.scanTotal = "lendo", 0, total
     GPS.scanEtapa = 1
+    local function AnotarVariacao(chave, unit)
+        local v = variacoes[chave]
+        if not v then variacoes[chave] = { min = unit, q = 1 } else
+            v.q = v.q + 1
+            if unit < v.min then v.min = unit end
+        end
+    end
+    -- itens com bônus que o jogo ainda não carregou: pede e espera até 5 s (One for All faz igual)
+    local function Resolver(tentativa)
+        local faltam = {}
+        for _, pd in ipairs(pendentes) do
+            local chave = GPS:Variacao(linkDe(pd[1]))
+            if chave then AnotarVariacao(chave, pd[2]) else faltam[#faltam + 1] = pd end
+        end
+        pendentes = faltam
+        if #pendentes > 0 and tentativa < 4 then
+            C_Timer.After(tentativa == 1 and 0.5 or 1.5, function() Resolver(tentativa + 1) end)
+        else
+            aoTerminar(anuncios, variacoes)
+        end
+    end
     local function lote()
         local inicio = relogio()
         while i <= total and relogio() - inicio < ORCAMENTO_MS do
@@ -293,8 +354,20 @@ local function ProcessarEmLotes(total, lerLinha, aoTerminar)
             if id and arremate and arremate > 0 and qtd and qtd > 0 then
                 local l = anuncios[id]
                 if not l then l = {}; anuncios[id] = l end
-                -- { preço por unidade, quantidade, vendedor, tempo restante (1 a 4) }
-                l[#l + 1] = { math.floor(arremate / qtd), qtd, dono or "?", tempo or 4 }
+                local meu = eu and dono == eu or nil
+                local unit = math.floor(arremate / qtd)
+                -- { preço por unidade, quantidade, vendedor, tempo restante (1 a 4), é seu }
+                l[#l + 1] = { unit, qtd, dono or "?", tempo or 4, meu }
+                if linkDe and qtd == 1 and not meu and EquipDoScan(id) then
+                    local link = linkDe(i)
+                    if link then
+                        local chave = GPS:Variacao(link)
+                        if chave then AnotarVariacao(chave, unit) end
+                    else
+                        pendentes[#pendentes + 1] = { i, unit }
+                        if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+                    end
+                end
             end
             i = i + 1
         end
@@ -302,8 +375,10 @@ local function ProcessarEmLotes(total, lerLinha, aoTerminar)
         AvisarPainel()
         if i <= total then
             C_Timer.After(0, lote)
+        elseif #pendentes > 0 then
+            Resolver(1)
         else
-            aoTerminar(anuncios)
+            aoTerminar(anuncios, variacoes)
         end
     end
     lote()
@@ -314,8 +389,19 @@ end
 --   3) vendas por hora (comparando com o scan anterior)
 --   4) limpar dados velhos e refazer as listas (Vender agora, Fazer hoje...)
 -- Depois, com o scan já pronto na tela: preços para a guilda (2 s), alertas (4 s) e o conhecimento (20 s).
-function GPS:FinalizarScan(anuncios)
+local DIAS_VARIACAO = 14 -- o último preço de cada variação fica guardado 14 dias ("último preço real")
+
+function GPS:FinalizarScan(anuncios, variacoes)
     local agora, n = GPS:Agora(), 0
+    -- preço de cada variação (sufixo) de equipamento
+    if variacoes then
+        local pv = GPSProfissaoDB.precosVar or {}
+        GPSProfissaoDB.precosVar = pv
+        for chave, v in pairs(variacoes) do pv[chave] = { min = v.min, q = v.q, t = agora } end
+        for chave, v in pairs(pv) do
+            if not v.t or agora - v.t > DIAS_VARIACAO * 86400 then pv[chave] = nil end
+        end
+    end
     self.catalogoCompleto = nil -- itens novos do leilão entram no Guia
     local ids = {}
     for id in pairs(anuncios) do ids[#ids + 1] = id end
@@ -326,12 +412,12 @@ function GPS:FinalizarScan(anuncios)
         local inicio = relogio()
         while k <= #ids and relogio() - inicio < ORCAMENTO_MS do
             local id = ids[k]
-            local lista = anuncios[id]
+            local lista, soMeus = DosOutros(anuncios[id])
             local justo, menor, total = PrecoJusto(lista)
             local c20 = CustoDeCompra(lista, 20)
             GPSProfissaoDB.precos[id] = { min = justo, t = agora, b = menor ~= justo and menor or nil,
-                q = total, c = (c20 and c20 ~= justo) and c20 or nil }
-            self:RegistrarHistorico(id, justo, agora, hora)
+                q = total, c = (c20 and c20 ~= justo) and c20 or nil, meu = soMeus or nil }
+            if not soMeus then self:RegistrarHistorico(id, justo, agora, hora) end
             n = n + 1
             k = k + 1
         end
@@ -430,16 +516,33 @@ function GPS:EscanearLeilao()
     end
 end
 
--- API moderna: a lista completa chega de uma vez
+-- API moderna: a lista completa chega de uma vez.
+-- Também lê junto o scan completo de OUTRO addon (Auctionator, One for All): preços novos sem gastar
+-- a espera de 15 min (que vale para todos os addons juntos).
 function GPS:REPLICATE_ITEM_LIST_UPDATE()
-    self.eventos:UnregisterEvent("REPLICATE_ITEM_LIST_UPDATE")
-    local total = C_AuctionHouse.GetNumReplicateItems()
+    local AH = C_AuctionHouse
+    if self.escaneando ~= "moderno" then
+        -- scan de outro addon: só com o leilão aberto, sem nenhum scan nosso em andamento,
+        -- e uma vez só (o evento pode chegar mais de uma vez)
+        if self.escaneando or not self.leilaoAberto then return end
+        if GetTime() - (self.ultimoScanLido or -1000) < 60 then return end
+        if (AH.GetNumReplicateItems() or 0) == 0 then return end
+        self.escaneando = "moderno"
+        self.scanId = (self.scanId or 0) + 1
+        GPSProfissaoDB.ultimoPedidoScan = time()
+        self:Print("lendo junto o scan completo de outro addon...")
+    elseif self.scanFase ~= "aguardando" then
+        return -- o mesmo scan chegando de novo
+    end
+    self.ultimoScanLido = GetTime()
+    local total = AH.GetNumReplicateItems()
     ProcessarEmLotes(total, function(k)
         local _, _, qtd, _, _, _, _, _, _, arremate, _, _, _, dono, _, _, id =
-            C_AuctionHouse.GetReplicateItemInfo(k - 1) -- índice começa em 0
-        local tempo = C_AuctionHouse.GetReplicateItemTimeLeft and C_AuctionHouse.GetReplicateItemTimeLeft(k - 1)
+            AH.GetReplicateItemInfo(k - 1) -- índice começa em 0
+        local tempo = AH.GetReplicateItemTimeLeft and AH.GetReplicateItemTimeLeft(k - 1)
         return qtd, arremate, id, dono, tempo
-    end, function(menores) self:FinalizarScan(menores) end)
+    end, function(menores, variacoes) self:FinalizarScan(menores, variacoes) end,
+    AH.GetReplicateItemLink and function(k) return AH.GetReplicateItemLink(k - 1) end)
 end
 
 -- API antiga (getAll)
@@ -456,12 +559,15 @@ end
 
 function GPS:AUCTION_HOUSE_SHOW()
     self.leilaoAberto = true
+    -- fica ouvindo enquanto o leilão está aberto (para ler junto o scan de outros addons)
+    if C_AuctionHouse and C_AuctionHouse.ReplicateItems then pcall(self.eventos.RegisterEvent, self.eventos, "REPLICATE_ITEM_LIST_UPDATE") end
     if self.MostrarPainelScan then self:MostrarPainelScan() end
     if self.AtualizarInterface then self:Atualizar() end
 end
 
 function GPS:AUCTION_HOUSE_CLOSED()
     self.leilaoAberto = false
+    if not self.escaneando then pcall(self.eventos.UnregisterEvent, self.eventos, "REPLICATE_ITEM_LIST_UPDATE") end
     if self.EsconderPainelScan then self:EsconderPainelScan() end
     if self.AtualizarInterface then self:Atualizar() end
 end

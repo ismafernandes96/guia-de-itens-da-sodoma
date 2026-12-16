@@ -1336,6 +1336,15 @@ function GPS:AtualizarVendas()
                 elseif pl.porHora then
                     table.insert(l.detalhe, string.format("Vende uns %d por hora: quantidade limitada a meio dia de vendas.", math.max(1, math.floor(pl.porHora))))
                 end
+            elseif item.fora then
+                -- ninguém vende esta peça agora: sem preço inventado
+                l.valor:SetText("|TInterface\\RAIDFRAME\\ReadyCheck-NotReady:14:14|t |cffff6060Este item não está no leilão|r")
+                l.detalhe = {
+                    "|cffff6060Ninguém está vendendo esta peça no leilão agora (último scan).|r",
+                    item.ultimoReal and ("Último preço real visto nos seus scans: " .. self:Ouro(item.ultimoReal) .. ".")
+                        or "Ela nunca apareceu à venda nos seus scans.",
+                    "No painel do leilão você digita o preço e anuncia.",
+                }
             elseif item.onde == "vendedor" then
                 l.valor:SetText("Vendedor: " .. self:Ouro(item.vendedor) .. "  " .. Cinza("(item cinza)"))
             else
@@ -1360,6 +1369,13 @@ function GPS:AtualizarVendas()
                     self.TextoGiro and self:TextoGiro(item.id) or "Vendas por hora: faça dois scans com 15 min ou mais de diferença.",
                     item.origemTexto and ("Seus: " .. item.origemTexto) or nil,
                 }
+                if item.incerto then
+                    l.valor:SetText("|TInterface\\RAIDFRAME\\ReadyCheck-Waiting:14:14|t " .. l.valor:GetText())
+                    table.insert(l.detalhe, 2, "|cffffd100Não tenho certeza do preço: " .. item.incerto .. ".|r")
+                end
+                if item.melhoria then
+                    table.insert(l.detalhe, 2, "|cff66bbffPode ser melhoria para você: " .. item.melhoria .. ".|r")
+                end
                 if item.encalhou then
                     table.insert(l.detalhe, 2, string.format("|cffff9933%d voltou do leilão sem vender: o anúncio novo sai 1c abaixo do mais barato de agora.|r", item.encalhou.n))
                 end
