@@ -12,15 +12,21 @@ local FRESCO = 8 * 3600   -- o preço de agora tem que ser de um scan recente
 local CORTE_LEILAO = 0.95
 local SETA = "|TInterface\\Buttons\\Arrow-Up-Up:12:12:0:2|t"
 
--- Preço normal: mediana das médias diárias, sem contar hoje
+-- Preço normal: mediana das médias diárias dos últimos 14 dias com preço, sem contar hoje
+-- (o mês inteiro deixava o "normal" preso no preço de antes de um patch)
+local DIAS_NORMAL = 14
 local function PrecoNormal(id)
     local h = GPSProfissaoDB.historico and GPSProfissaoDB.historico[id]
     if not h then return end
     local hoje = math.floor(GPS:Agora() / 86400)
-    local valores = {}
+    local dias = {}
     for dia, d in pairs(h) do
-        if type(dia) == "number" and dia < hoje and d.n > 0 then table.insert(valores, d.s / d.n) end
+        if type(dia) == "number" and dia < hoje and d.n > 0 then table.insert(dias, dia) end
     end
+    table.sort(dias)
+    while #dias > DIAS_NORMAL do table.remove(dias, 1) end
+    local valores = {}
+    for _, dia in ipairs(dias) do table.insert(valores, h[dia].s / h[dia].n) end
     local n = #valores
     if n < DIAS_MIN then return nil, n end
     table.sort(valores)
@@ -34,8 +40,14 @@ function GPS:PrecoNormal(id) return (PrecoNormal(id)) end
 -- 16s anunciada a 333g). O addon MOSTRA e USA o preço real do leilão, mas avisa que
 -- normalmente não vende por esse valor.
 local LIMITE_REAL = 3
+-- O preço alto já se confirmou em vários scans (o mercado mudou): não é anúncio fora da realidade
+local function AltaConfirmada(id)
+    local h = GPSProfissaoDB.historico and GPSProfissaoDB.historico[id]
+    return h and h.alto and h.alto.ok
+end
+
 function GPS:ForaDoNormal(id, preco)
-    if not preco then return nil end
+    if not preco or AltaConfirmada(id) then return nil end
     local normal = PrecoNormal(id)
     if normal and normal > 0 and preco > normal * LIMITE_REAL then return normal end
 end
@@ -53,7 +65,7 @@ function GPS:EmAlta(id)
     if not normal or normal <= 0 then return nil end
     local pct = p.min / normal - 1
     -- muito acima do normal: não é "alta", é anúncio que ninguém compra (aviso no lugar do %)
-    if p.min > normal * LIMITE_REAL then
+    if p.min > normal * LIMITE_REAL and not AltaConfirmada(id) then
         return { atual = p.min, normal = normal, pct = pct, dias = dias, fora = true }
     end
     -- precisa subir 30% e pelo menos 20 cobre por unidade (evita alarme em item de 1 cobre)

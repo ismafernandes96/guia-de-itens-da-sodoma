@@ -157,7 +157,7 @@ GPS:RegistrarProfissao({
             tipo = "craftar", de = 260, ate = 270, qtd = 10,
             titulo = "Superior Mana Potion",
             receita = { id = 13443, nome = "Superior Mana Potion" },
-            reagentes = { R(CAPIM_SOL, "Capim-do-sol", 2), R(ERVA_CEGA, "Erva-cega", 2), R(FRASCO_CRISTAL, "Frasco de Cristal", 1) },
+            reagentes = { R(CAPIM_SOL, "Capim-do-sol", 1), R(ERVA_CEGA, "Erva-cega", 1), R(FRASCO_CRISTAL, "Frasco de Cristal", 1) }, -- hotfix 11/dez: era 2 + 2
             dica = "Receita no vendedor: Ulthir (Darnassus, Aliança) ou Algernon (Undercity, Horda).",
         },
         {

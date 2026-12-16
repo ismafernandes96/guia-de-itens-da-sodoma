@@ -33,9 +33,22 @@ function GPS:RegistrarHistorico(id, preco, t, horaPronta)
     t = t or GPS:Agora()
     if h.ultimoT == t then return end -- o mesmo scan chegando de mais de uma pessoa
     -- anúncio fora da realidade (mais de 3x o normal) não entra no histórico, senão o "normal"
-    -- vai subindo com anúncios que ninguém compra
+    -- vai subindo com anúncios que ninguém compra. Mas se o preço alto CONTINUA (3+ scans ao longo
+    -- de 36 h, ex.: ervas de raide depois de um patch), é o mercado que mudou: passa a valer.
     local normal = GPS.PrecoNormal and GPS:PrecoNormal(id)
-    if normal and normal > 0 and preco > normal * 3 then return end
+    if normal and normal > 0 and preco > normal * 3 then
+        local a = h.alto
+        if not a then a = { t0 = t, n = 0 }; h.alto = a end
+        if not a.ok then
+            -- 1 ou 2 unidades caras à venda (ex.: uma espada a 333g) nunca confirmam: precisa de 3+
+            local pr = GPSProfissaoDB.precos and GPSProfissaoDB.precos[id]
+            if not pr or (pr.q or 0) < 3 then return end
+            a.n = a.n + 1
+            if a.n >= 3 and t - a.t0 >= 36 * 3600 then a.ok = true else return end
+        end
+    else
+        h.alto = nil
+    end
     h.ultimoT = t
     local dia = math.floor(t / 86400)
     local d = h[dia] or { s = 0, n = 0 }
@@ -55,7 +68,11 @@ function GPS:RegistrarHistorico(id, preco, t, horaPronta)
     end
 end
 
--- Média dos últimos 14 dias (mediana das médias de cada dia: um dia estranho não distorce)
+-- Preço usado: só os últimos 7 dias com preço. Com o mês inteiro, depois de um patch
+-- (ex.: raides em 9/dez, ervas mais baratas nas receitas em 11/dez) o preço ficava semanas atrasado.
+local DIAS_MEDIA = 7
+
+-- Média recente (mediana das médias de cada dia: um dia estranho não distorce)
 function GPS:MediaHistorico(id)
     local h = GPSProfissaoDB.historico and GPSProfissaoDB.historico[id]
     if not h then return end
@@ -67,6 +84,15 @@ function GPS:MediaHistorico(id)
         end
     end
     if #dias == 0 then return end
+    table.sort(dias)
+    -- o mercado mudou de patamar (alta confirmada): vale só o preço de depois da mudança
+    if h.alto and h.alto.ok then
+        local desde = math.floor(h.alto.t0 / 86400)
+        local novos = {}
+        for _, k in ipairs(dias) do if k >= desde then novos[#novos + 1] = k end end
+        if #novos > 0 then dias = novos end
+    end
+    while #dias > DIAS_MEDIA do table.remove(dias, 1) end
     local valores = {}
     for _, k in ipairs(dias) do table.insert(valores, porDia[k]) end
     table.sort(valores)

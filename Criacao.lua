@@ -42,10 +42,53 @@ local function B36(n)
     return s
 end
 
+-- Hotfix de 11/dez/2026: Alquimia pede menos ervas (e Frasco de Cristal no lugar do Imbued Vial).
+-- Receitas guardadas antes disso (catálogo e rede) ficavam com os materiais antigos para sempre.
+-- [produto] = { [material] = quantidade nova }; [18256] = false tira o Imbued Vial e põe o Crystal Vial.
+local CORRECAO_ALQUIMIA = {
+    [13510] = { [8846] = 20, [13423] = 6 },  -- Flask of the Titans
+    [13511] = { [13463] = 20, [13467] = 6 }, -- Flask of Distilled Wisdom
+    [13512] = { [13463] = 20, [13465] = 6 }, -- Flask of Supreme Power
+    [13513] = { [13467] = 20, [13465] = 6 }, -- Flask of Chromatic Resistance
+    [13447] = { [13463] = 3, [18256] = false }, -- Elixir of Sages
+    [9264] = { [8845] = 2 },                 -- Elixir of Shadow Power
+    [13454] = { [13463] = 2 },               -- Greater Arcane Elixir
+    [13444] = { [13463] = 2, [13467] = 1 },  -- Major Mana Potion
+    [13443] = { [8838] = 1, [8839] = 1 },    -- Superior Mana Potion
+    [13442] = { [8846] = 2 },                -- Mighty Rage Potion
+}
+
 -- receitas[produto] = { prof = "Alquimia", n = quantos faz, r = { {id, qtd}, ... }, t = quando }
 local function Receitas()
-    GPSProfissaoDB.receitas = GPSProfissaoDB.receitas or {}
-    return GPSProfissaoDB.receitas
+    local db = GPSProfissaoDB
+    db.receitas = db.receitas or {}
+    if (db.receitasVersao or 0) < 2 then
+        db.receitasVersao = 2
+        for produto, rec in pairs(db.receitas) do
+            local fix = CORRECAO_ALQUIMIA[produto]
+            if fix and rec.r then
+                for _, g in ipairs(rec.r) do
+                    if fix[g[1]] then g[2] = fix[g[1]]
+                    elseif fix[g[1]] == false then g[1] = 8925 end
+                end
+            end
+            -- receitas de Alquimia que vieram do catálogo ou da rede podem ter mudado no hotfix:
+            -- a próxima leitura (sua ou de um amigo) substitui
+            if rec.prof == "Alquimia" and (rec.cat or rec.rede) then rec.velha = true end
+        end
+    end
+    return db.receitas
+end
+
+-- Os materiais mudaram? (hotfix muda quantidades e às vezes troca um material)
+local function MateriaisDiferentes(a, b)
+    if not a or not b or #a ~= #b then return true end
+    local qtd = {}
+    for _, g in ipairs(a) do qtd[g[1]] = g[2] end
+    for _, g in ipairs(b) do
+        if qtd[g[1]] ~= g[2] then return true end
+    end
+    return false
 end
 -- minhas[produto] = dificuldade ("optimal", "medium", "easy", "trivial")
 local function Minhas()
@@ -129,11 +172,13 @@ local function Guardar(prof, produto, n, reagentes, dificuldade)
     if not prof or not produto or #reagentes == 0 then return end
     local R = Receitas()
     local antes = R[produto]
-    -- "t" só muda quando a receita é nova (a sincronia manda o que é novo desde a última vez)
-    R[produto] = { prof = prof[1], n = n or 1, r = reagentes, t = (antes and not antes.rede and antes.t) or GPS:Agora(), cd = antes and antes.cd }
+    local mudou = antes and MateriaisDiferentes(antes.r, reagentes)
+    -- "t" só muda quando a receita é nova ou mudou (a sincronia manda o que é novo desde a última vez)
+    local t = (antes and not antes.rede and not mudou and antes.t) or GPS:Agora()
+    R[produto] = { prof = prof[1], n = n or 1, r = reagentes, t = t, cd = antes and antes.cd }
     Minhas()[produto] = dificuldade or "trivial"
     if vistasNaLeitura then vistasNaLeitura[produto] = true end
-    if not antes then filaRede[produto] = true end
+    if not antes or mudou then filaRede[produto] = true end
 end
 
 -- Receita que o personagem NÃO sabe: entra só no catálogo da profissão (para "Todas as receitas"),
@@ -142,7 +187,13 @@ local function GuardarCatalogo(prof, produto, n, reagentes)
     if not prof or not produto or #reagentes == 0 then return end
     local R = Receitas()
     local antes = R[produto]
-    if antes and antes.prof == prof[1] then return end -- já conhecida no catálogo
+    if antes and antes.prof == prof[1] then
+        -- já conhecida: só atualiza se um hotfix mudou os materiais
+        if not antes.velha and not MateriaisDiferentes(antes.r, reagentes) then return end
+        antes.r, antes.n, antes.t, antes.velha = reagentes, n or antes.n, GPS:Agora(), nil
+        filaRede[produto] = true
+        return
+    end
     R[produto] = { prof = prof[1], n = n or 1, r = reagentes, t = GPS:Agora(), cat = true }
     filaRede[produto] = true
 end
@@ -383,7 +434,10 @@ function GPS:ReceberReceitas(msg, remetente, confiavel)
         local campos = {}
         for c in item:gmatch("[^%.]+") do table.insert(campos, c) end
         local produto, n, prof = tonumber(campos[1] or "", 36), tonumber(campos[2] or "", 36), POR_CODIGO[campos[3] or ""]
-        if produto and n and prof and not Receitas()[produto] then
+        local antes = produto and Receitas()[produto]
+        -- receita nova, ou uma que veio da rede / ficou velha com hotfix e agora chega diferente
+        local podeTrocar = antes and (antes.rede or antes.velha)
+        if produto and n and prof and (not antes or podeTrocar) then
             local reag = {}
             local cd
             for i = 4, #campos do
@@ -399,7 +453,9 @@ function GPS:ReceberReceitas(msg, remetente, confiavel)
             relatos[chave][quem] = true
             local n2 = 0
             for _ in pairs(relatos[chave]) do n2 = n2 + 1 end
-            if #reag > 0 and (confiavel or n2 >= 2) then
+            if antes and not MateriaisDiferentes(antes.r, reag) then
+                -- igual ao que já temos: nada a trocar
+            elseif #reag > 0 and (confiavel or n2 >= 2) then
                 Receitas()[produto] = { prof = prof[1], n = n / 10, r = reag, t = self:Agora(), rede = true, cd = cd }
                 novas = true
             end

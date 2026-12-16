@@ -559,3 +559,9 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
   - Rota de Ferraria: de 75 a 85 agora faz Pedra de Amolar Grosseira (dá ponto até 90 depois do hotfix), e as pedras já servem para as receitas mais à frente.
   - Nomes novos: Totem of the Storm agora é Totem of the Maelstrom; Recipe: Elixir of Greater Firepower agora é Recipe: Elixir of Holy Power.
   - Pedidos não sugerem mais itens que viraram vinculados ao pegar: Pattern: Stormshroud Pants, Schematic: Gyrofreeze Ice Reflector, venenos de Rogue e Blinding Powder (temporário).
+
+## Novidades da 1.36.5
+- Receitas atualizadas com o hotfix de Alquimia de 11/dez/2026 (frascos com 20 ervas no lugar de 30, elixires e poções com menos ervas, Frasco de Cristal no lugar do Imbued Vial). Antes, receitas que você não sabe e as que vieram de amigos ficavam com os materiais antigos para sempre, e o custo e o lucro saíam errados. Agora, quando o jogo ou um amigo mostra materiais diferentes, o addon troca.
+- Rota de Alquimia: Superior Mana Potion agora pede 1 Sungrass e 1 Blindweed (era 2 de cada).
+- Preços: quando o preço de um item sobe de verdade e continua alto (3 scans ou mais, ao longo de 36 horas, com 3+ unidades à venda), o addon aceita o novo preço. Antes, um item que passou de 3x o preço antigo ficava preso no preço velho e com o aviso "normalmente não vende" para sempre.
+- Sem scan recente, o preço usado é o dos últimos 7 dias (antes era o mês inteiro, que ficava atrasado depois de um patch). O "preço normal" usa os últimos 14 dias.
