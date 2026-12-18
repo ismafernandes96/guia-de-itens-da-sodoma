@@ -578,3 +578,13 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Painel do leilão maior: letras, ícones, linhas e botões maiores.
 - Corrigido: a dica ao passar o mouse nas linhas do painel do leilão não aparecia.
 - GPS de Profissão abre de uma vez (antes abria com as caixinhas vazias e preenchia depois).
+
+## Novidades da 1.36.7
+- Onde farmar corrigido. Os dados do jogo tinham chances absurdas em alguns monstros (os redemoinhos de Desolace, como o Whirlwind Shredder, diziam 80% de Elemental Air; o real é uns 7%), e eles apareciam no topo da lista. Agora:
+  - a chance de cada item é comparada com a dos outros monstros que derrubam o mesmo item; se for absurda, é corrigida (aparece "chance corrigida");
+  - o que você e a guilda saqueiam de verdade entra desde o primeiro abate, misturado com os dados do jogo, e vai pesando mais a cada abate (antes só valia depois de 15 abates);
+  - monstro sem dados do jogo (os novos do Forever) com poucos abates não vira mais "100% de chance";
+  - equipamentos e receitas que caem (peças únicas) contam pelo preço do vendedor; o valor no leilão aparece à parte como sorte;
+  - por hora considera o seu nível: monstro bem abaixo do seu nível morre mais rápido (90 a 150 por hora);
+  - a dica mostra "1 a cada N abates", mais fácil de entender.
+- Scan mais leve: o preço por sufixo só é lido para o equipamento que está na sua bolsa (era o passo mais caro), e as vendas por hora são calculadas aos poucos (o fim do scan não dá mais aquela travadinha).

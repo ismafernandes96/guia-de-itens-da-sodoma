@@ -10,8 +10,15 @@ local ADDON, GPS = ...
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 
 local CORTE_LEILAO = 0.95
-local ABATES_POR_HORA = 90     -- estimativa simples (uns 40 s por monstro, com saque)
-local MIN_ABATES_VISTOS = 15   -- a partir daqui usa o que foi visto de verdade
+-- abates por hora conforme a diferença de nível (monstro bem abaixo do seu nível morre rápido)
+local function AbatesPorHora(nivelMonstro)
+    local dif = (UnitLevel and UnitLevel("player") or 60) - (nivelMonstro or 60)
+    if dif >= 10 then return 150 elseif dif >= 5 then return 120 end
+    return 90
+end
+-- Peso dos dados do jogo contra o que você saqueia de verdade: com 10 abates vistos, metade/metade;
+-- com 50, quase só o real. (Antes trocava de uma vez aos 15 abates e até lá confiava 100% nos dados.)
+local PESO_DADOS = 10
 
 local DIGITOS = "0123456789abcdefghijklmnopqrstuvwxyz"
 local function B36(n)
@@ -138,11 +145,55 @@ end
 -- Conta
 ----------------------------------------------------------------------
 
--- Quanto você recebe por unidade (leilão sem a taxa, ou vendedor, o que pagar mais)
+-- Os dados do jogo (CMaNGOS) têm chances absurdas em alguns monstros: os redemoinhos de Desolace
+-- diziam 80% de Elemental Air, quando o real é uns 7%. Para cada item, a chance de um monstro não
+-- pode passar de 3x a mediana do mesmo item nos outros monstros (com pelo menos 3 monstros).
+local medianaItem
+local function MedianaDoItem(id)
+    if not medianaItem then
+        medianaItem = {}
+        local listas = {}
+        for _, d in pairs(GPS.FARM or {}) do
+            for i = 8, #d do
+                local it = d[i]
+                listas[it[1]] = listas[it[1]] or {}
+                table.insert(listas[it[1]], it[2] * it[3])
+            end
+        end
+        for item, l in pairs(listas) do
+            if #l >= 3 then
+                table.sort(l)
+                medianaItem[item] = l[math.ceil(#l / 2)]
+            end
+        end
+    end
+    return medianaItem[id]
+end
+local function ChanceDosDados(id, por100)
+    local med = MedianaDoItem(id)
+    if med and por100 > 25 and por100 > med * 3 then return med, true end
+    -- item que só 1 ou 2 monstros derrubam nos dados, com chance alta: sem como comparar, não confia
+    -- (ex.: Essence of Undeath a 85% no Scourge Warder; jogadores contam uns 3%)
+    if not med and por100 > 25 then return 10, true end
+    return por100, false
+end
+
+-- Equipamento (arma/armadura) e receita/padrão: drop raro e único, preço do leilão por ID não é
+-- confiável e demora a vender. Conta o vendedor; o leilão aparece à parte como "sorte".
+local function EhEquipamento(id)
+    local classe = select(6, (C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant)(id))
+    return classe == 2 or classe == 4 or classe == 9
+end
+
+-- Quanto você recebe por unidade (leilão sem a taxa, ou vendedor, o que pagar mais).
+-- Equipamento conta só o vendedor (dinheiro certo); o leilão aparece à parte como "sorte".
 local function ValorUnit(id)
     local venda = select(11, GetItemInfo(id)) or 0
     local p, _, tipo = GPS:Preco(id)
     local leilao = p and math.floor(p * CORTE_LEILAO) or 0
+    if EhEquipamento(id) then
+        return venda, "vendedor", false, leilao > venda and leilao or nil
+    end
     if leilao > venda then return leilao, "leilão", tipo ~= "scan" end
     if venda > 0 then return venda, "vendedor", false end
     return 0
@@ -156,28 +207,43 @@ function GPS:AnalisarFarm(npc)
     if v and v.nome then a.nome = a.nome or v.nome end
     a.nome = a.nome or ("NPC " .. npc)
     a.visto = v and v.abates or 0
-    local usarVisto = v and v.abates >= MIN_ABATES_VISTOS
-    local fonte = {}
-    if usarVisto then
-        for id, q in pairs(v.itens) do fonte[id] = q / v.abates * 100 end   -- unidades a cada 100 abates
-    elseif db then
+    -- unidades a cada 100 abates: mistura os dados do jogo (corrigidos) com o que caiu de verdade
+    local dados, corrigido = {}, {}
+    if db then
         for i = 8, #db do
             local d = db[i]
-            fonte[d[1]] = d[2] * d[3]                                       -- chance% × quantidade média
+            local c, fix = ChanceDosDados(d[1], d[2] * d[3])  -- chance% × quantidade média
+            dados[d[1]] = c
+            if fix then corrigido[d[1]] = true end
+        end
+    end
+    -- Monstro sem dados do jogo (ex.: os novos do Forever): o que caiu em poucos abates vale menos
+    -- (1 padrão em 1 abate não é "100% de chance"). Sem dados, a referência é "não cai".
+    local fonte, ab = {}, a.visto
+    local peso = PESO_DADOS
+    for id, c in pairs(dados) do fonte[id] = c end
+    if ab > 0 then
+        for id in pairs(v.itens) do fonte[id] = fonte[id] or 0 end
+        for id, c in pairs(fonte) do
+            local real = (v.itens[id] or 0) / ab * 100
+            fonte[id] = (real * ab + (dados[id] or 0) * peso) / (ab + peso)
         end
     end
     for id, por100 in pairs(fonte) do
-        local unit, onde, est = ValorUnit(id)
-        if unit > 0 and por100 > 0 then
+        local unit, onde, est, sorte = ValorUnit(id)
+        if (unit > 0 or sorte) and por100 > 0 then
             local valor = por100 * unit
-            table.insert(a.drops, { id = id, por100 = por100, unit = unit, onde = onde, valor = valor, estimado = est })
+            table.insert(a.drops, { id = id, por100 = por100, unit = unit, onde = onde, valor = valor,
+                estimado = est, corrigido = corrigido[id], sorte = sorte })
             a.valor = a.valor + valor
+            if sorte then a.sorte = (a.sorte or 0) + por100 * (sorte - unit) end
             if est then a.estimado = true end
         end
     end
     table.sort(a.drops, function(x, y) return x.valor > y.valor end)
-    a.fonte = usarVisto and "visto" or "jogo"
-    a.porHora = a.valor * ABATES_POR_HORA / 100
+    a.fonte = (ab >= PESO_DADOS or not db) and "visto" or "jogo"
+    a.porHora = a.valor * AbatesPorHora(a.hi) / 100
+    a.abatesHora = AbatesPorHora(a.hi)
     -- onde fica
     if v and v.mapa and v.x then
         a.ponto = { mapa = v.mapa, x = v.x, y = v.y }
@@ -298,9 +364,10 @@ local function CriarJanela()
     end)
     j.rodape = UI.Texto(j, "GameFontDisableSmall", LARGURA_F - 2 * M - 80)
     j.rodape:SetPoint("TOPLEFT", j.linhas[LINHAS_F], "BOTTOMLEFT", 0, -6)
-    j.rodape:SetText("*Por hora = uns 90 monstros por hora. Valor = o que você recebe: leilão sem a taxa de 5% (ou vendedor). "
-        .. "Os drops que você e a guilda saqueiam de verdade substituem os dados do jogo depois de 15 abates. "
-        .. "|cffffd100~|r = preço estimado (faça um scan). Clique em \"Ir\" para marcar no mapa.")
+    j.rodape:SetText("*Por hora = 90 a 150 monstros por hora (mais rápido se o monstro for bem abaixo do seu nível). "
+        .. "Valor = o que você recebe: leilão sem a taxa de 5% (equipamento conta pelo vendedor). "
+        .. "Os drops que você e a guilda saqueiam de verdade vão substituindo os dados do jogo. "
+        .. "|cffffd100~|r = preço sem scan recente (faça um scan). Clique em \"Ir\" para marcar no mapa.")
     j.pagina = UI.Texto(j, "GameFontDisableSmall")
     j.pagina:SetPoint("TOPRIGHT", j.linhas[LINHAS_F], "BOTTOMRIGHT", 0, -6)
     j:SetHeight(86 + LINHAS_F * ALT_F + 6 + math.ceil(j.rodape:GetStringHeight()) + 14)
@@ -316,16 +383,25 @@ function GPS:TooltipFarm(dono, a)
     GameTooltip:AddLine("A cada 100 abates:", 1, 0.82, 0)
     for _, d in ipairs(a.drops) do
         local nome = GetItemInfo(d.id) or ("Item " .. d.id)
-        GameTooltip:AddDoubleLine(string.format("  %.0fx %s  |cff999999(%s %s cada)|r", d.por100, nome, d.onde, GPS:Ouro(d.unit)),
+        -- "1 a cada N abates" é mais fácil de entender do que "Nx a cada 100"
+        local freq = d.por100 >= 100 and string.format("%.1f por abate", d.por100 / 100)
+            or string.format("1 a cada %d abates", math.max(1, math.floor(100 / d.por100 + 0.5)))
+        GameTooltip:AddDoubleLine(string.format("  %s  |cff999999%s, %s %s cada%s|r", nome, freq, d.onde, GPS:Ouro(d.unit),
+            d.corrigido and ", chance corrigida" or ""),
             (d.estimado and "~" or "") .. GPS:Ouro(math.floor(d.valor)), 1, 1, 1, 1, 1, 1)
     end
     GameTooltip:AddDoubleLine("Total a cada 100", GPS:Ouro(math.floor(a.valor)), 1, 0.82, 0, 1, 1, 1)
+    GameTooltip:AddDoubleLine(string.format("Por hora (~%d abates)", a.abatesHora or 90), GPS:Ouro(math.floor(a.porHora)), 1, 0.82, 0, 1, 1, 1)
+    if a.sorte and a.sorte > 0 then
+        GameTooltip:AddLine(string.format("Equipamentos contam pelo vendedor. Se vender no leilão: +%s a cada 100 (sorte, não garantido).",
+            GPS:Ouro(math.floor(a.sorte))), 0.6, 0.8, 1, true)
+    end
     GameTooltip:AddLine(" ")
-    if a.fonte == "visto" then
-        GameTooltip:AddLine(string.format("|cff4dff66Drops vistos de verdade em %d abates (você e a guilda).|r", a.visto), 1, 1, 1, true)
+    if a.visto > 0 then
+        GameTooltip:AddLine(string.format("|cff4dff66Inclui o que caiu de verdade em %d abates (você e a guilda)%s.|r", a.visto,
+            a.visto < PESO_DADOS and ": ainda poucos, o número vai ficando mais certo" or ""), 1, 1, 1, true)
     else
-        GameTooltip:AddLine(Cinza(string.format("Chances dos dados do jogo%s. Depois de 15 abates o addon usa o que cair de verdade.",
-            a.visto > 0 and (" (já vistos " .. a.visto .. " abates)") or "")), 1, 1, 1, true)
+        GameTooltip:AddLine(Cinza("Chances dos dados do jogo. Conforme você mata, o addon passa a usar o que cair de verdade."), 1, 1, 1, true)
     end
     GameTooltip:Show()
 end

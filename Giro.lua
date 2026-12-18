@@ -42,18 +42,41 @@ local function Ler(texto)
     return lista
 end
 
-function GPS:RegistrarGiro(anuncios, agora)
+-- Feito aos poucos (uns 8 ms por quadro), para o fim do scan não dar uma travadinha.
+-- aoTerminar é chamada quando acaba (ou na hora, se não houver nada a comparar).
+local relogioGiro = debugprofilestop or function() return GetTime() * 1000 end
+function GPS:RegistrarGiro(anuncios, agora, aoTerminar)
     local foto = GPSProfissaoDB.giroFoto
     local giro = DB()
     local dt = foto and foto.t and (agora - foto.t)
     local comparar = dt and dt >= MIN_INTERVALO and dt <= MAX_INTERVALO
-
+    local fila = {}
     if comparar then
-        local horas = dt / 3600
-        local ids = {}
-        for id in pairs(foto.itens or {}) do ids[id] = true end
-        for id in pairs(anuncios) do if foto.itens and foto.itens[id] then ids[id] = true end end
-        for id in pairs(ids) do
+        for id in pairs(foto.itens or {}) do fila[#fila + 1] = id end
+    end
+    local horas = comparar and dt / 3600 or 0
+    local k = 1
+
+    local function Terminar()
+        -- guarda este scan para comparar com o próximo
+        local itens = {}
+        for id, lista in pairs(anuncios) do
+            if Relevante(id) then itens[id] = Compactar(lista) end
+        end
+        GPSProfissaoDB.giroFoto = { t = agora, itens = itens }
+        -- limpeza
+        for id, g in pairs(giro) do
+            if not g.t or agora - g.t > DIAS_GIRO * 86400 then giro[id] = nil end
+        end
+        if aoTerminar then aoTerminar() end
+    end
+
+    local function Lote()
+      local inicio = relogioGiro()
+      while k <= #fila and relogioGiro() - inicio < 8 do
+        local id = fila[k]
+        k = k + 1
+        do
             local antes = Ler(foto.itens[id])
             local agoraL = anuncios[id] or {}
             local justo = GPSProfissaoDB.precos[id] and GPSProfissaoDB.precos[id].min
@@ -90,19 +113,16 @@ function GPS:RegistrarGiro(anuncios, agora)
             g.dia, g.hoje = dia, (g.dia == dia and (g.hoje or 0) or 0) + vendidos
             giro[id] = g
         end
+      end
+      if k <= #fila then
+          C_Timer.After(0, function()
+              if not pcall(Lote) and aoTerminar then aoTerminar() end -- erro: não deixa o scan parado
+          end)
+      else
+          Terminar()
+      end
     end
-
-    -- guarda este scan para comparar com o próximo
-    local itens = {}
-    for id, lista in pairs(anuncios) do
-        if Relevante(id) then itens[id] = Compactar(lista) end
-    end
-    GPSProfissaoDB.giroFoto = { t = agora, itens = itens }
-
-    -- limpeza
-    for id, g in pairs(giro) do
-        if not g.t or agora - g.t > DIAS_GIRO * 86400 then giro[id] = nil end
-    end
+    Lote()
 end
 
 -- { porHora = 2.4, amostras = 3, hoje = 12 } ou nil se ainda não há dados

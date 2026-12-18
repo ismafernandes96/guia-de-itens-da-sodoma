@@ -324,6 +324,17 @@ end
 local function ProcessarEmLotes(total, lerLinha, aoTerminar, linkDe)
     local anuncios, variacoes, pendentes, i = {}, {}, {}, 1
     local eu = UnitName and UnitName("player")
+    -- Preço por variação (sufixo) só para o equipamento que está na SUA bolsa: pedir o link de cada
+    -- anúncio de equipamento do leilão inteiro era o passo mais caro do scan.
+    local naBolsa = {}
+    if C_Container and C_Container.GetContainerItemInfo then
+        for bolsa = 0, 4 do
+            for slot = 1, (C_Container.GetContainerNumSlots(bolsa) or 0) do
+                local it = C_Container.GetContainerItemInfo(bolsa, slot)
+                if it and it.itemID and not it.isBound then naBolsa[it.itemID] = true end
+            end
+        end
+    end
     GPS.scanFase, GPS.scanLidos, GPS.scanTotal = "lendo", 0, total
     GPS.scanEtapa = 1
     local function AnotarVariacao(chave, unit)
@@ -358,7 +369,7 @@ local function ProcessarEmLotes(total, lerLinha, aoTerminar, linkDe)
                 local unit = math.floor(arremate / qtd)
                 -- { preço por unidade, quantidade, vendedor, tempo restante (1 a 4), é seu }
                 l[#l + 1] = { unit, qtd, dono or "?", tempo or 4, meu }
-                if linkDe and qtd == 1 and not meu and EquipDoScan(id) then
+                if linkDe and qtd == 1 and not meu and naBolsa[id] and EquipDoScan(id) then
                     local link = linkDe(i)
                     if link then
                         local chave = GPS:Variacao(link)
@@ -428,8 +439,7 @@ function GPS:FinalizarScan(anuncios, variacoes)
         -- 3) vendas por hora
         self.scanFase, self.scanEtapa = "giro", 3
         AvisarPainel()
-        C_Timer.After(0, function()
-            if self.RegistrarGiro then pcall(self.RegistrarGiro, self, anuncios, agora) end
+        local function Etapa4()
             -- 4) limpeza e listas
             self.scanFase, self.scanEtapa = "listas", 4
             AvisarPainel()
@@ -450,7 +460,10 @@ function GPS:FinalizarScan(anuncios, variacoes)
                 if self.CompartilharPrecos then C_Timer.After(2, function() pcall(GPS.CompartilharPrecos, GPS) end) end
                 if self.DepoisDoScanAltas then C_Timer.After(4, function() GPS:DepoisDoScanAltas() end) end
             end)
-        end)
+        end
+        -- vendas por hora aos poucos; quando acabar, segue para a etapa 4
+        local ok = self.RegistrarGiro and pcall(self.RegistrarGiro, self, anuncios, agora, function() pcall(Etapa4) end)
+        if not ok then Etapa4() end
     end
     Precos()
 end
