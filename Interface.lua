@@ -358,8 +358,13 @@ local function CriarAba(f, indice)
     a.vazio:SetText("+ escolher")
     a:SetScript("OnClick", function(s)
         if s.chave then
+            if GPSProfissaoChar.rastreando == s.chave then return end
             GPSProfissaoChar.rastreando = s.chave
-            GPS:Atualizar()
+            -- troca leve: só redesenha o GPS agora (antes refazia vendas, Guia e mapa juntos,
+            -- 0,3 s depois: dava uma travadinha). Os pontos no mapa vêm no quadro seguinte.
+            local ok = pcall(function() GPS:AtualizarInterface(GPS:LerSkills()) end)
+            if not ok then GPS:Atualizar() return end
+            C_Timer.After(0.05, function() if GPS.AtualizarPinos then pcall(GPS.AtualizarPinos, GPS) end end)
         else
             GPS:AbrirEscolha()
         end
@@ -655,6 +660,8 @@ function GPS:Objetivos(etapa, info)
     return obj
 end
 
+local ALTURA_GPS = 470 -- altura fixa da janela do GPS (dentro do Guia ela é ampliada para ocupar o espaço)
+
 function GPS:AtualizarAbas(skills)
     local f = self.rastreador
     local primarias, secundarias = self:Primarias(), self:Secundarias()
@@ -859,15 +866,19 @@ function GPS:AtualizarInterface(skills)
         f.seguinte:Hide()
     end
 
-    -- Botões no rodapé
+    -- Botões no rodapé (presos embaixo: a janela tem altura fixa)
     f.bMapa:ClearAllPoints()
-    f.bMapa:SetPoint("TOPLEFT", M, -y)
+    f.bMapa:SetPoint("BOTTOMLEFT", M, M)
     f.bVender:ClearAllPoints()
     f.bVender:SetPoint("LEFT", f.bMapa, "RIGHT", 4, 0)
     f.bScan:Hide() -- o scan fica no painel da Casa de Leilões
     if #(self.pontosAtuais or {}) > 0 then f.bMapa:Enable() else f.bMapa:Disable() end
 
-    f:SetHeight(y + 26 + M)
+    -- Altura FIXA: não cresce e encolhe a cada troca de profissão/etapa (a janela "pulava").
+    -- Só cresce se uma etapa precisar de mais espaço, e aí fica nesse tamanho.
+    local precisa = y + 26 + M + 6
+    f.alturaFixa = math.max(f.alturaFixa or ALTURA_GPS, precisa)
+    if math.abs(f:GetHeight() - f.alturaFixa) > 0.5 then f:SetHeight(f.alturaFixa) end
 end
 
 ----------------------------------------------------------------------
@@ -1075,20 +1086,30 @@ function GPS:CriarIconeFlutuante()
     b:RegisterForDrag("LeftButton")
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
+    -- visual igual ao da Rota Certa: sombra suave embaixo, ícone liso (filtro TRILINEAR) e um
+    -- brilho dourado discreto só com o mouse em cima
+    local BRILHO = "Interface\\AddOns\\GPSProfissao\\Icone\\brilho"
+    local sombra = b:CreateTexture(nil, "BACKGROUND")
+    sombra:SetPoint("TOPLEFT", -4, 4)
+    sombra:SetPoint("BOTTOMRIGHT", 4, -4)
+    sombra:SetTexture(BRILHO, nil, nil, "TRILINEAR")
+    sombra:SetVertexColor(0, 0, 0, 0.55)
+
     b.icone = b:CreateTexture(nil, "ARTWORK")
     b.icone:SetAllPoints()
-    b.icone:SetTexture(ICONE_ADDON)
+    b.icone:SetTexture(ICONE_ADDON, nil, nil, "TRILINEAR")
 
     local brilho = b:CreateTexture(nil, "HIGHLIGHT")
-    brilho:SetAllPoints()
-    brilho:SetTexture(ICONE_ADDON)
+    brilho:SetPoint("TOPLEFT", -5, 5)
+    brilho:SetPoint("BOTTOMRIGHT", 5, -5)
+    brilho:SetTexture(BRILHO, nil, nil, "TRILINEAR")
+    brilho:SetVertexColor(1, 0.85, 0.4, 0.5)
     brilho:SetBlendMode("ADD")
-    brilho:SetAlpha(0.35)
 
     b:SetScript("OnMouseDown", function(s)
         s.icone:ClearAllPoints()
         s.icone:SetPoint("TOPLEFT", 1, -1)
-        s.icone:SetPoint("BOTTOMRIGHT", 1, -1)
+        s.icone:SetPoint("BOTTOMRIGHT", -1, 1)
     end)
     b:SetScript("OnMouseUp", function(s)
         s.icone:ClearAllPoints()
@@ -1178,7 +1199,7 @@ end
 -- Janela "Vender hoje"
 ----------------------------------------------------------------------
 
-local LINHAS_VENDA = 6
+local LINHAS_VENDA = 8
 
 local LARGURA_VENDA = 420
 

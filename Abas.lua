@@ -7,9 +7,9 @@ local ADDON, GPS = ...
 local ALTURA_ABAS = 0      -- as abas ficam por cima da janela: o conteúdo não precisa descer
 
 local ABAS = {
-    { chave = "itens", nome = "Itens", icone = "Interface\\Icons\\INV_Misc_Book_09" },
-    { chave = "vender", nome = "Vender agora", icone = "Interface\\Icons\\INV_Misc_Coin_01" },
     { chave = "criar", nome = "Fazer hoje", icone = "Interface\\Icons\\Trade_Alchemy" },
+    { chave = "vender", nome = "Vender agora", icone = "Interface\\Icons\\INV_Misc_Coin_01" },
+    { chave = "itens", nome = "Itens", icone = "Interface\\Icons\\INV_Misc_Book_09" },
     { chave = "pedidos", nome = "Pedidos", icone = "Interface\\Icons\\INV_Letter_15" },
     { chave = "grafico", nome = "Gráfico", icone = "Interface\\Icons\\INV_Misc_Note_01" },
     { chave = "farm", nome = "Onde farmar", icone = "Interface\\Icons\\INV_Misc_Pelt_Wolf_01" },
@@ -59,11 +59,40 @@ local function Encaixar(win)
     win:HookScript("OnSizeChanged", function() GPS:AjustarAlturaDaAba() end)
 end
 
+-- As partes estreitas (GPS, Vender agora, Pedidos, Gráfico) ficam MAIORES dentro do Guia, para
+-- ocupar o espaço (antes ficavam pequenas no meio, com muito espaço vazio em volta).
+local ESCALA_MAX = 1.35
+local function EscalaQueCabe(g, win)
+    local w, h = win:GetWidth(), win:GetHeight()
+    if w <= 0 or h <= 0 then return 1 end
+    local alturaGuia = GPSProfissaoDB.alturaGuia or g:GetHeight()
+    local s = math.min(ESCALA_MAX, (g:GetWidth() - 24) / w, (alturaGuia - ALTURA_ABAS - 14) / h)
+    return math.max(1, math.floor(s * 20) / 20) -- em passos de 5%: não fica "tremendo"
+end
+
+-- escolhe a escala ao abrir a aba (não a cada redesenho, para não ficar mudando de tamanho)
+function GPS:EscalarAba()
+    local g = self.guia
+    if not g or (g.aba or "itens") == "itens" then return end
+    local win = JanelaDaAba(g.aba)
+    if not win then return end
+    local s = EscalaQueCabe(g, win)
+    if math.abs((win:GetScale() or 1) - s) > 0.001 then win:SetScale(s) end
+end
+
 function GPS:AjustarAlturaDaAba()
     local g = self.guia
     if not g or (g.aba or "itens") == "itens" then return end
     local win = JanelaDaAba(g.aba)
-    if win then g:SetHeight(math.max(260, win:GetHeight() + ALTURA_ABAS + 6)) end
+    if not win then return end
+    local s = win:GetScale() or 1
+    -- conteúdo cresceu e não cabe mais com esta escala: diminui a escala (até 1) antes de crescer o Guia
+    local alturaGuia = GPSProfissaoDB.alturaGuia or g:GetHeight()
+    if s > 1 and win:GetHeight() * s + ALTURA_ABAS + 6 > alturaGuia then
+        s = EscalaQueCabe(g, win)
+        win:SetScale(s)
+    end
+    self:AlturaDoGuia(win:GetHeight() * s + ALTURA_ABAS + 6)
 end
 
 ----------------------------------------------------------------------
@@ -345,6 +374,7 @@ function GPS:MostrarAba(chave, ...)
             self:AtualizarFarm()
         end
         self:AjustarAlturaDaAba()
+        self:EscalarAba()
         -- o texto às vezes só tem a altura certa no quadro seguinte: ajusta de novo logo depois
         C_Timer.After(0, function() GPS:AjustarAlturaDaAba() end)
     end
@@ -380,8 +410,6 @@ function GPS:DesenharFicha(...)
     if g and g.abas then
         if (g.aba or "itens") ~= "itens" then
             self:AjustarAlturaDaAba()
-        else
-            g:SetHeight(g:GetHeight() + ALTURA_ABAS) -- espaço das abas no topo
         end
     end
     return r
@@ -394,11 +422,12 @@ if antigoAparencia then
         local r = antigoAparencia(self, ...)
         for _, w in ipairs({ self.vendas, self.janelaCriar, self.janelaPedidos, self.janelaGrafico, self.janelaFarm }) do
             if w and w.gpsSemFundo then
-                w:SetScale(1)
+                w:SetScale(1) -- (a escala certa volta logo abaixo, em EscalarAba)
                 if w.SetBackdropColor then w:SetBackdropColor(0, 0, 0, 0); w:SetBackdropBorderColor(0, 0, 0, 0) end
             end
         end
         if self.guia and self.guia.abas then self:DesenharAbas() end
+        self:EscalarAba()
         return r
     end
 end

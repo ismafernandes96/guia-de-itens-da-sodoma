@@ -474,14 +474,38 @@ function GPS:FinalizarScan(anuncios, variacoes)
 end
 
 -- Se a resposta do servidor nunca chegar, libera o botão de novo
+-- O servidor às vezes demora para mandar a lista (leilão cheio, horário de pico). Antes o addon
+-- desistia aos 2 min e você perdia a espera de 15 min. Agora espera até 6 min, e mesmo depois disso
+-- continua ouvindo: se a lista chegar atrasada (ou chegar enquanto o leilão estava fechado e ainda
+-- estiver no jogo quando você reabrir), ela é lida.
 local function VigiarScan(id)
     C_Timer.After(120, function()
         if GPS.escaneando and GPS.scanId == id and GPS.scanFase == "aguardando" then
+            GPS:Print("o servidor ainda não mandou a lista do leilão. Continuo esperando: deixe a Casa de Leilões aberta.")
+        end
+    end)
+    C_Timer.After(360, function()
+        if GPS.escaneando and GPS.scanId == id and GPS.scanFase == "aguardando" then
             GPS.escaneando, GPS.scanFase = nil, "falhou"
-            GPS:Print("o servidor não respondeu ao scan. Tente de novo em alguns minutos.")
+            GPS.scanPendente = id -- se a lista ainda chegar, é lida (ver REPLICATE_ITEM_LIST_UPDATE)
+            GPS:Print("o servidor não mandou a lista em 6 min. Se ela chegar depois, eu leio sozinho.")
             if GPS.AtualizarPainelScan then GPS:AtualizarPainelScan() end
         end
     end)
+end
+
+-- Ao reabrir o leilão: um scan pedido nos últimos 15 min e ainda não lido? Tenta ler o que o jogo
+-- já tem guardado (a lista chega mesmo com o leilão fechado em alguns casos).
+function GPS:LerScanPendente()
+    local AH = C_AuctionHouse
+    if not (AH and AH.GetNumReplicateItems) or self.escaneando then return end
+    local pedido = GPSProfissaoDB.ultimoPedidoScan
+    if not pedido or time() - pedido > 15 * 60 then return end
+    if (GPSProfissaoDB.ultimoScan or 0) >= GPS:Agora() - (time() - pedido) then return end -- já lido
+    if (AH.GetNumReplicateItems() or 0) > 0 then
+        self.scanPendente = self.scanId or 0
+        self:REPLICATE_ITEM_LIST_UPDATE()
+    end
 end
 
 -- Segundos até poder fazer outro scan completo (0 = pode agora)
@@ -540,15 +564,22 @@ end
 function GPS:REPLICATE_ITEM_LIST_UPDATE()
     local AH = C_AuctionHouse
     if self.escaneando ~= "moderno" then
-        -- scan de outro addon: só com o leilão aberto, sem nenhum scan nosso em andamento,
+        -- scan de outro addon (ou o nosso que chegou atrasado): sem nenhum scan nosso em andamento,
         -- e uma vez só (o evento pode chegar mais de uma vez)
-        if self.escaneando or not self.leilaoAberto then return end
+        if self.escaneando then return end
+        if not self.leilaoAberto and not self.scanPendente then return end
         if GetTime() - (self.ultimoScanLido or -1000) < 60 then return end
         if (AH.GetNumReplicateItems() or 0) == 0 then return end
+        local atrasado = self.scanPendente
+        self.scanPendente = nil
         self.escaneando = "moderno"
         self.scanId = (self.scanId or 0) + 1
-        GPSProfissaoDB.ultimoPedidoScan = time()
-        self:Print("lendo junto o scan completo de outro addon...")
+        if atrasado then
+            self:Print("a lista do leilão chegou: lendo agora...")
+        else
+            GPSProfissaoDB.ultimoPedidoScan = time()
+            self:Print("lendo junto o scan completo de outro addon...")
+        end
     elseif self.scanFase ~= "aguardando" then
         return -- o mesmo scan chegando de novo
     end
@@ -579,13 +610,20 @@ function GPS:AUCTION_HOUSE_SHOW()
     self.leilaoAberto = true
     -- fica ouvindo enquanto o leilão está aberto (para ler junto o scan de outros addons)
     if C_AuctionHouse and C_AuctionHouse.ReplicateItems then pcall(self.eventos.RegisterEvent, self.eventos, "REPLICATE_ITEM_LIST_UPDATE") end
+    C_Timer.After(1, function() pcall(GPS.LerScanPendente, GPS) end)
     if self.MostrarPainelScan then self:MostrarPainelScan() end
     if self.AtualizarInterface then self:Atualizar() end
 end
 
 function GPS:AUCTION_HOUSE_CLOSED()
     self.leilaoAberto = false
-    if not self.escaneando then pcall(self.eventos.UnregisterEvent, self.eventos, "REPLICATE_ITEM_LIST_UPDATE") end
+    if self.escaneando and self.scanFase == "aguardando" then
+        -- fechou esperando a lista: continua ouvindo (se chegar, lê); senão tenta ao reabrir
+        self.scanPendente = self.scanId
+        self.escaneando, self.scanFase = nil, nil
+        self:Print("você fechou o leilão antes da lista chegar. Se ela chegar, eu leio; ou reabra o leilão.")
+    end
+    if not self.escaneando and not self.scanPendente then pcall(self.eventos.UnregisterEvent, self.eventos, "REPLICATE_ITEM_LIST_UPDATE") end
     if self.EsconderPainelScan then self:EsconderPainelScan() end
     if self.AtualizarInterface then self:Atualizar() end
 end

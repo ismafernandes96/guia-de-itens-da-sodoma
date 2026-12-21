@@ -19,6 +19,8 @@ end
 -- Peso dos dados do jogo contra o que você saqueia de verdade: com 10 abates vistos, metade/metade;
 -- com 50, quase só o real. (Antes trocava de uma vez aos 15 abates e até lá confiava 100% nos dados.)
 local PESO_DADOS = 10
+local MIN_RARO = 30   -- drop que leva mais de 30 min (em média) para cair é "raro"
+local PESO_RARO = 0.5 -- e conta pela metade (sorte não paga a conta)
 
 local DIGITOS = "0123456789abcdefghijklmnopqrstuvwxyz"
 local function B36(n)
@@ -242,8 +244,19 @@ function GPS:AnalisarFarm(npc)
     end
     table.sort(a.drops, function(x, y) return x.valor > y.valor end)
     a.fonte = (ab >= PESO_DADOS or not db) and "visto" or "jogo"
-    a.porHora = a.valor * AbatesPorHora(a.hi) / 100
-    a.abatesHora = AbatesPorHora(a.hi)
+    -- Drop raro: a média engana. Um item que cai 1 vez a cada 200 abates pode levar 2 horas
+    -- (ou o dobro, com azar) para aparecer. O que demora mais de 30 min em média conta pela METADE
+    -- no total e no "por hora", e a dica mostra quanto tempo leva.
+    local aph = AbatesPorHora(a.hi)
+    a.abatesHora, a.valorCheio, a.valor, a.raros = aph, a.valor, 0, 0
+    for _, d in ipairs(a.drops) do
+        d.minutos = (100 / d.por100) / aph * 60
+        d.raro = d.minutos > MIN_RARO
+        local conta = d.raro and d.valor * PESO_RARO or d.valor
+        a.valor = a.valor + conta
+        if d.raro then a.raros = a.raros + d.valor end
+    end
+    a.porHora = a.valor * aph / 100
     -- onde fica
     if v and v.mapa and v.x then
         a.ponto = { mapa = v.mapa, x = v.x, y = v.y }
@@ -288,7 +301,7 @@ end
 -- Janela "Onde farmar"
 ----------------------------------------------------------------------
 
-local LARGURA_F, LINHAS_F, ALT_F = 690, 11, 28
+local LARGURA_F, LINHAS_F, ALT_F = 690, 17, 28 -- 17 linhas: usa a altura toda do Guia
 local COLS = { { "Monstro", 190 }, { "Zona", 120 }, { "A cada 100", 86 }, { "Por hora*", 80 }, { "Melhores drops", 150 } }
 local function Cinza(t) return "|cff999999" .. t .. "|r" end
 
@@ -384,13 +397,23 @@ function GPS:TooltipFarm(dono, a)
     for _, d in ipairs(a.drops) do
         local nome = GetItemInfo(d.id) or ("Item " .. d.id)
         -- "1 a cada N abates" é mais fácil de entender do que "Nx a cada 100"
-        local freq = d.por100 >= 100 and string.format("%.1f por abate", d.por100 / 100)
-            or string.format("1 a cada %d abates", math.max(1, math.floor(100 / d.por100 + 0.5)))
-        GameTooltip:AddDoubleLine(string.format("  %s  |cff999999%s, %s %s cada%s|r", nome, freq, d.onde, GPS:Ouro(d.unit),
-            d.corrigido and ", chance corrigida" or ""),
+        local freq
+        if d.por100 >= 100 then
+            freq = string.format("%.1f por abate", d.por100 / 100)
+        else
+            local m = d.minutos or 0
+            freq = string.format("1 a cada %d abates, ~%s", math.max(1, math.floor(100 / d.por100 + 0.5)),
+                m < 60 and (math.max(1, math.floor(m + 0.5)) .. " min") or string.format("%.1f h", m / 60))
+        end
+        GameTooltip:AddDoubleLine(string.format("  %s%s  |cff999999%s, %s %s cada%s|r", d.raro and "|cffff9933[raro]|r " or "",
+            nome, freq, d.onde, GPS:Ouro(d.unit), d.corrigido and ", chance corrigida" or ""),
             (d.estimado and "~" or "") .. GPS:Ouro(math.floor(d.valor)), 1, 1, 1, 1, 1, 1)
     end
     GameTooltip:AddDoubleLine("Total a cada 100", GPS:Ouro(math.floor(a.valor)), 1, 0.82, 0, 1, 1, 1)
+    if (a.raros or 0) > 0 then
+        GameTooltip:AddLine(string.format("|cffff9933[raro]|r = leva mais de 30 min para cair: conta pela metade no total (sorte não paga a conta). Sem desconto seria %s.",
+            GPS:Ouro(math.floor(a.valorCheio or a.valor))), 0.85, 0.85, 0.85, true)
+    end
     GameTooltip:AddDoubleLine(string.format("Por hora (~%d abates)", a.abatesHora or 90), GPS:Ouro(math.floor(a.porHora)), 1, 0.82, 0, 1, 1, 1)
     if a.sorte and a.sorte > 0 then
         GameTooltip:AddLine(string.format("Equipamentos contam pelo vendedor. Se vender no leilão: +%s a cada 100 (sorte, não garantido).",

@@ -242,7 +242,9 @@ end
 -- Janela: Pedidos / Meus pedidos / Conversa
 ----------------------------------------------------------------------
 
-local LARGURA_P, LINHAS_P, ALT = 520, 8, 40
+local LARGURA_P, LINHAS_P, ALT = 520, 9, 40
+local GRADE_COLS, GRADE_LINHAS, GRADE_TAM = 12, 2, 36 -- itens para clicar no "Meus pedidos"
+local Y_MEUS = 6 -- em "Meus pedidos", seus pedidos abertos começam na 6ª linha (form + grade em cima)
 local function Cinza(t) return "|cff999999" .. t .. "|r" end
 local function Tempo(seg)
     local m = math.floor(seg / 60)
@@ -338,22 +340,92 @@ local function CriarJanela()
         if not id then return GPS:Print("não achei esse item. Use Shift + clique no item (bolsa, Guia, leilão ou chat).") end
         if not qtd or qtd <= 0 then return GPS:Print("diga a quantidade.") end
         GPS:LancarPedido(id, qtd, (tonumber(f.preco:GetText() or "") or 0) * 100, f.nota:GetText())
+        -- lembra os itens que você pede (aparecem primeiro na grade)
+        local rec = GPSProfissaoDB.pedidosRecentes or {}
+        for k = #rec, 1, -1 do if rec[k] == id then table.remove(rec, k) end end
+        table.insert(rec, 1, id)
+        while #rec > 12 do table.remove(rec) end
+        GPSProfissaoDB.pedidosRecentes = rec
         f.item:SetText(""); f.qtd:SetText(""); f.preco:SetText(""); f.nota:SetText("")
         GPS.itemPedido = nil
+        GPS:AtualizarGradePedido()
     end)
-    f.item:SetScript("OnTextChanged", function(_, usuario) if usuario then GPS.itemPedido = nil end end)
-    -- Autocompletar: digite "elix" e escolha na lista
-    GPS:LigarAutocompletar(f.item, function(id)
+
+    -- Escolher um item (da grade, da lista do autocompletar ou do Shift + clique)
+    local function Escolher(id, falta)
         GPS.itemPedido = id
+        local nome = GetItemInfo(id) or GPS:NomeDoItem(id)
+        if nome and (f.item:GetText() or "") ~= nome then f.item:SetText(nome) end
         -- sugere o preço do leilão (em prata, arredondado para cima) se você ainda não pôs um
         if (f.preco:GetText() or "") == "" then
             local p = GPS:Preco(id)
             if p then f.preco:SetText(tostring(math.max(1, math.ceil(p / 100)))) end
         end
-        if (f.qtd:GetText() or "") == "" then f.qtd:SetText("1") end
+        if falta and falta > 0 then f.qtd:SetText(tostring(falta))
+        elseif (f.qtd:GetText() or "") == "" then f.qtd:SetText("1") end
         f.qtd:SetFocus()
         f.qtd:HighlightText()
+        GPS:AtualizarGradePedido()
+    end
+    GPS.EscolherItemPedido = function(_, id, falta) Escolher(id, falta) end
+
+    local debounce
+    f.item:SetScript("OnTextChanged", function(_, usuario)
+        if not usuario then return end
+        GPS.itemPedido = nil
+        -- a grade acompanha o que você digita (com uma pausinha, para não refazer a cada letra)
+        if debounce then debounce:Cancel() end
+        debounce = C_Timer.NewTimer(0.2, function() GPS:AtualizarGradePedido() end)
     end)
+    -- Autocompletar: digite "elix" e escolha na lista
+    GPS:LigarAutocompletar(f.item, function(id) Escolher(id) end)
+
+    -- Grade de itens para clicar: sugestões (o que falta nas suas rotas, o que você já pediu)
+    -- ou, enquanto você digita, os itens encontrados
+    f.gradeTitulo = UI.Texto(f, "GameFontNormalSmall", LARGURA_P - 2 * M)
+    f.gradeTitulo:SetPoint("TOPLEFT", 0, -92)
+    f.grade = {}
+    for k = 1, GRADE_COLS * GRADE_LINHAS do
+        local b = CreateFrame("Button", nil, f, "BackdropTemplate")
+        b:SetSize(GRADE_TAM, GRADE_TAM)
+        local col, lin = (k - 1) % GRADE_COLS, math.floor((k - 1) / GRADE_COLS)
+        b:SetPoint("TOPLEFT", col * (GRADE_TAM + 5), -108 - lin * (GRADE_TAM + 5))
+        b.icone = b:CreateTexture(nil, "ARTWORK")
+        b.icone:SetPoint("TOPLEFT", 2, -2)
+        b.icone:SetPoint("BOTTOMRIGHT", -2, 2)
+        b.icone:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        b.borda = b:CreateTexture(nil, "BACKGROUND")
+        b.borda:SetAllPoints()
+        b.borda:SetColorTexture(0.25, 0.25, 0.25, 1)
+        b.qtd = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+        b.qtd:SetPoint("BOTTOMRIGHT", -2, 2)
+        b.marca = b:CreateTexture(nil, "OVERLAY")
+        b.marca:SetAllPoints()
+        b.marca:SetColorTexture(1, 0.82, 0, 0.25)
+        b.marca:Hide()
+        b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+        b:SetScript("OnClick", function(s)
+            if not s.id then return end
+            if IsModifiedClick and IsModifiedClick("CHATLINK") then
+                local _, link = GetItemInfo(s.id)
+                if link and ChatEdit_InsertLink then ChatEdit_InsertLink(link) end
+                return
+            end
+            Escolher(s.id, s.falta)
+        end)
+        b:SetScript("OnEnter", function(s)
+            if not s.id then return end
+            GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
+            GameTooltip:SetItemByID(s.id)
+            if s.motivo then GameTooltip:AddLine(" "); GameTooltip:AddLine(s.motivo, 0.4, 0.73, 1, true) end
+            GameTooltip:AddLine("Clique para pedir este item.", 0.6, 0.6, 0.6)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        b:Hide()
+        f.grade[k] = b
+    end
+    f:SetHeight(108 + GRADE_LINHAS * (GRADE_TAM + 5))
 
     -- Conversa
     local c = CreateFrame("ScrollingMessageFrame", nil, j)
@@ -363,6 +435,8 @@ local function CriarJanela()
     c:SetJustifyH("LEFT")
     c:SetMaxLines(MAX_CONVERSA)
     c:SetFading(false)
+    -- as mensagens começam no topo (antes ficavam lá embaixo, com o espaço vazio em cima)
+    if c.SetInsertMode then pcall(c.SetInsertMode, c, (SCROLLING_MESSAGE_FRAME_INSERT_MODE_TOP or "TOP")) end
     c:EnableMouseWheel(true)
     c:SetScript("OnMouseWheel", function(s, d) if d > 0 then s:ScrollUp() else s:ScrollDown() end end)
     j.conversa = c
@@ -413,6 +487,75 @@ local function MostrarLinha(l, p, meu)
     l:Show()
 end
 
+-- Sugestões para pedir: o que falta nas etapas atuais das suas rotas, e o que você já pediu
+function GPS:SugestoesDePedido()
+    local lista, vistos = {}, {}
+    local function Add(id, falta, motivo)
+        if not id or vistos[id] then return end
+        vistos[id] = true
+        table.insert(lista, { id = id, falta = falta, motivo = motivo })
+    end
+    local ok, skills = pcall(self.LerSkills, self)
+    if ok and skills then
+        local chaves = {}
+        for _, c in ipairs(self:Primarias() or {}) do chaves[#chaves + 1] = c end
+        for _, c in ipairs(self:Secundarias() or {}) do chaves[#chaves + 1] = c end
+        for _, chave in ipairs(chaves) do
+            local def = self.profissoes[chave]
+            local _, etapa, info = self:EtapaAtual(chave, skills)
+            if def and etapa and etapa.reagentes then
+                local crafts = (etapa.tipo == "craftar" and self.CraftsRestantes) and self:CraftsRestantes(etapa, info) or (etapa.qtd or 1)
+                for _, r in ipairs(etapa.reagentes) do
+                    local precisa = (r.qtd or 1) * crafts
+                    local falta = precisa - self:Quantidade(r.id)
+                    if falta > 0 then
+                        Add(r.id, falta, string.format("Falta %d para a rota de %s (\"%s\").", falta, def.nome, etapa.titulo or ""))
+                    end
+                end
+            end
+        end
+    end
+    for _, id in ipairs(GPSProfissaoDB.pedidosRecentes or {}) do Add(id, nil, "Você já pediu este item.") end
+    return lista
+end
+
+function GPS:AtualizarGradePedido()
+    local j = self.janelaPedidos
+    local f = j and j.form
+    if not f or not f.grade or not f:IsVisible() then return end
+    local texto = f.item:GetText() or ""
+    local itens, titulo = {}, nil
+    if not self.itemPedido and #texto >= 2 then
+        local res, total = self:BuscarNomes(texto, #f.grade)
+        for _, e in ipairs(res) do table.insert(itens, { id = e.id }) end
+        titulo = #itens > 0 and string.format("Encontrados para \"%s\"%s: clique para escolher", texto,
+            total > #itens and string.format(" (%d de %d)", #itens, total) or "")
+            or ("Nada encontrado para \"" .. texto .. "\".")
+    else
+        itens = self:SugestoesDePedido()
+        titulo = #itens > 0 and "Clique para pedir: o que falta nas suas rotas e o que você já pediu"
+            or "Digite o nome do item acima (ou Shift + clique num item) para escolher."
+    end
+    f.gradeTitulo:SetText(titulo)
+    for k, b in ipairs(f.grade) do
+        local it = itens[k]
+        if it then
+            b.id, b.falta, b.motivo = it.id, it.falta, it.motivo
+            local _, _, q, _, _, _, _, _, _, icone = GetItemInfo(it.id)
+            b.icone:SetTexture(icone or self:IconeItem(it.id))
+            local r, g, bl = 0.25, 0.25, 0.25
+            if q and q >= 1 and GetItemQualityColor then r, g, bl = GetItemQualityColor(q) end
+            b.borda:SetColorTexture(r, g, bl, 1)
+            b.qtd:SetText(it.falta and it.falta > 1 and tostring(it.falta) or "")
+            b.marca:SetShown(self.itemPedido == it.id)
+            b:Show()
+        else
+            b.id = nil
+            b:Hide()
+        end
+    end
+end
+
 function GPS:AtualizarPedidos()
     local j = self.janelaPedidos
     if not j or not j:IsVisible() then return end -- só com o Guia aberto (senão marcaria como lido)
@@ -443,8 +586,9 @@ function GPS:AtualizarPedidos()
         local lista = {}
         for _, p in pairs(meus) do table.insert(lista, p) end
         table.sort(lista, function(a, b) return a.t > b.t end)
-        for i = 1, math.min(#lista, LINHAS_P - 3) do
-            local l = j.linhas[i + 3]
+        self:AtualizarGradePedido()
+        for i = 1, math.min(#lista, LINHAS_P - Y_MEUS + 1) do
+            local l = j.linhas[i + Y_MEUS - 1]
             MostrarLinha(l, lista[i], true)
         end
         j.rodape:SetText(Cinza("Os pedidos valem 24 h e são reanunciados a cada 10 min. Quem mandar aparece aqui."))
@@ -496,6 +640,7 @@ function GPS:LinkNosPedidos(link)
     if (f.qtd:GetText() or "") == "" then f.qtd:SetText("1") end
     f.qtd:SetFocus()
     f.qtd:HighlightText()
+    self:AtualizarGradePedido()
     return true
 end
 

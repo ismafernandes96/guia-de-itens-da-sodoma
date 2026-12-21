@@ -709,9 +709,12 @@ function GPS:AtualizarPainelScan()
         elseif fase == "listas" then
             status2 = "atualizando as listas"
         else
-            status2 = "pedindo a lista ao servidor (etapa 1)"
+            local esperando = GPSProfissaoDB.ultimoPedidoScan and (time() - GPSProfissaoDB.ultimoPedidoScan) or 0
+            status2 = string.format("esperando o servidor mandar a lista (%d s)", esperando)
         end
-        p.botao.dica = "Não feche a Casa de Leilões até terminar."
+        p.botao.dica = (fase == "aguardando" or fase == "lendo")
+            and "Espere a etapa 1 terminar com a Casa de Leilões aberta: assim o scan vem completo, para você e para quem recebe os seus preços."
+            or "A lista já foi lida: pode fechar a Casa de Leilões, o addon termina sozinho."
     elseif not idade then
         luz, status, status2 = "Interface\\COMMON\\Indicator-Red", Cor(1, 0.4, 0.35, "Sem scan"), "clique em Escanear leilão"
         p.pulsar = espera <= 0
@@ -726,7 +729,14 @@ function GPS:AtualizarPainelScan()
     p.status:SetText(status)
     p.status2:SetText(status2 or "")
     if fase then
-        p.botao:Disable(); p.botao:SetText("Escaneando...")
+        -- aviso no próprio botão: até a etapa 1 terminar, o leilão precisa ficar aberto;
+        -- depois o addon termina sozinho (e manda os preços para a guilda e os amigos)
+        p.botao:Disable()
+        if fase == "aguardando" or fase == "lendo" then
+            p.botao:SetText("Escaneando... |cffffd100não feche o leilão ainda|r")
+        else
+            p.botao:SetText("Calculando... |cff4dff66já pode fechar o leilão|r")
+        end
     elseif espera > 0 then
         p.botao:Disable(); p.botao:SetText(string.format("Aguarde %d:%02d", math.floor(espera / 60), espera % 60))
     else

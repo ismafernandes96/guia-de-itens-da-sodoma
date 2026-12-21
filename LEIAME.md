@@ -597,3 +597,13 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 ## Novidades da 1.36.9
 - Preço do leilão na dica de QUALQUER item negociável (passar o mouse), sempre dizendo de quando é: "seu scan, há 25 min", "scan do Fulano, há 2 h", "conferido ao vivo há 1 min" (quando o painel do leilão acabou de conferir) ou "não estava à venda". Equipamento com sufixo usa o preço da mesma variação, quando o scan leu.
 - Quando o seu preço tem mais de 1 hora, o Guia pergunta em segundo plano a quem usa o addon na guilda e na lista de amigos se alguém escaneou mais recente; a resposta atualiza a dica (sem encher o chat).
+
+## Novidades da 1.37.0
+- Scan do leilão: o botão avisa "não feche o leilão ainda" durante a etapa 1 e "já pode fechar o leilão" quando a lista já foi lida. O addon espera o servidor até 6 min (antes desistia aos 2 min e você perdia a espera de 15 min). O painel mostra há quantos segundos está esperando. Se a lista chegar atrasada, ou se você fechar o leilão antes e reabrir em até 15 min, ela é lida mesmo assim.
+- Nova ordem das abas: Fazer hoje, Vender agora, Itens, Pedidos, Gráfico, Onde farmar, GPS de Profissão, Conversa.
+- Onde farmar: drop raro (que leva mais de 30 min, em média, para cair) conta pela metade no total e no "por hora", marcado como [raro]. A dica mostra quanto tempo cada item leva para cair.
+- GPS de Profissão com altura fixa (não cresce e encolhe ao trocar de profissão) e troca de profissão sem a travadinha: só o GPS é redesenhado na hora.
+- Meus pedidos: uma grade de itens para clicar embaixo do campo. Sem digitar, mostra o que falta nas etapas atuais das suas rotas (com a quantidade) e o que você já pediu; enquanto você digita, mostra os itens encontrados. Clicou, o pedido já vem com o item, a quantidade e o preço sugerido.
+- O Guia tem a mesma altura em todas as abas (antes a janela crescia e encolhia a cada aba e a cada item escolhido). Só cresce se alguma aba precisar de mais espaço, e o tamanho fica guardado.
+- Melhor uso do espaço do Guia: o GPS de Profissão, o Vender agora, os Pedidos, a Conversa e o Gráfico ficam maiores (letras, ícones e botões) para ocupar a janela; o Fazer hoje mostra 20 linhas (eram 12), o Onde farmar 17 (eram 11) e o Vender agora 8 (eram 6); na Conversa as mensagens começam no topo.
+- Ícone novo do addon, mais discreto, no mesmo estilo da Rota Certa (fundo azul, anel dourado fino, sombra suave e brilho só com o mouse em cima).

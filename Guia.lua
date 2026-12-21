@@ -851,7 +851,7 @@ function GPS:DesenharFicha()
         g.fIcone:Hide(); g.fNome:Hide(); g.fSelo:Hide()
         g.vazio:Show()
         g.ficha:SetHeight(70)
-        g:SetHeight(g.topoFicha + 70 + self.UI.M)
+        self:AlturaDoGuia(g.topoFicha + 70 + self.UI.M)
         return
     end
     g.vazio:Hide()
@@ -949,7 +949,19 @@ function GPS:DesenharFicha()
     local y2 = coluna(direita, metade + 6, #esquerda)
     local altura = math.max(y1, y2) + 8
     g.ficha:SetHeight(altura)
-    g:SetHeight(g.topoFicha + altura + self.UI.M)
+    self:AlturaDoGuia(g.topoFicha + altura + self.UI.M)
+end
+
+-- Altura ÚNICA do Guia, igual em todas as abas: antes cada aba (e cada item na aba Itens) mudava
+-- o tamanho da janela. Só cresce se alguma aba precisar de mais espaço, e fica guardada.
+local ALTURA_GUIA_BASE, ALTURA_GUIA_MAX = 640, 900
+function GPS:AlturaDoGuia(precisa)
+    local g = self.guia
+    if not g then return end
+    local atual = GPSProfissaoDB.alturaGuia or ALTURA_GUIA_BASE
+    if precisa and precisa > atual then atual = math.min(ALTURA_GUIA_MAX, math.ceil(precisa)) end
+    GPSProfissaoDB.alturaGuia = atual
+    if math.abs(g:GetHeight() - atual) > 0.5 then g:SetHeight(atual) end
 end
 
 

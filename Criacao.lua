@@ -954,7 +954,7 @@ end
 -- 3) Janela "Criar para vender"
 ----------------------------------------------------------------------
 
-local LARGURA_C, LINHAS_C, ALTURA_L = 690, 12, 24
+local LARGURA_C, LINHAS_C, ALTURA_L = 690, 20, 24 -- 20 linhas: usa a altura toda do Guia
 local COLUNAS = {
     { "Item", 212 }, { "Custo", 86 }, { "Vende por", 86 }, { "Lucro", 90 }, { "Margem", 54 }, { "Vende", 70 }, { "Dá p/ fazer", 64 },
 }
