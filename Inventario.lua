@@ -146,8 +146,36 @@ end
 -- 5) Se o preço está 25% ou mais abaixo do normal, espera (não vende na baixa).
 -- 6) O que as suas rotas de profissão ainda usam fica guardado.
 local FRESCO = 8 * 3600
-local DEPOSITO = 0.60   -- estimativa alta do depósito (anúncio de 24 h), em fração do preço do vendedor
 local BAIXA = 0.75
+
+-- Depósito do leilão, em fração do preço do vendedor: 12 h = 15%, 24 h = 30%, 48 h = 60%.
+-- Ele VOLTA quando o item vende; só é perdido se o anúncio expirar. Antes o addon descontava sempre
+-- o de 48 h, e itens que valem pouco mais que o vendedor (muitos BoE) sumiam da lista.
+local DEPOSITO_DURACAO = { [3] = 0.60, [2] = 0.30, [1] = 0.15 }
+local HORAS_DURACAO = { [3] = 48, [2] = 24, [1] = 12 }
+-- Escolhe a duração mais longa em que, mesmo perdendo o depósito, o leilão ainda paga mais que o
+-- vendedor. Devolve: duração (1/2/3), líquido por unidade, depósito por unidade, arriscado.
+-- "arriscado" = só compensa se vender (anuncia por 12 h). nil = o vendedor paga mais.
+function GPS:EscolherDuracao(preco, venda)
+    venda = venda or 0
+    local recebe = math.floor(preco * 0.95)
+    for d = 3, 1, -1 do
+        local dep = math.max(1, math.floor(venda * DEPOSITO_DURACAO[d]))
+        if recebe - dep > venda then return d, recebe - dep, dep, false end
+    end
+    if recebe > venda then
+        local dep = math.max(1, math.floor(venda * DEPOSITO_DURACAO[1]))
+        return 1, recebe - dep, dep, true
+    end
+end
+function GPS:HorasDaDuracao(d) return HORAS_DURACAO[d] or 48 end
+-- Líquido do leilão por unidade (já com a taxa e o depósito da duração escolhida).
+-- Quando o vendedor paga mais, devolve um valor abaixo do vendedor (conta com o depósito de 48 h).
+function GPS:LiquidoLeilao(unit, venda)
+    local d, liq = self:EscolherDuracao(unit, venda)
+    if d then return liq end
+    return math.floor(unit * 0.95) - math.max(1, math.floor((venda or 0) * 0.60))
+end
 
 function GPS:PrecoDeVendaSeguro(id)
     local p = GPSProfissaoDB.precos and GPSProfissaoDB.precos[id]
@@ -380,13 +408,18 @@ function GPS:CalcularVendas()
             end
             if unit then
                 local recebeUnit = math.floor(unit * CORTE_LEILAO)
-                -- depósito: 60% do preço do vendedor (anúncio de 24 h), no mínimo 1 cobre por anúncio.
-                -- Ele volta quando o item vende; aqui conta como custo para nunca dar prejuízo se expirar.
-                local depositoUnit = math.max(1, math.floor(venda * DEPOSITO))
-                local liquidoUnit = recebeUnit - depositoUnit
+                -- depósito: escolhe a duração do anúncio que compensa (ver EscolherDuracao)
+                local duracao, liq, depositoUnit, arriscado = self:EscolherDuracao(unit, venda)
+                local liquidoUnit = liq or (recebeUnit - math.max(1, math.floor(venda * 0.15)))
+                item.duracao = duracao
+                if arriscado then
+                    item.incerto = item.incerto or string.format(
+                        "só compensa se vender: anúncio de 12 h, depósito de %s que você perde se não vender (o vendedor paga %s)",
+                        self:Ouro(depositoUnit), self:Ouro(venda))
+                end
                 local normal = self.PrecoNormal and self:PrecoNormal(id)
                 local precoVendedor = self.PrecoDeCompra and self:PrecoDeCompra(id)
-                if liquidoUnit <= venda then
+                if not duracao then
                     motivo = nil -- o vendedor paga igual ou mais: cai na regra dos itens cinza abaixo
                 elseif normal and unit < normal * BAIXA then
                     motivo = "preço abaixo do normal, espere subir"

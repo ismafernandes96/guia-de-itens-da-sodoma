@@ -42,7 +42,7 @@ function GPS:VendeMelhorNoVendedor(id)
         if tipo == "media" then unit = p end
     end
     if not unit then return false end -- sem preço confiável: não arrisca
-    local leilao = math.floor(unit * CORTE_LEILAO) - math.max(1, math.floor(venda * DEPOSITO))
+    local leilao = GPS:LiquidoLeilao(unit, venda)
     if leilao > venda then return false end
     if self.EmAlta and self:EmAlta(id) then return false end
     local uso = self.MelhorUso and self:MelhorUso(id)

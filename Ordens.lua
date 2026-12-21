@@ -123,7 +123,7 @@ function GPS:AvaliarOrdem(id)
     local unit = self.PrecoDeVendaSeguro and self:PrecoDeVendaSeguro(id)
     if unit then
         local venda = select(11, GetItemInfo(id)) or 0
-        r.vender = math.floor(unit * CORTE_LEILAO) - math.max(1, math.floor(venda * DEPOSITO))
+        r.vender = GPS:LiquidoLeilao(unit, venda)
     end
     -- completar
     if o.produto then r.custo, r.como = CustoDoPedido(o.produto) end

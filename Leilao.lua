@@ -327,11 +327,14 @@ local function ProcessarEmLotes(total, lerLinha, aoTerminar, linkDe)
     -- Preço por variação (sufixo) só para o equipamento que está na SUA bolsa: pedir o link de cada
     -- anúncio de equipamento do leilão inteiro era o passo mais caro do scan.
     local naBolsa = {}
+    -- diagnóstico do preço por sufixo (fica no SavedVariables: GPSProfissaoDB.dbgVar)
+    local dbg = { linkDe = linkDe and true or false, equipBolsa = 0, chaves = 0, itensNaBolsa = 0 }
+    GPSProfissaoDB.dbgVar = dbg
     if C_Container and C_Container.GetContainerItemInfo then
         for bolsa = 0, 4 do
             for slot = 1, (C_Container.GetContainerNumSlots(bolsa) or 0) do
                 local it = C_Container.GetContainerItemInfo(bolsa, slot)
-                if it and it.itemID and not it.isBound then naBolsa[it.itemID] = true end
+                if it and it.itemID and not it.isBound then naBolsa[it.itemID] = true; dbg.itensNaBolsa = dbg.itensNaBolsa + 1 end
             end
         end
     end
@@ -371,9 +374,11 @@ local function ProcessarEmLotes(total, lerLinha, aoTerminar, linkDe)
                 l[#l + 1] = { unit, qtd, dono or "?", tempo or 4, meu }
                 if linkDe and qtd == 1 and not meu and naBolsa[id] and EquipDoScan(id) then
                     local link = linkDe(i)
+                    dbg.equipBolsa = dbg.equipBolsa + 1
                     if link then
                         local chave = GPS:Variacao(link)
-                        if chave then AnotarVariacao(chave, unit) end
+                        if chave then AnotarVariacao(chave, unit); dbg.chaves = dbg.chaves + 1
+                        elseif dbg.exemplo == nil then dbg.exemplo = link:gsub("|", "!") end
                     else
                         pendentes[#pendentes + 1] = { i, unit }
                         if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end

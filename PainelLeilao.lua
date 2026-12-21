@@ -490,9 +490,11 @@ for _, e in ipairs({ "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", "AUCTION_HOUSE_BROW
 end
 
 -- Quanto sobra por unidade anunciando a "preco": 5% de taxa e o depósito (que se perde se não vender)
+-- Líquido e duração do anúncio (a que compensa: ver GPS:EscolherDuracao)
 local function Liquido(id, preco)
     local venda = select(11, GetItemInfo(id)) or 0
-    return math.floor(preco * 0.95) - math.max(1, math.floor(venda * 0.60)), venda
+    local d, liq, dep, arriscado = GPS:EscolherDuracao(preco, venda)
+    return liq or (math.floor(preco * 0.95) - math.max(1, math.floor(venda * 0.15))), venda, d, dep, arriscado
 end
 
 -- Devolve: preço, motivo, estado
@@ -523,8 +525,9 @@ PrecoDeAnuncio = function(f)
         preco = alvo.preco - 1      -- 1 cobre abaixo do mais barato de agora
     end
     if preco <= 0 then return nil, "sem preço", "prejuizo" end
-    local liquido, venda = Liquido(f.id, preco)
-    if liquido <= venda then
+    local liquido, venda, duracao, deposito, arriscado = Liquido(f.id, preco)
+    f.duracao = duracao
+    if not duracao then
         return nil, string.format("a %s não vale: o vendedor paga %s e o leilão deixaria %s", Ouro(preco), Ouro(venda), Ouro(math.max(0, liquido))), "prejuizo"
     end
     if digitado then return preco, "preço digitado por você (ninguém vende esta peça agora)", "incerto" end
@@ -534,6 +537,10 @@ PrecoDeAnuncio = function(f)
     local normal = GPS.PrecoNormal and GPS:PrecoNormal(f.id)
     if normal and preco < normal * 0.75 and not incerto then
         return nil, string.format("a %s está mais de 25%% abaixo do normal (%s): espere subir", Ouro(preco), Ouro(normal)), "prejuizo"
+    end
+    if arriscado then
+        incerto = incerto or string.format("só compensa se vender: anúncio de 12 h com depósito de %s, que volta se vender (o vendedor paga %s)",
+            Ouro(deposito), Ouro(venda))
     end
     if GPS.ForaDoNormal and GPS:ForaDoNormal(f.id, preco) then
         incerto = incerto or string.format("muito acima do normal (%s): pode não vender", Ouro(normal or 0))
@@ -644,15 +651,16 @@ function GPS:AnunciarAtual()
     local ok, erro = pcall(function()
         local tipo = C_AuctionHouse.GetItemCommodityStatus and C_AuctionHouse.GetItemCommodityStatus(loc)
         if tipo == Enum.ItemCommodityStatus.Commodity then
-            C_AuctionHouse.PostCommodity(loc, DURACAO, f.qtd, preco)
+            C_AuctionHouse.PostCommodity(loc, f.duracao or DURACAO, f.qtd, preco)
         else
             -- itens que não empilham: um anúncio por clique
-            C_AuctionHouse.PostItem(loc, DURACAO, 1, nil, preco)
+            C_AuctionHouse.PostItem(loc, f.duracao or DURACAO, 1, nil, preco)
             f.qtd = f.qtd - 1
         end
     end)
     if not ok then self:Print("o leilão recusou o anúncio: " .. tostring(erro)); return end
-    self:Print(string.format("anunciado: %s a %s cada.", select(2, GetItemInfo(f.id)) or "item", Ouro(preco)))
+    self:Print(string.format("anunciado: %s a %s cada (%d h).", select(2, GetItemInfo(f.id)) or "item", Ouro(preco),
+        GPS:HorasDaDuracao(f.duracao or DURACAO)))
     cotacao[f.id] = nil; ultimoPedido[f.id] = nil -- o próximo anúncio do mesmo item confere de novo
 end
 

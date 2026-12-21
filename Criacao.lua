@@ -536,7 +536,7 @@ function GPS:AnalisarReceita(produto)
         unitAH, estAH = p, p ~= nil
     end
     a.vendedor = venda
-    a.leilao = unitAH and (math.floor(unitAH * CORTE_LEILAO) - math.max(1, math.floor(venda * DEPOSITO))) or nil
+    a.leilao = unitAH and GPS:LiquidoLeilao(unitAH, venda) or nil
     if a.leilao and a.leilao > venda then
         a.onde, a.recebeUnit = "leilão", a.leilao
         if estAH then a.estimado = true end
@@ -591,7 +591,7 @@ function GPS:MelhorUso(id)
         local venda = select(11, GetItemInfo(id)) or 0
         local seguro = self.PrecoDeVendaSeguro and self:PrecoDeVendaSeguro(id)
         local cru = venda
-        if seguro then cru = math.max(cru, math.floor(seguro * CORTE_LEILAO) - math.max(1, math.floor(venda * DEPOSITO))) end
+        if seguro then cru = math.max(cru, GPS:LiquidoLeilao(seguro, venda)) end
         local melhores = {}
         for _, produto in ipairs(usos) do
             local a = self:AnalisarReceita(produto)

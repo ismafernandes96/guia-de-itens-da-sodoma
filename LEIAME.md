@@ -588,3 +588,8 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
   - por hora considera o seu nível: monstro bem abaixo do seu nível morre mais rápido (90 a 150 por hora);
   - a dica mostra "1 a cada N abates", mais fácil de entender.
 - Scan mais leve: o preço por sufixo só é lido para o equipamento que está na sua bolsa (era o passo mais caro), e as vendas por hora são calculadas aos poucos (o fim do scan não dá mais aquela travadinha).
+
+## Novidades da 1.36.8
+- Itens que valem pouco mais que o vendedor (muitos BoE) voltam a aparecer no painel do leilão. O addon descontava sempre o depósito do anúncio de 48 h (60% do preço do vendedor), como se o item nunca fosse vender, e mandava esses itens para o vendedor. Agora ele escolhe a duração do anúncio que compensa: 48 h, 24 h ou 12 h (depósito de 60%, 30% ou 15% do preço do vendedor). Se só compensa quando vende, o item aparece com o "?" amarelo explicando o depósito.
+- O anúncio sai com a duração escolhida, e a mensagem no chat mostra as horas.
+- Diagnóstico do preço por sufixo guardado no registro (dbgVar), para conferir o scan.
