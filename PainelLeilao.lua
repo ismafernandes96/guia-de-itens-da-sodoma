@@ -564,6 +564,14 @@ local function EstadoDaLinha(f)
     return estado, motivo
 end
 function GPS:EstadoDaLinhaDe(f) return EstadoDaLinha(f) end
+-- Preço conferido ao vivo nos últimos 5 min (para a dica do item): preço, hora (do servidor), ninguém vende
+function GPS:CotacaoRecente(id)
+    local c = cotacao[id]
+    if not c or c.falhou or GetTime() - c.t > 300 then return nil end
+    local quando = self:Agora() - math.floor(GetTime() - c.t)
+    if c.ninguem then return nil, quando, true end
+    return c.preco, quando, false
+end
 function GPS:ItemDaFila(i) return fila[i] end
 local ICONE_ESTADO = {
     incerto = "Interface\\RAIDFRAME\\ReadyCheck-Waiting",

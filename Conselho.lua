@@ -688,10 +688,7 @@ local function DicaNoTooltip(tooltip, itemID)
         if info.precisa > 0 then
             tooltip:AddLine(string.format("|cffffd100Guarde até:|r ~%d   |cffffd100Você tem:|r %d", info.guardar, info.tem), 1, 1, 1)
         end
-        -- O preço de venda no vendedor o próprio jogo já mostra; aqui só o do leilão
-        if info.preco and c.tipo ~= "leilao" then
-            tooltip:AddLine("|cffffd100Leilão:|r " .. GPS:RotuloPreco(itemID, true) .. " cada", 1, 1, 1)
-        end
+        -- (o preço do leilão, com a idade do scan, vem numa linha própria: GPS:LinhaLeilaoDica)
     end
     if c.tipo ~= "guardar" and info and info.quem then
         tooltip:AddLine("|cffffd100Quem usa:|r " .. info.quem, 0.8, 0.8, 0.8, true)
@@ -721,23 +718,100 @@ local function DicaNoTooltip(tooltip, itemID)
     tooltip:Show()
 end
 
+----------------------------------------------------------------------
+-- Preço do leilão na dica de QUALQUER item negociável, sempre com a idade do dado.
+-- Vem do scan (seu ou de quem usa o Guia na guilda/amigos) e, com o leilão aberto, da
+-- conferência ao vivo do painel. Se o seu preço está velho, pergunta à rede em segundo plano.
+----------------------------------------------------------------------
+local function Idade(seg)
+    seg = math.max(0, seg or 0)
+    if seg < 3600 then return string.format("há %d min", math.max(1, math.floor(seg / 60))) end
+    if seg < 48 * 3600 then return string.format("há %d h", math.floor(seg / 3600)) end
+    return string.format("há %d dias", math.floor(seg / 86400))
+end
+local PEDIR_SE_MAIS_VELHO = 3600 -- pergunta à rede quando o seu preço tem mais de 1 h
+
+function GPS:LinhaLeilaoDica(id, link)
+    if not id then return nil end
+    local info = { (C_Item and C_Item.GetItemInfo or GetItemInfo)(id) }
+    local bind = info[14]
+    if bind == 1 or bind == 4 then return nil end -- vinculado ao pegar / item de missão: não vai ao leilão
+    local agora = self:Agora()
+    local db = GPSProfissaoDB
+    local p = db.precos and db.precos[id]
+    -- 1) conferido ao vivo agora há pouco (painel do leilão)
+    local vivo, vivoT, ninguem = self.CotacaoRecente and self:CotacaoRecente(id)
+    if ninguem then
+        return "|cffffd100Leilão:|r |cffff6060ninguém vende|r  |cff999999(conferido " .. Idade(agora - vivoT) .. ")|r"
+    end
+    if vivo then
+        return "|cffffd100Leilão:|r " .. self:Ouro(vivo) .. " cada  |cff999999(conferido ao vivo " .. Idade(agora - vivoT) .. ")|r"
+    end
+    -- 2) variação exata (sufixo) do equipamento, se o scan leu
+    local chave = link and self.Variacao and self:Variacao(link)
+    local v = chave and db.precosVar and db.precosVar[chave]
+    -- 3) scan
+    local texto
+    if v and v.min then
+        texto = self:Ouro(v.min) .. " cada  |cff999999(esta variação, seu scan " .. Idade(agora - v.t) .. ")|r"
+    elseif p and p.min and p.t then
+        local menor = math.min(p.min, p.b or p.min)
+        local quem = p.de and ("scan de " .. p.de) or "seu scan"
+        local extra = {}
+        if p.b and p.b < p.min then extra[#extra + 1] = "o mais barato; normal " .. self:Ouro(p.min) end
+        if p.meu then extra[#extra + 1] = "só o seu anúncio" end
+        extra[#extra + 1] = quem .. ", " .. Idade(agora - p.t)
+        texto = self:Ouro(menor) .. " cada  |cff999999(" .. table.concat(extra, " · ") .. ")|r"
+    elseif db.ultimoScan and agora - db.ultimoScan < 8 * 3600 and (info[3] or 0) >= 1 then
+        texto = "|cffff6060não estava à venda|r  |cff999999(seu scan " .. Idade(agora - db.ultimoScan) .. ")|r"
+    else
+        local media, _, tipo, dias = self:Preco(id)
+        if media and tipo == "media" then
+            texto = "~" .. self:Ouro(media) .. " cada  |cff999999(média de " .. (dias or 1) .. " dia(s))|r"
+        end
+    end
+    -- preço velho ou sem preço: pergunta a quem usa o Guia (a resposta chega em segundo plano)
+    local t = (v and v.t) or (p and p.t) or 0
+    if agora - t > PEDIR_SE_MAIS_VELHO and self.PedirPrecoItem then self:PedirPrecoItem(id, t) end
+    return texto and ("|cffffd100Leilão:|r " .. texto) or nil
+end
+
 -- O jogo refaz a dica várias vezes por segundo enquanto o mouse está em cima do item.
 -- As linhas do Guia são calculadas 1 vez e reaproveitadas por 3 s (ou até mudar bolsa/scan).
-local cacheDica = {}
-function GPS:LimparCacheDica() wipe(cacheDica) end
+local cacheDica, nCache = {}, 0
+function GPS:LimparCacheDica() wipe(cacheDica); nCache = 0 end
 local Gravador = {}
 Gravador.__index = Gravador
 function Gravador:AddLine(...) self.n = self.n + 1; self.l[self.n] = { 1, ... } end
 function Gravador:AddDoubleLine(...) self.n = self.n + 1; self.l[self.n] = { 2, ... } end
 function Gravador:Show() end
-local function DicaComCache(tooltip, itemID)
+local function DicaComCache(tooltip, itemID, link)
     if not itemID then return end
-    local c = cacheDica[itemID]
+    local chave = link or itemID
+    local c = cacheDica[chave]
     if not c or GetTime() - c.t > 3 then
         c = setmetatable({ l = {}, n = 0, t = GetTime() }, Gravador)
         local ok = pcall(DicaNoTooltip, c, itemID)
         if not ok then c.n = 0 end
-        cacheDica[itemID] = c
+        -- linha do preço do leilão (para qualquer item negociável)
+        if not GPSProfissaoDB.semDicaTooltip then
+            local ok2, linha = pcall(GPS.LinhaLeilaoDica, GPS, itemID, link)
+            if ok2 and linha then
+                if c.n == 0 then
+                    c:AddLine(" ")
+                    c:AddLine("|cff33ccffGuia de Itens da Sodoma|r")
+                    c:AddLine(linha, 1, 1, 1, true)
+                else
+                    table.insert(c.l, 3, { 1, linha, 1, 1, 1, true }) -- logo abaixo do título do Guia
+                    c.n = c.n + 1
+                end
+            end
+        end
+        if not cacheDica[chave] then
+            nCache = nCache + 1
+            if nCache > 400 then wipe(cacheDica); nCache = 1 end -- não deixa crescer sem fim
+        end
+        cacheDica[chave] = c
     end
     if c.n == 0 then return end
     for i = 1, c.n do
@@ -750,12 +824,14 @@ end
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, dados)
         if tooltip == GameTooltip or tooltip == ItemRefTooltip then
-            DicaComCache(tooltip, dados and dados.id)
+            local link = dados and dados.hyperlink
+            if not link and tooltip.GetItem then link = select(2, tooltip:GetItem()) end
+            DicaComCache(tooltip, dados and dados.id, link)
         end
     end)
 elseif GameTooltip and GameTooltip.HookScript then
     GameTooltip:HookScript("OnTooltipSetItem", function(tooltip)
         local _, link = tooltip:GetItem()
-        DicaComCache(tooltip, link and tonumber(link:match("item:(%d+)")))
+        DicaComCache(tooltip, link and tonumber(link:match("item:(%d+)")), link)
     end)
 end

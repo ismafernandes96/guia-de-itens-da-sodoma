@@ -593,3 +593,7 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Itens que valem pouco mais que o vendedor (muitos BoE) voltam a aparecer no painel do leilão. O addon descontava sempre o depósito do anúncio de 48 h (60% do preço do vendedor), como se o item nunca fosse vender, e mandava esses itens para o vendedor. Agora ele escolhe a duração do anúncio que compensa: 48 h, 24 h ou 12 h (depósito de 60%, 30% ou 15% do preço do vendedor). Se só compensa quando vende, o item aparece com o "?" amarelo explicando o depósito.
 - O anúncio sai com a duração escolhida, e a mensagem no chat mostra as horas.
 - Diagnóstico do preço por sufixo guardado no registro (dbgVar), para conferir o scan.
+
+## Novidades da 1.36.9
+- Preço do leilão na dica de QUALQUER item negociável (passar o mouse), sempre dizendo de quando é: "seu scan, há 25 min", "scan do Fulano, há 2 h", "conferido ao vivo há 1 min" (quando o painel do leilão acabou de conferir) ou "não estava à venda". Equipamento com sufixo usa o preço da mesma variação, quando o scan leu.
+- Quando o seu preço tem mais de 1 hora, o Guia pergunta em segundo plano a quem usa o addon na guilda e na lista de amigos se alguém escaneou mais recente; a resposta atualiza a dica (sem encher o chat).

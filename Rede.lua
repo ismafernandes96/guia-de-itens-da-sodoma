@@ -227,7 +227,11 @@ function GPS:ReceberPrecos(msg, remetente)
         self.recebendo[quem] = r
         C_Timer.After(4, function()
             local minutos = math.max(0, math.floor((GPS:Agora() - r.t) / 60))
-            GPS:Print(string.format("preços do leilão atualizados por |cffffd100%s|r: %d itens (scan de %d min atrás).", quem, r.n, minutos))
+            -- respostas de 1 item (dica do mouse) não enchem o chat
+            if r.n >= 5 then
+                GPS:Print(string.format("preços do leilão atualizados por |cffffd100%s|r: %d itens (scan de %d min atrás).", quem, r.n, minutos))
+            end
+            if GPS.LimparCacheDica then GPS:LimparCacheDica() end
             GPS.recebendo[quem] = nil
             -- preços novos da rede: refaz o "Vender agora" e o "Fazer hoje" com eles
             if GPS.InvalidarVendas then GPS:InvalidarVendas() end
@@ -271,6 +275,37 @@ function GPS:ResponderPedido(msg, remetente, canal)
             Enfileirar("R:" .. quem .. ":" .. B36(meu), "CHANNEL", tostring(GPS:IdCanalRede()))
         end
         for _, m in ipairs(GPS:MontarPacotes(deles)) do Enfileirar(m, "WHISPER", remetente) end
+    end)
+end
+
+-- Preço de UM item (dica do mouse): "I:<id>:<facção>:<hora do preço que eu tenho>".
+-- Só quem fez o scan responde (preço dele, com menos de 8 h e mais novo que o de quem pediu),
+-- direto para quem pediu. Uma pergunta por item a cada 10 min, no máximo 1 a cada 2 s.
+local pedidosItem, ultimoPedidoItem = {}, 0
+function GPS:PedirPrecoItem(id, temT)
+    if GPSProfissaoDB.semPrecosRede then return end
+    local agora = GetTime()
+    if pedidosItem[id] and agora - pedidosItem[id] < 600 then return end
+    if agora - ultimoPedidoItem < 2 then return end
+    pedidosItem[id], ultimoPedidoItem = agora, agora
+    local msg = "I:" .. B36(id) .. ":" .. MinhaFaccao() .. ":" .. B36(temT or 0)
+    if IsInGuild and IsInGuild() then Enfileirar(msg, "GUILD") end
+    for _, nome in ipairs(self:AmigosForaDaGuilda()) do Enfileirar(msg, "WHISPER", nome) end
+end
+
+function GPS:ResponderPrecoItem(msg, remetente)
+    local id36, faccao, t36 = msg:match("^I:(%w+):(%a):(%w+)$")
+    if not id36 or faccao ~= MinhaFaccao() then return end
+    local id, deles = tonumber(id36, 36), tonumber(t36, 36) or 0
+    local p = id and GPSProfissaoDB.precos[id]
+    if not p or not p.min or not p.t or p.de then return end -- só responde quem escaneou
+    if p.t <= deles + 60 or self:Agora() - p.t > 8 * 3600 then return end
+    C_Timer.After(0.3 + math.random() * 2, function()
+        local corpo = B36(p.t) .. ":" .. MinhaFaccao() .. ":" .. B36(id) .. "." .. B36(p.min) .. ","
+        Enfileirar("P:" .. corpo, "WHISPER", remetente)
+        if p.b and p.b < p.min then
+            Enfileirar("B:" .. B36(p.t) .. ":" .. MinhaFaccao() .. ":" .. B36(id) .. "." .. B36(p.b) .. ",", "WHISPER", remetente)
+        end
     end)
 end
 
@@ -332,6 +367,8 @@ function GPS:MensagemPrecos(msg, canal, remetente)
         if confiavel then self:ReceberMaisBaratos(msg) end
     elseif tipo == "Q" then
         self:ResponderPedido(msg, remetente, canal)
+    elseif tipo == "I" then
+        if confiavel then self:ResponderPrecoItem(msg, remetente) end
     elseif tipo == "R" then
         self:VerResposta(msg)
     end
