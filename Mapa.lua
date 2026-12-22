@@ -26,13 +26,13 @@ GPS.OBJETOS = {
     [2775] = { 1733, 73940, 105569 },                   -- Prata
     [2772] = { 1735 },                                  -- Ferro
     [2776] = { 1734, 73941, 150080 },                   -- Ouro
-    [3858] = { 2040, 123310, 150079, 176645 },          -- Mitrilo
+    [3858] = { 2040, 123310, 150079, 176645 },          -- Mitril
     [7911] = { 2047, 123309, 150081 },                  -- Veraprata
     [11370] = { 165658 },                               -- Ferro Negro
     [10620] = { 324, 123848, 150082, 175404, 176643, 177388 }, -- Tório
     -- Ervas
     [2447] = { 1618, 3724 },     -- Flor-da-paz
-    [765] = { 1617, 3725 },      -- Folha-de-prata
+    [765] = { 1617, 3725 },      -- Folha-prata
     [2449] = { 1619, 3726 },     -- Raiz-da-terra
     [785] = { 1620, 3727 },      -- Magiroyal
     [2450] = { 1621, 3729 },     -- Espinheira
@@ -320,7 +320,8 @@ function GPS:DadosDosPinosRota(mapa)
             local d = {
                 x = no.x, y = no.y, mapa = mapa, textura = PONTO_COLETA,
                 titulo = self:NomeItem({ id = no.item }),
-                detalhe = no.aprendido and "Ponto que você coletou" or (def.nome .. ": " .. etapa.titulo),
+                detalhe = no.aprendido and "Ponto que você (ou a guilda) já coletou" or (def.nome .. ": " .. etapa.titulo),
+                aprendido = no.aprendido,
             }
             if #cands > 1 then
                 -- o jogo sorteia: mostra todos os que podem nascer aqui
@@ -491,8 +492,12 @@ function GPSProfissaoPinMixin:OnAcquired(dados)
     self.Textura:SetTexture(dados.textura)
     if self.Brilho then self.Brilho:SetTexture(dados.textura) end
     self:SetPosition(dados.x, dados.y)
+    -- menor que antes (24 era grande demais no mapa); ponto que você já coletou fica verde
+    local tam = dados.textura == PONTO_COLETA and (dados.aprendido and 14 or 12) or 18
+    self:SetSize(tam, tam)
+    if dados.aprendido then self.Textura:SetVertexColor(0.35, 1, 0.45) else self.Textura:SetVertexColor(1, 1, 1) end
     -- ponto sorteado fica um pouco mais apagado que o ponto certo
-    self:SetAlpha(dados.compartilhado and 0.7 or 1)
+    self:SetAlpha(dados.compartilhado and 0.65 or 1)
 end
 
 function GPSProfissaoPinMixin:OnMouseEnter()

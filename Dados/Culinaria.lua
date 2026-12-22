@@ -144,9 +144,9 @@ GPS:RegistrarProfissao({
         },
         {
             tipo = "craftar", de = 225, ate = 243, qtd = 42,
-            titulo = "Truta Cabeça-de-mitrilo",
-            receita = { id = 8364, nome = "Truta Cabeça-de-mitrilo" },
-            reagentes = { R(8365, "Truta Cabeça-de-mitrilo Crua", 1) },
+            titulo = "Truta Cabeça-de-mitril",
+            receita = { id = 8364, nome = "Truta Cabeça-de-mitril" },
+            reagentes = { R(8365, "Truta Cabeça-de-mitril Crua", 1) },
             dica = "Receita: Heldan Galesong, Costa Negra.",
         },
         {

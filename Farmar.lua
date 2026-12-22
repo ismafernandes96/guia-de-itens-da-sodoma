@@ -171,8 +171,14 @@ local function MedianaDoItem(id)
     end
     return medianaItem[id]
 end
+-- Hotfix de 17/dez/2026: monstros que derrubam comida e poções passaram a derrubar poção de MANA
+-- duas vezes mais (os dados do jogo são de antes disso)
+local MANA_X2 = { [2455] = true, [3385] = true, [3827] = true, [6149] = true, [13443] = true, [13444] = true }
+
 local function ChanceDosDados(id, por100)
+    if MANA_X2[id] then por100 = por100 * 2 end
     local med = MedianaDoItem(id)
+    if med and MANA_X2[id] then med = med * 2 end
     if med and por100 > 25 and por100 > med * 3 then return med, true end
     -- item que só 1 ou 2 monstros derrubam nos dados, com chance alta: sem como comparar, não confia
     -- (ex.: Essence of Undeath a 85% no Scourge Warder; jogadores contam uns 3%)
@@ -301,8 +307,8 @@ end
 -- Janela "Onde farmar"
 ----------------------------------------------------------------------
 
-local LARGURA_F, LINHAS_F, ALT_F = 690, 17, 28 -- 17 linhas: usa a altura toda do Guia
-local COLS = { { "Monstro", 190 }, { "Zona", 120 }, { "A cada 100", 86 }, { "Por hora*", 80 }, { "Melhores drops", 150 } }
+local LARGURA_F, LINHAS_F, ALT_F = 836, 19, 28 -- largura do Guia; 19 linhas usam a altura toda
+local COLS = { { "Monstro", 236 }, { "Zona", 160 }, { "A cada 100", 96 }, { "Por hora*", 90 }, { "Melhores drops", 196 } }
 local function Cinza(t) return "|cff999999" .. t .. "|r" end
 
 local function CriarJanela()
@@ -358,7 +364,7 @@ local function CriarJanela()
         for k = 1, 3 do
             local ic = l:CreateTexture(nil, "ARTWORK")
             ic:SetSize(18, 18)
-            ic:SetPoint("LEFT", l.cols[5], "LEFT", (k - 1) * 48, 0)
+            ic:SetPoint("LEFT", l.cols[5], "LEFT", (k - 1) * 64, 0)
             ic:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             local tx = l:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
             tx:SetPoint("LEFT", ic, "RIGHT", 2, 0)

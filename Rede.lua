@@ -230,6 +230,10 @@ function GPS:ReceberPrecos(msg, remetente)
             -- respostas de 1 item (dica do mouse) não enchem o chat
             if r.n >= 5 then
                 GPS:Print(string.format("preços do leilão atualizados por |cffffd100%s|r: %d itens (scan de %d min atrás).", quem, r.n, minutos))
+                -- quem escaneou e quando (aba Mercado e painel do leilão: "não precisa escanear")
+                local sr = GPSProfissaoDB.scansRede or {}
+                GPSProfissaoDB.scansRede = sr
+                if not sr[quem] or r.t >= (sr[quem].t or 0) then sr[quem] = { t = r.t, n = r.n } end
             end
             if GPS.LimparCacheDica then GPS:LimparCacheDica() end
             GPS.recebendo[quem] = nil

@@ -15,6 +15,7 @@ local ABAS = {
     { chave = "farm", nome = "Onde farmar", icone = "Interface\\Icons\\INV_Misc_Pelt_Wolf_01" },
     { chave = "gps", nome = "GPS de Profissão", icone = "Interface\\AddOns\\GPSProfissao\\Icone\\GPSProfissao" },
     { chave = "conversa", nome = "Conversa", icone = "Interface\\Icons\\INV_Letter_02" },
+    { chave = "oport", nome = "Mercado", icone = "Interface\\Icons\\INV_Misc_Coin_02" },
 
 }
 
@@ -30,6 +31,7 @@ local function JanelaDaAba(chave)
     if chave == "grafico" then return GPS.janelaGrafico end
     if chave == "farm" then return GPS.janelaFarm end
     if chave == "gps" then return GPS.rastreador end
+    if chave == "oport" then return GPS.janelaOport end
 end
 
 -- Coloca uma janela dentro do Guia (sem título, sem borda, sem arrastar)
@@ -61,13 +63,15 @@ end
 
 -- As partes estreitas (GPS, Vender agora, Pedidos, Gráfico) ficam MAIORES dentro do Guia, para
 -- ocupar o espaço (antes ficavam pequenas no meio, com muito espaço vazio em volta).
-local ESCALA_MAX = 1.35
+-- 1.37.1: cada aba agora é desenhada no tamanho do Guia (836 de largura), com letra no tamanho normal.
+-- Não aumenta mais nada (antes ampliava até 35% e a letra ficava grande demais). Só diminui se
+-- alguma parte não couber na largura, para nunca sair da caixa.
+local ESCALA_MAX = 1
 local function EscalaQueCabe(g, win)
-    local w, h = win:GetWidth(), win:GetHeight()
-    if w <= 0 or h <= 0 then return 1 end
-    local alturaGuia = GPSProfissaoDB.alturaGuia or g:GetHeight()
-    local s = math.min(ESCALA_MAX, (g:GetWidth() - 24) / w, (alturaGuia - ALTURA_ABAS - 14) / h)
-    return math.max(1, math.floor(s * 20) / 20) -- em passos de 5%: não fica "tremendo"
+    local w = win:GetWidth()
+    if w <= 0 then return 1 end
+    local s = math.min(ESCALA_MAX, (g:GetWidth() - 24) / w)
+    return math.max(0.75, math.floor(s * 100) / 100)
 end
 
 -- escolhe a escala ao abrir a aba (não a cada redesenho, para não ficar mudando de tamanho)
@@ -88,7 +92,7 @@ function GPS:AjustarAlturaDaAba()
     local s = win:GetScale() or 1
     -- conteúdo cresceu e não cabe mais com esta escala: diminui a escala (até 1) antes de crescer o Guia
     local alturaGuia = GPSProfissaoDB.alturaGuia or g:GetHeight()
-    if s > 1 and win:GetHeight() * s + ALTURA_ABAS + 6 > alturaGuia then
+    if math.abs(s - EscalaQueCabe(g, win)) > 0.001 then
         s = EscalaQueCabe(g, win)
         win:SetScale(s)
     end
@@ -214,6 +218,7 @@ local function CriarAbas()
                 farm = "Quais monstros comuns rendem mais ouro hoje com os materiais que derrubam, e onde ficam.",
                 conversa = "Chat só de quem usa o addon na guilda e nos amigos. Nada vai para o chat do jogo.",
                 gps = "GPS de Profissão: o guia 1-300 das suas profissões, do nível em que você está.",
+                oport = "Mercado: materiais que você usa e estão baratos hoje, quanto você vendeu no leilão e quem da guilda escaneou.",
             }
             GameTooltip:AddLine(dicas[a.chave], 1, 1, 1, true)
             GameTooltip:Show()
@@ -372,6 +377,11 @@ function GPS:MostrarAba(chave, ...)
             Encaixar(self.janelaFarm)
             self.janelaFarm:Show()
             self:AtualizarFarm()
+        elseif chave == "oport" then
+            if not self.janelaOport then self:AbrirOportunidades() end
+            Encaixar(self.janelaOport)
+            self.janelaOport:Show()
+            self:AtualizarOportunidades()
         end
         self:AjustarAlturaDaAba()
         self:EscalarAba()
@@ -420,7 +430,7 @@ local antigoAparencia = GPS.AplicarAparencia
 if antigoAparencia then
     function GPS:AplicarAparencia(...)
         local r = antigoAparencia(self, ...)
-        for _, w in ipairs({ self.vendas, self.janelaCriar, self.janelaPedidos, self.janelaGrafico, self.janelaFarm }) do
+        for _, w in ipairs({ self.vendas, self.janelaCriar, self.janelaPedidos, self.janelaGrafico, self.janelaFarm, self.janelaOport }) do
             if w and w.gpsSemFundo then
                 w:SetScale(1) -- (a escala certa volta logo abaixo, em EscalarAba)
                 if w.SetBackdropColor then w:SetBackdropColor(0, 0, 0, 0); w:SetBackdropBorderColor(0, 0, 0, 0) end

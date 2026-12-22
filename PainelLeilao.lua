@@ -321,10 +321,7 @@ local function AindaDaLucro(e)
     return true
 end
 
-local function NaBolsa(id)
-    local f = (C_Item and C_Item.GetItemCount) or GetItemCount
-    return f and f(id, false) or 0
-end
+-- (NaBolsa, mais acima, só conta as unidades SEM vínculo: a peça presa a você não vai ao leilão)
 
 -- Sufixo ("of the Eagle") da peça na bolsa, como o leilão vê (itemKey.itemSuffix); 0 = sem sufixo
 local function SufixoNaBolsa(id)
@@ -388,14 +385,30 @@ local function MontarFila()
     for i, e in ipairs(fila) do if e.id == selecionado then atual = i break end end
 end
 
-local function LocalNaBolsa(id)
+-- Lugar na bolsa de uma unidade que PODE ir ao leilão. Antes pegava a primeira que achasse:
+-- com duas peças iguais (uma presa a você, outra BoE livre) mandava a presa, e o leilão
+-- respondia "Internal auction error". Com sufixo, prefere a peça do sufixo conferido.
+local function LocalNaBolsa(id, sufixo)
     local nSlots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
-    local idDo = (C_Container and C_Container.GetContainerItemID) or GetContainerItemID
+    local info = C_Container and C_Container.GetContainerItemInfo
+    local AH = C_AuctionHouse
+    local reserva
     for bolsa = 0, 4 do
         for slot = 1, (nSlots(bolsa) or 0) do
-            if idDo(bolsa, slot) == id then return ItemLocation:CreateFromBagAndSlot(bolsa, slot) end
+            local i = info and info(bolsa, slot)
+            if i and i.itemID == id and not i.isBound then
+                local loc = ItemLocation:CreateFromBagAndSlot(bolsa, slot)
+                local preso = C_Item and C_Item.IsBound and select(2, pcall(C_Item.IsBound, loc))
+                if preso ~= true then
+                    if not sufixo or sufixo == 0 or not (AH and AH.GetItemKeyFromItem) then return loc end
+                    local ok, chave = pcall(AH.GetItemKeyFromItem, loc)
+                    if ok and chave and (chave.itemSuffix or 0) == sufixo then return loc end
+                    reserva = reserva or loc
+                end
+            end
         end
     end
+    return reserva
 end
 
 -- ======================================================================================
@@ -654,8 +667,11 @@ function GPS:AnunciarAtual()
         end
         return
     end
-    local loc = LocalNaBolsa(f.id)
-    if not loc then self:Print("não achei " .. (GetItemInfo(f.id) or "o item") .. " na bolsa."); MontarFila(); return end
+    local loc = LocalNaBolsa(f.id, f.sufixo)
+    if not loc then
+        self:Print("não achei " .. (GetItemInfo(f.id) or "o item") .. " sem vínculo na bolsa (a peça presa a você não vai ao leilão).")
+        MontarFila(); return
+    end
     local ok, erro = pcall(function()
         local tipo = C_AuctionHouse.GetItemCommodityStatus and C_AuctionHouse.GetItemCommodityStatus(loc)
         if tipo == Enum.ItemCommodityStatus.Commodity then
@@ -663,7 +679,7 @@ function GPS:AnunciarAtual()
         else
             -- itens que não empilham: um anúncio por clique
             C_AuctionHouse.PostItem(loc, f.duracao or DURACAO, 1, nil, preco)
-            f.qtd = f.qtd - 1
+            f.qtd = math.max(0, f.qtd - 1) -- a lista é refeita quando o anúncio é criado
         end
     end)
     if not ok then self:Print("o leilão recusou o anúncio: " .. tostring(erro)); return end
@@ -724,6 +740,17 @@ function GPS:AtualizarPainelScan()
     else
         luz, status, status2 = "Interface\\COMMON\\Indicator-Yellow", Cor(1, 0.82, 0.2, "Preços antigos"), Tempo(idade) .. " • escaneie de novo"
         p.pulsar = espera <= 0
+    end
+    -- Alguém da guilda/amigos escaneou há pouco (e depois de você): os preços já chegaram,
+    -- não precisa escanear (ninguém é obrigado a nada; é só para não gastar a espera à toa)
+    if not fase and self.UltimoScanDaRede then
+        local quem, t = self:UltimoScanDaRede()
+        local agora = self:Agora()
+        if quem and agora - t < 30 * 60 and (not idade or agora - t < idade) then
+            luz, status = "Interface\\COMMON\\Indicator-Green", Cor(0.3, 0.95, 0.4, "Preços em dia")
+            status2 = string.format("scan de %s há %d min • não precisa escanear", quem, math.max(1, math.floor((agora - t) / 60)))
+            p.pulsar = false
+        end
     end
     p.luz:SetTexture(luz)
     p.status:SetText(status)

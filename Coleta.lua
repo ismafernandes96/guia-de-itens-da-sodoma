@@ -71,6 +71,7 @@ function GPS:LOOT_READY()
             if not origem or tostring(origem):find("^GameObject") then
                 if self:RegistrarNo(chave, id, mapa, x, y) then
                     self:CompartilharNo(id, mapa, x, y)
+                    if self.NovoPontoColetado then pcall(self.NovoPontoColetado, self, id) end
                 end
                 gravou[id] = true
             end

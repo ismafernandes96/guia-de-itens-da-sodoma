@@ -77,7 +77,7 @@ add("Metal e Pedra", { FER, ENG }, "Pedra da Mineração: vira pedras de afiar e
 })
 add("Metal e Pedra", { FER, ENG, COU, ALF }, "Barra de metal: feita na Fundição a partir do minério.", {
     { 2840, "Barra de Cobre" }, { 3576, "Barra de Estanho" }, { 2841, "Barra de Bronze" }, { 2842, "Barra de Prata" },
-    { 3575, "Barra de Ferro" }, { 3577, "Barra de Ouro" }, { 3859, "Barra de Aço" }, { 3860, "Barra de Mitrilo" },
+    { 3575, "Barra de Ferro" }, { 3577, "Barra de Ouro" }, { 3859, "Barra de Aço" }, { 3860, "Barra de Mitril" },
     { 6037, "Barra de Veraprata" }, { 12359, "Barra de Tório" }, { 11371, "Barra de Ferro Negro" },
 })
 
@@ -89,7 +89,7 @@ add("Alquimia", { ALQ }, "Frasco para poções: compre no vendedor de suprimento
 -- Culinária (peixes e ingredientes das rotas e da missão Clamlette Surprise)
 add("Culinária", { CUL }, "Ingrediente de Culinária: vira comida que cura e dá bônus (no Forever, também +5% de XP em kills).", {
     { 6291, "Cavala Escamosa Crua" }, { 6289, "Pargo-da-lama Mandíbula-longa Cru" }, { 6308, "Bagre Bigode-eriçado Cru" },
-    { 6362, "Bacalhau Escama-de-rocha Cru" }, { 8365, "Truta Cabeça-de-mitrilo Crua" }, { 4603, "Rabo-amarelo Pintado Cru" },
+    { 6362, "Bacalhau Escama-de-rocha Cru" }, { 8365, "Truta Cabeça-de-mitril Crua" }, { 4603, "Rabo-amarelo Pintado Cru" },
     { 5465, "Perna de Aranha Pequena" }, { 2678, "Especiarias Picantes" },
 })
 add("Culinária", { CUL }, "Item da missão Clamlette Surprise, que libera Culinária Artesão.", {

@@ -63,8 +63,8 @@ GPS:RegistrarProfissao({
         },
         {
             tipo = "coletar", de = 1, ate = 50,
-            titulo = "Colha Flor-da-paz e Folha-de-prata",
-            itens = { E(2447, "Flor-da-paz"), E(765, "Folha-de-prata"), E(2449, "Raiz-da-terra") },
+            titulo = "Colha Flor-da-paz e Folha-prata",
+            itens = { E(2447, "Flor-da-paz"), E(765, "Folha-prata"), E(2449, "Raiz-da-terra") },
             dica = "Raiz-da-terra aparece a partir da skill 15.",
             onde = {
                 Alliance = { Z(1429), Z(1426), Z(1438) },

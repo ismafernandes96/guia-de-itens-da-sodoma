@@ -242,8 +242,8 @@ end
 -- Janela: Pedidos / Meus pedidos / Conversa
 ----------------------------------------------------------------------
 
-local LARGURA_P, LINHAS_P, ALT = 520, 9, 40
-local GRADE_COLS, GRADE_LINHAS, GRADE_TAM = 12, 2, 36 -- itens para clicar no "Meus pedidos"
+local LARGURA_P, LINHAS_P, ALT = 836, 13, 40 -- largura do Guia; 13 linhas usam a altura toda
+local GRADE_COLS, GRADE_LINHAS, GRADE_TAM = 18, 2, 38 -- itens para clicar no "Meus pedidos"
 local Y_MEUS = 6 -- em "Meus pedidos", seus pedidos abertos começam na 6ª linha (form + grade em cima)
 local function Cinza(t) return "|cff999999" .. t .. "|r" end
 local function Tempo(seg)
@@ -323,12 +323,12 @@ local function CriarJanela()
         e:SetScript("OnEscapePressed", e.ClearFocus)
         return e
     end
-    f.item = Campo("Item (digite e escolha na lista, ou Shift + clique)", 220, 0, 0)
-    f.qtd = Campo("Quantidade", 60, 240, 0, true)
-    f.preco = Campo("Pago (prata cada, 0 = a combinar)", 90, 320, 0, true)
-    f.nota = Campo("Recado (opcional)", 300, 0, -42)
-    f.lancar = UI.Botao(f, "Lançar pedido", 150, 24)
-    f.lancar:SetPoint("TOPLEFT", 330, -54)
+    f.item = Campo("Item (digite e escolha na lista, ou Shift + clique)", 300, 0, 0)
+    f.qtd = Campo("Quantidade", 70, 330, 0, true)
+    f.preco = Campo("Pago (prata cada, 0 = a combinar)", 110, 430, 0, true)
+    f.nota = Campo("Recado (opcional)", 400, 0, -42)
+    f.lancar = UI.Botao(f, "Lançar pedido", 160, 26)
+    f.lancar:SetPoint("TOPLEFT", 430, -52)
     f.lancar:SetScript("OnClick", function()
         local id = GPS.itemPedido
         if not id then
@@ -389,7 +389,7 @@ local function CriarJanela()
         local b = CreateFrame("Button", nil, f, "BackdropTemplate")
         b:SetSize(GRADE_TAM, GRADE_TAM)
         local col, lin = (k - 1) % GRADE_COLS, math.floor((k - 1) / GRADE_COLS)
-        b:SetPoint("TOPLEFT", col * (GRADE_TAM + 5), -108 - lin * (GRADE_TAM + 5))
+        b:SetPoint("TOPLEFT", col * (GRADE_TAM + 6), -108 - lin * (GRADE_TAM + 6))
         b.icone = b:CreateTexture(nil, "ARTWORK")
         b.icone:SetPoint("TOPLEFT", 2, -2)
         b.icone:SetPoint("BOTTOMRIGHT", -2, 2)
@@ -425,7 +425,7 @@ local function CriarJanela()
         b:Hide()
         f.grade[k] = b
     end
-    f:SetHeight(108 + GRADE_LINHAS * (GRADE_TAM + 5))
+    f:SetHeight(108 + GRADE_LINHAS * (GRADE_TAM + 6))
 
     -- Conversa
     local c = CreateFrame("ScrollingMessageFrame", nil, j)

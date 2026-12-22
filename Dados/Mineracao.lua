@@ -6,7 +6,7 @@
 local ADDON, GPS = ...
 
 local COBRE, ESTANHO, PRATA, FERRO, OURO = 2770, 2771, 2775, 2772, 2776
-local MITRILO, VERAPRATA, FERRO_NEGRO, TORIO = 3858, 7911, 11370, 10620
+local MITRIL, VERAPRATA, FERRO_NEGRO, TORIO = 3858, 7911, 11370, 10620
 local PICARETA = 2901
 
 -- Treinador: nome, mapa, x, y, facção (A/H/todos), skill máxima que ensina
@@ -104,8 +104,8 @@ GPS:RegistrarProfissao({
         },
         {
             tipo = "coletar", de = 175, ate = 200,
-            titulo = "Minere Mitrilo",
-            itens = { { id = MITRILO, nome = "Minério de Mitrilo" } },
+            titulo = "Minere Mitril",
+            itens = { { id = MITRIL, nome = "Minério de Mitril" } },
             onde = { todos = { Z(1418), Z(1425), Z(1416) } },
         },
         {
@@ -115,9 +115,9 @@ GPS:RegistrarProfissao({
         },
         {
             tipo = "coletar", de = 200, ate = 245,
-            titulo = "Minere Mitrilo, Veraprata e Ferro Negro",
+            titulo = "Minere Mitril, Veraprata e Ferro Negro",
             itens = {
-                { id = MITRILO, nome = "Minério de Mitrilo" },
+                { id = MITRIL, nome = "Minério de Mitril" },
                 { id = VERAPRATA, nome = "Minério de Veraprata" },
                 { id = FERRO_NEGRO, nome = "Minério de Ferro Negro" },
             },

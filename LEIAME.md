@@ -607,3 +607,29 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - O Guia tem a mesma altura em todas as abas (antes a janela crescia e encolhia a cada aba e a cada item escolhido). Só cresce se alguma aba precisar de mais espaço, e o tamanho fica guardado.
 - Melhor uso do espaço do Guia: o GPS de Profissão, o Vender agora, os Pedidos, a Conversa e o Gráfico ficam maiores (letras, ícones e botões) para ocupar a janela; o Fazer hoje mostra 20 linhas (eram 12), o Onde farmar 17 (eram 11) e o Vender agora 8 (eram 6); na Conversa as mensagens começam no topo.
 - Ícone novo do addon, mais discreto, no mesmo estilo da Rota Certa (fundo azul, anel dourado fino, sombra suave e brilho só com o mouse em cima).
+
+## Novidades da 1.37.1
+- Onde farmar: poções de mana caem o dobro (hotfix de 17/dez).
+- Corrigido: com duas peças iguais na bolsa, uma presa a você e outra BoE livre, o painel do leilão mandava a presa e o leilão respondia "Internal auction error" (e a quantidade ia para "x-1"). Agora ele anuncia só a peça sem vínculo (com sufixo, a do sufixo conferido) e a quantidade nunca fica negativa.
+- Aba nova **Mercado** (ao lado de Conversa), em cartões:
+  - **Materiais que você usa em baixa**: o que suas receitas e a rota das suas profissões usam e está 25% ou mais abaixo do preço normal no scan recente. Depois de cada scan aparece um aviso curto no chat.
+  - **Suas vendas no leilão**: hoje, 7 dias e 30 dias, o que mais rendeu na semana e as últimas vendas (lidas das cartas do leilão quando você pega o dinheiro no correio).
+  - **Scans da guilda e dos amigos**: quem escaneou e quando. Ninguém precisa escanear; é só para saber se os preços já estão em dia.
+- Painel da Casa de Leilões: se alguém escaneou há menos de 30 min, aparece "Preços em dia" e que não precisa escanear.
+- Fazer hoje: a dica da receita mostra também o lucro **colhendo você mesmo** as ervas ou minérios (para quem tem Herborismo ou Mineração).
+- GPS de Profissão em duas colunas, ocupando o Guia inteiro:
+  - Esquerda: a missão, com "Me leve lá" e "Vender hoje" dentro do cartão, e embaixo os próximos passos (ícone de cada etapa, a atual em destaque).
+  - Direita, em etapa de coleta: **mapa grande** da zona com mais pontos, com a sua setinha. Azul = ponto do jogo, **verde = ponto que você (ou a guilda) já coletou**, cinza = outro minério/erva que você já coletou ali. Embaixo, as 5 melhores zonas com barra de quantidade (clique para trocar o mapa). Clicar no mapa marca o ponto mais perto.
+  - Direita, em etapa de criação: materiais das próximas etapas, quanto custa o que falta e o custo até o fim da rota.
+- Ao coletar num ponto novo, aparece uma linha no chat (uma vez por minério/erva) e o mapa atualiza na hora.
+- Mapa-múndi: os pontos do GPS ficaram menores, e os que você já coletou ficam verdes.
+- **Guia mais largo** (860) e **todas as abas refeitas para a largura dele**, com a letra no tamanho normal (antes as abas estreitas eram ampliadas até 35% e a letra ficava grande). As abas de baixo agora cabem todas dentro da janela.
+  - Fazer hoje, Onde farmar e Gráfico: colunas mais largas e mais linhas; o gráfico ficou mais alto.
+  - Vender agora: duas colunas, até 20 itens.
+  - Pedidos: lista na largura toda, 13 pedidos; em "Meus pedidos", formulário mais largo e grade de 36 itens para clicar.
+  - GPS: tabela de zonas com **Certos** (pontos já coletados por você ou pela guilda) e **Pontos** (todos do mapa do jogo); clique numa zona para ver o mapa dela.
+  - Mercado: tabela **Quanto você ganhou** com Leilão, **Vendedor** e Total (hoje, 7 dias, 30 dias). O ouro do vendedor é contado quando você vende para ele (consertar e comprar não contam; recomprar desconta).
+- **Configurações refeitas**:
+  - Tamanho das janelas e do botão do minimapa com **barrinhas deslizantes** (arraste ou use a roda do mouse), com o valor em % e marcas de mínimo, 100% e máximo.
+  - **Todos os temas usam a moldura da Casa de Leilões**; o tema muda só a cor do fundo, que agora é **sempre sólida** (a opção de transparência saiu).
+  - Opções separadas em Itens, Mapa e Guilda e amigos, com explicação ao passar o mouse; nenhum texto sai da janela.

@@ -954,9 +954,9 @@ end
 -- 3) Janela "Criar para vender"
 ----------------------------------------------------------------------
 
-local LARGURA_C, LINHAS_C, ALTURA_L = 690, 20, 24 -- 20 linhas: usa a altura toda do Guia
+local LARGURA_C, LINHAS_C, ALTURA_L = 836, 21, 24 -- largura do Guia; 21 linhas usam a altura toda
 local COLUNAS = {
-    { "Item", 212 }, { "Custo", 86 }, { "Vende por", 86 }, { "Lucro", 90 }, { "Margem", 54 }, { "Vende", 70 }, { "Dá p/ fazer", 64 },
+    { "Item", 318 }, { "Custo", 98 }, { "Vende por", 98 }, { "Lucro", 102 }, { "Margem", 66 }, { "Vende", 78 }, { "Dá p/ fazer", 70 },
 }
 
 local function Cinza(t) return "|cff999999" .. t .. "|r" end
@@ -1076,6 +1076,31 @@ local function BotaoFiltro(j, i, nome)
     return b
 end
 
+-- Quanto do custo de uma receita é erva/minério que VOCÊ coleta (tem Herborismo/Mineração).
+-- Devolve o valor (por criação) e os nomes desses materiais.
+local skillsCache, skillsEm = nil, 0
+function GPS:CustoColhivel(a)
+    if not skillsCache or GetTime() - skillsEm > 30 then
+        local ok, sk = pcall(self.LerSkills, self)
+        skillsCache, skillsEm = ok and sk or {}, GetTime()
+    end
+    local herb = skillsCache.herborismo and (skillsCache.herborismo.skill or 0) > 0
+    local mina = skillsCache.mineracao and (skillsCache.mineracao.skill or 0) > 0
+    if not (herb or mina) then return 0, {} end
+    local total, nomes = 0, {}
+    for _, m in ipairs(a.materiais or {}) do
+        if m.unit and GPS.OBJETOS and GPS.OBJETOS[m.id] then
+            local sub = select(7, (C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant)(m.id))
+            local ehErva = sub == 9
+            if (ehErva and herb) or (not ehErva and mina) then
+                total = total + m.unit * m.qtd
+                nomes[#nomes + 1] = GetItemInfo(m.id) or ("item " .. m.id)
+            end
+        end
+    end
+    return total, nomes
+end
+
 function GPS:TooltipReceita(dono, a)
     GameTooltip:SetOwner(dono, "ANCHOR_RIGHT")
     GameTooltip:SetItemByID(a.id)
@@ -1094,6 +1119,13 @@ function GPS:TooltipReceita(dono, a)
     GameTooltip:AddDoubleLine("Custo total", self:Ouro(a.custo), 1, 0.82, 0, 1, 1, 1)
     GameTooltip:AddDoubleLine("Vende por (" .. a.onde .. ")", self:Ouro(a.receita), 1, 0.82, 0, 1, 1, 1)
     GameTooltip:AddDoubleLine("Lucro por criação", (a.lucro >= 0 and "|cff4dff66+" or "|cffff6655") .. self:Ouro(math.abs(a.lucro)) .. "|r", 1, 0.82, 0, 1, 1, 1)
+    -- Colhendo você mesmo: erva/minério que você coleta (Herborismo/Mineração) não sai do bolso
+    local colhe, nomesColhe = self:CustoColhivel(a)
+    if colhe > 0 then
+        local lucroColhendo = a.lucro + colhe
+        GameTooltip:AddDoubleLine("Colhendo você mesmo (" .. table.concat(nomesColhe, ", ") .. ")",
+            (lucroColhendo >= 0 and "|cff4dff66+" or "|cffff6655") .. self:Ouro(math.abs(lucroColhendo)) .. "|r", 0.4, 0.73, 1, 1, 1, 1)
+    end
     if a.aVenda then GameTooltip:AddLine(string.format("No leilão agora: %d à venda", a.aVenda), 0.8, 0.8, 0.8, true) end
     local giro = self.TextoGiro and self:TextoGiro(a.id)
     if giro then GameTooltip:AddLine(giro, 1, 1, 1, true) end

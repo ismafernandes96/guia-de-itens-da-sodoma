@@ -12,7 +12,8 @@ local function IconeDoItem(id)
     if GetItemIcon then return GetItemIcon(id) end
 end
 
-local LARGURA = 400
+local LARGURA = 420 -- coluna da esquerda do GPS (a janela toda tem 836, a largura do Guia)
+local COL2 = 416 -- segunda coluna do GPS: mapa grande (coleta) ou materiais (criação)
 local M = 14 -- margem interna
 local BRANCO = "Interface\\Buttons\\WHITE8X8"
 local ICONE_ADDON = "Interface\\AddOns\\GPSProfissao\\Icone\\GPSProfissao"
@@ -53,7 +54,7 @@ local function Aparencia()
     -- Padrão: Casa de Leilões (quem nunca escolheu um tema também passa para ela)
     if not a.tema or not a.temaEscolhido then a.tema = "leilao" end
     a.escala = a.escala or 1
-    a.opacidade = a.opacidade or 0.94
+    a.opacidade = 1 -- 1.37.1: fundo sempre sólido (nada de transparência)
     return a
 end
 
@@ -69,7 +70,7 @@ end
 local function CalcularCores()
     local a, t = Aparencia(), TemaAtual()
     local f = a.corFundo or t.fundo
-    COR.fundo = { f[1], f[2], f[3], a.opacidade }
+    COR.fundo = { f[1], f[2], f[3], 1 }
     COR.titulo = { t.titulo[1], t.titulo[2], t.titulo[3], 1 }
     COR.borda = { t.borda[1], t.borda[2], t.borda[3], 0.9 }
     COR.azul = { t.destaque[1], t.destaque[2], t.destaque[3] }
@@ -165,7 +166,8 @@ local function ModeloExiste(nome)
     if C_XMLUtil and C_XMLUtil.GetTemplateInfo then return C_XMLUtil.GetTemplateInfo(nome) ~= nil end
     return false
 end
-local function TemaLeilao() return Aparencia().tema == "leilao" end
+-- 1.37.1: todos os temas usam a moldura da Casa de Leilões; o tema muda só a cor do fundo (sólida)
+local function TemaLeilao() return true end
 local function CriarMoldura(f)
     if f.moldura ~= nil then return f.moldura end
     f.moldura = false
@@ -179,11 +181,11 @@ local function CriarMoldura(f)
                 if ButtonFrameTemplate_HidePortrait and m.PortraitContainer then pcall(ButtonFrameTemplate_HidePortrait, m) end
                 if m.Inset then m.Inset:Hide() end
                 if m.CloseButton then m.CloseButton:Hide() end
-                if f.gpsFundoSolido then -- janelas por cima de outras (configurações): fundo sem transparência
-                    local t = m:CreateTexture(nil, "BACKGROUND", nil, -8)
-                    t:SetPoint("TOPLEFT", 4, -4); t:SetPoint("BOTTOMRIGHT", -4, 4)
-                    t:SetColorTexture(0.07, 0.06, 0.05, 0.98)
-                end
+                -- fundo sólido na cor do tema, por cima da pedra da moldura e por baixo da borda de metal
+                local t = m:CreateTexture(nil, "BORDER", nil, 7)
+                t:SetPoint("TOPLEFT", 6, -6); t:SetPoint("BOTTOMRIGHT", -6, 6)
+                t:SetColorTexture(COR.fundo[1], COR.fundo[2], COR.fundo[3], 1)
+                m.solido = t
                 local tt = m.TitleText or (m.TitleContainer and m.TitleContainer.TitleText)
                 if tt then tt:SetText("") end
                 f.moldura = m
@@ -385,7 +387,7 @@ end
 
 function GPS:CriarInterface()
     if self.rastreador then return end
-    local f = CriarJanela("GPSProfissaoRastreador", LARGURA, "GPS de Profissão")
+    local f = CriarJanela("GPSProfissaoRastreador", LARGURA + COL2, "GPS de Profissão")
     self.rastreador = f
     f:SetScript("OnDragStop", function(s)
         s:StopMovingOrSizing()
@@ -454,11 +456,11 @@ function GPS:CriarInterface()
     f.rank:SetPoint("TOPLEFT", M, -88)
     f.rota = Texto(f, "GameFontHighlightSmall")
     f.rota:SetJustifyH("RIGHT")
-    f.rota:SetPoint("TOPRIGHT", -M, -88)
+    f.rota:SetPoint("TOPRIGHT", -M - COL2, -88)
 
     local moldura = Caixa(f, { 0, 0, 0, 0.5 }, { 1, 1, 1, 0.15 })
     moldura:SetPoint("TOPLEFT", M, -104)
-    moldura:SetPoint("TOPRIGHT", -M, -104)
+    moldura:SetPoint("TOPRIGHT", -M - COL2, -104)
     moldura:SetHeight(22)
     f.barra = CreateFrame("StatusBar", nil, moldura)
     f.barra:SetPoint("TOPLEFT", 4, -4)
@@ -472,7 +474,7 @@ function GPS:CriarInterface()
     -- Cartão da missão
     f.cartao = Caixa(f, COR.cartao, COR.bordaCartao)
     f.cartao:SetPoint("LEFT", M, 0)
-    f.cartao:SetPoint("RIGHT", -M, 0)
+    f.cartao:SetPoint("RIGHT", -M - COL2, 0)
 
     local larguraCartao = LARGURA - 2 * M - 20
     f.passo = Texto(f, "GameFontDisableSmall", larguraCartao)
@@ -497,9 +499,9 @@ function GPS:CriarInterface()
     end)
 
     -- Botões
-    f.bMapa = Botao(f, "Me leve lá", (LARGURA - 2 * M - 4) / 2, 26)
+    f.bMapa = Botao(f, "Me leve lá", (LARGURA - 2 * M - 24) / 2, 26)
     f.bMapa:SetScript("OnClick", function() GPS:IrParaProximoPonto() end)
-    f.bVender = Botao(f, "Vender hoje", (LARGURA - 2 * M - 4) / 2, 26)
+    f.bVender = Botao(f, "Vender hoje", (LARGURA - 2 * M - 24) / 2, 26)
     f.bVender:SetScript("OnClick", function() GPS:AlternarVendas() end)
     f.bScan = Botao(f, "Escanear", 96, 26)
     f.bScan:SetScript("OnClick", function() GPS:EscanearLeilao() end)
@@ -586,7 +588,7 @@ end
 -- "(3 no banco)" quando parte do que você tem está guardada no banco
 local function NoBanco(id)
     local n = GPS.QuantidadeNoBanco and GPS:QuantidadeNoBanco(id) or 0
-    return n > 0 and ("  |cff66bbff(" .. n .. " no banco)|r") or ""
+    return n > 0 and ("  |cff66bbff+" .. n .. " no banco|r") or ""
 end
 
 function GPS:Objetivos(etapa, info)
@@ -634,7 +636,7 @@ function GPS:Objetivos(etapa, info)
         table.insert(obj, { texto = string.format("Chegar na skill %d  " .. Cinza("(%d/%d)"), etapa.ate, skill, etapa.ate), ok = skill >= etapa.ate })
         for _, item in ipairs(etapa.itens or {}) do
             local tem = GPS:Quantidade(item.id)
-            table.insert(obj, { texto = string.format("%s: você tem %d%s%s", nomeComIcone(item), tem, NoBanco(item.id), (precoTxt(item.id))), info = true })
+            table.insert(obj, { texto = string.format("%s: tem %d%s%s", nomeComIcone(item), tem, NoBanco(item.id), (precoTxt(item.id))), info = true })
         end
 
     elseif etapa.tipo == "craftar" then
@@ -660,7 +662,7 @@ function GPS:Objetivos(etapa, info)
     return obj
 end
 
-local ALTURA_GPS = 470 -- altura fixa da janela do GPS (dentro do Guia ela é ampliada para ocupar o espaço)
+local ALTURA_GPS = 664 -- altura fixa da janela do GPS (dentro do Guia ela é ampliada para ocupar o espaço)
 
 function GPS:AtualizarAbas(skills)
     local f = self.rastreador
@@ -802,7 +804,7 @@ function GPS:AtualizarInterface(skills)
             y = y + 2
             f.separador:ClearAllPoints()
             f.separador:SetPoint("TOPLEFT", M + 10, -y)
-            f.separador:SetPoint("TOPRIGHT", -M - 10, -y)
+            f.separador:SetPoint("TOPRIGHT", -M - 10 - COL2, -y)
             f.separador:Show()
             y = y + 7
             f.locais:SetText(locaisTxt)
@@ -848,14 +850,21 @@ function GPS:AtualizarInterface(skills)
         end
     end
 
+    -- botões dentro do cartão da missão
     y = y + 4
+    f.bMapa:ClearAllPoints()
+    f.bMapa:SetPoint("TOPLEFT", M + 10, -y)
+    f.bVender:ClearAllPoints()
+    f.bVender:SetPoint("LEFT", f.bMapa, "RIGHT", 4, 0)
+    y = y + 26 + 10
     f.cartao:ClearAllPoints()
     f.cartao:SetPoint("TOPLEFT", M, -topoCartao)
-    f.cartao:SetPoint("TOPRIGHT", -M, -topoCartao)
+    f.cartao:SetPoint("TOPRIGHT", -M - COL2, -topoCartao)
     f.cartao:SetHeight(y - topoCartao)
     y = y + 8
 
-    local prox = etapa and def.etapas[idx + 1]
+    y = self:DesenharColuna2(f, def, idx, info, y)
+    local prox = nil -- a segunda coluna já mostra as próximas etapas
     if prox then
         f.seguinte:SetText("Depois:  " .. prox.titulo)
         f.seguinte:ClearAllPoints()
@@ -866,17 +875,12 @@ function GPS:AtualizarInterface(skills)
         f.seguinte:Hide()
     end
 
-    -- Botões no rodapé (presos embaixo: a janela tem altura fixa)
-    f.bMapa:ClearAllPoints()
-    f.bMapa:SetPoint("BOTTOMLEFT", M, M)
-    f.bVender:ClearAllPoints()
-    f.bVender:SetPoint("LEFT", f.bMapa, "RIGHT", 4, 0)
     f.bScan:Hide() -- o scan fica no painel da Casa de Leilões
     if #(self.pontosAtuais or {}) > 0 then f.bMapa:Enable() else f.bMapa:Disable() end
 
     -- Altura FIXA: não cresce e encolhe a cada troca de profissão/etapa (a janela "pulava").
     -- Só cresce se uma etapa precisar de mais espaço, e aí fica nesse tamanho.
-    local precisa = y + 26 + M + 6
+    local precisa = y + M
     f.alturaFixa = math.max(f.alturaFixa or ALTURA_GPS, precisa)
     if math.abs(f:GetHeight() - f.alturaFixa) > 0.5 then f:SetHeight(f.alturaFixa) end
 end
@@ -1199,9 +1203,9 @@ end
 -- Janela "Vender hoje"
 ----------------------------------------------------------------------
 
-local LINHAS_VENDA = 8
+local LINHAS_VENDA = 20 -- duas colunas de 10 (largura do Guia)
 
-local LARGURA_VENDA = 420
+local LARGURA_VENDA = 836
 
 -- Texto de uma linha só: o que não cabe vira "..." (nunca sai da caixa)
 local function UmaLinha(fs)
@@ -1232,8 +1236,10 @@ function GPS:CriarJanelaVendas()
     v.linhas = {}
     for i = 1, LINHAS_VENDA do
         local l = Caixa(v.corpo, COR.cartao, COR.bordaCartao)
-        l:SetSize(L - 2 * M, 40)
-        l:SetPoint("TOPLEFT", 0, -(i - 1) * 44)
+        local metade = math.ceil(LINHAS_VENDA / 2)
+        local larg = (L - 2 * M - 10) / 2
+        l:SetSize(larg, 40)
+        l:SetPoint("TOPLEFT", i > metade and (larg + 10) or 0, -((i - 1) % metade) * 44)
         l.icone = l:CreateTexture(nil, "ARTWORK")
         l.icone:SetSize(30, 30)
         l.icone:SetPoint("LEFT", 5, 0)
@@ -1268,7 +1274,8 @@ end
 -- Ajusta a altura da janela ao que foi escrito (nada fica fora da caixa)
 function GPS:AjustarJanelaVendas(linhasUsadas)
     local v = self.vendas
-    local alturaCorpo = linhasUsadas > 0 and (linhasUsadas * 44 - 4) or (v.vazio:GetStringHeight() + 8)
+    local porColuna = math.min(linhasUsadas, math.ceil(LINHAS_VENDA / 2))
+    local alturaCorpo = linhasUsadas > 0 and (porColuna * 44 - 4) or (v.vazio:GetStringHeight() + 8)
     v.corpo:SetHeight(alturaCorpo)
     v.oport:ClearAllPoints()
     v.oport:SetPoint("TOPLEFT", v.corpo, "BOTTOMLEFT", 0, -10)
@@ -1459,6 +1466,9 @@ function GPS:AplicarAparencia()
         local f, papel = item[1], item[2]
         local comMoldura = (papel == "fundo" and f.barraTitulo and pcall(AjustarMoldura, f) and f.moldura and f.moldura:IsShown())
             or (papel == "titulo" and f:GetParent() and f:GetParent().moldura and f:GetParent().moldura:IsShown())
+        if comMoldura and papel == "fundo" and f.moldura and f.moldura.solido then
+            f.moldura.solido:SetColorTexture(COR.fundo[1], COR.fundo[2], COR.fundo[3], 1)
+        end
         if f.SetBackdropColor and not comMoldura then
             if papel == "fundo" then
                 f:SetBackdropColor(unpack(COR.fundo))
@@ -1469,7 +1479,8 @@ function GPS:AplicarAparencia()
         end
     end
     local escala = Aparencia().escala
-    for _, janela in ipairs({ self.rastreador, self.vendas, self.escolha, self.config, self.guia }) do
+    -- a janela de configurações não muda de tamanho (a barrinha não foge do mouse enquanto você arrasta)
+    for _, janela in ipairs({ self.rastreador, self.vendas, self.escolha, self.guia }) do
         if janela then janela:SetScale(escala) end
     end
     if self.config and self.config:IsShown() then self:AtualizarConfig() end
@@ -1501,35 +1512,110 @@ local function AbrirSeletorCor(r, g, b, aoMudar)
     end
 end
 
--- Linha com "-  valor  +"
-local function Ajuste(pai, rotulo, y, ler, gravar, passo, minimo, maximo)
-    local t = Texto(pai, "GameFontHighlight")
-    t:SetPoint("TOPLEFT", M, -y - 5)
-    t:SetText(rotulo)
-    local mais = Botao(pai, "+", 26, 22)
-    mais:SetPoint("TOPRIGHT", -M, -y)
-    local valor = pai:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    valor:SetWidth(54)
-    valor:SetPoint("RIGHT", mais, "LEFT", -4, 0)
-    local menos = Botao(pai, "-", 26, 22)
-    menos:SetPoint("RIGHT", valor, "LEFT", -4, 0)
-    local function mudar(delta)
-        local v = math.floor((ler() + delta) * 100 + 0.5) / 100
-        gravar(math.max(minimo, math.min(maximo, v)))
-    end
-    menos:SetScript("OnClick", function() mudar(-passo) end)
-    mais:SetScript("OnClick", function() mudar(passo) end)
-    return function() valor:SetText(math.floor(ler() * 100 + 0.5) .. "%") end
+----------------------------------------------------------------------
+-- Configurações
+----------------------------------------------------------------------
+local LARGURA_CFG = 380
+local METAL = { 0.36, 0.34, 0.31 } -- a cor da borda da Casa de Leilões
+
+-- Dica ao passar o mouse (título + explicação)
+local function Dica(f, titulo, texto)
+    f:HookScript("OnEnter", function(s)
+        GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
+        GameTooltip:SetText(titulo)
+        GameTooltip:AddLine(texto, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    f:HookScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
-local function Caixinha(pai, rotulo, y, ler, gravar)
+-- Barrinha deslizante (como um controle de volume): trilho escuro, parte cheia na cor do tema,
+-- botão dourado e o valor em %. Roda do mouse ajusta de passo em passo.
+-- Aplica com uma pausinha enquanto arrasta (sem travar) e na hora em que você solta.
+local function Barrinha(pai, rotulo, dica, y, ler, gravar, passo, minimo, maximo)
+    local t = Texto(pai, "GameFontHighlight")
+    t:SetPoint("TOPLEFT", M, -y)
+    t:SetText(rotulo)
+    local valor = Texto(pai, "GameFontNormal", 60)
+    valor:SetJustifyH("RIGHT")
+    valor:SetPoint("TOPRIGHT", -M, -y)
+
+    local trilho = Caixa(pai, { 0, 0, 0, 0.75 }, { METAL[1], METAL[2], METAL[3], 1 }, nil, nil, 8)
+    trilho:SetPoint("TOPLEFT", M, -y - 20)
+    trilho:SetPoint("TOPRIGHT", -M, -y - 20)
+    trilho:SetHeight(12)
+    local cheio = trilho:CreateTexture(nil, "ARTWORK")
+    cheio:SetPoint("TOPLEFT", 3, -3)
+    cheio:SetPoint("BOTTOMLEFT", 3, 3)
+    cheio:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
+
+    local sl = CreateFrame("Slider", nil, pai)
+    sl:SetOrientation("HORIZONTAL")
+    sl:SetPoint("TOPLEFT", trilho, "TOPLEFT", -2, 6)
+    sl:SetPoint("BOTTOMRIGHT", trilho, "BOTTOMRIGHT", 2, -6)
+    sl:SetMinMaxValues(minimo, maximo)
+    sl:SetValueStep(passo)
+    if sl.SetObeyStepOnDrag then sl:SetObeyStepOnDrag(true) end
+    sl:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
+    local polegar = sl:GetThumbTexture()
+    if polegar then polegar:SetSize(26, 26) end
+    sl:EnableMouseWheel(true)
+    Dica(sl, rotulo, dica)
+    Dica(trilho, rotulo, dica)
+
+    local arrastando, timer = false, nil
+    local function Desenhar(v)
+        valor:SetText(math.floor(v * 100 + 0.5) .. "%")
+        local larg = math.max(1, trilho:GetWidth() - 6)
+        cheio:SetWidth(math.max(1, larg * (v - minimo) / (maximo - minimo)))
+        cheio:SetVertexColor(COR.azul[1], COR.azul[2], COR.azul[3], 0.9)
+    end
+    local function Aplicar(v)
+        if timer then timer:Cancel(); timer = nil end
+        v = math.floor(v / passo + 0.5) * passo
+        if math.abs((ler() or 0) - v) > 0.001 then gravar(v) end
+    end
+    sl:SetScript("OnValueChanged", function(_, v, doUsuario)
+        Desenhar(v)
+        if doUsuario == false then return end
+        if timer then timer:Cancel() end
+        timer = C_Timer.NewTimer(arrastando and 0.15 or 0, function() timer = nil; Aplicar(v) end)
+    end)
+    sl:SetScript("OnMouseDown", function() arrastando = true end)
+    sl:SetScript("OnMouseUp", function(s) arrastando = false; Aplicar(s:GetValue()) end)
+    sl:SetScript("OnMouseWheel", function(s, d)
+        s:SetValue(math.max(minimo, math.min(maximo, s:GetValue() + d * passo)))
+    end)
+    -- marcas embaixo: mínimo, 100% e máximo
+    local function Marca(txt, v, just)
+        local m = Texto(pai, "GameFontDisableSmall", 60)
+        m:SetJustifyH(just)
+        local x = (v - minimo) / (maximo - minimo)
+        m:SetPoint("TOP", trilho, "BOTTOMLEFT", 3 + x * (LARGURA_CFG - 2 * M - 6), -2)
+        m:SetText(txt)
+    end
+    Marca(math.floor(minimo * 100 + 0.5) .. "%", minimo, "CENTER")
+    if minimo < 1 and maximo > 1 then Marca("100%", 1, "CENTER") end
+    Marca(math.floor(maximo * 100 + 0.5) .. "%", maximo, "CENTER")
+
+    return function()
+        local v = ler() or 1
+        sl:SetValue(v)
+        Desenhar(v)
+    end
+end
+
+-- Caixinha de marcar com explicação ao passar o mouse; o texto nunca sai da janela
+local function Caixinha(pai, rotulo, dica, y, ler, gravar)
     local c = CreateFrame("CheckButton", nil, pai, "UICheckButtonTemplate")
     c:SetSize(24, 24)
     c:SetPoint("TOPLEFT", M - 4, -y)
-    local t = Texto(pai, "GameFontHighlight")
+    local t = Texto(pai, "GameFontHighlight", LARGURA_CFG - 2 * M - 26)
+    if t.SetWordWrap then t:SetWordWrap(false) end
     t:SetPoint("LEFT", c, "RIGHT", 4, 0)
     t:SetText(rotulo)
     c:SetScript("OnClick", function(s) gravar(s:GetChecked() and true or false) end)
+    Dica(c, rotulo, dica)
     return function() c:SetChecked(ler()) end
 end
 
@@ -1538,65 +1624,63 @@ local function Secao(pai, texto, y)
     t:SetPoint("TOPLEFT", M, -y)
     t:SetText(texto)
     local linha = pai:CreateTexture(nil, "OVERLAY")
-    linha:SetColorTexture(1, 1, 1, 0.12)
+    linha:SetColorTexture(1, 0.82, 0, 0.22)
     linha:SetHeight(1)
     linha:SetPoint("LEFT", t, "RIGHT", 8, 0)
     linha:SetPoint("RIGHT", pai, "RIGHT", -M, 0)
 end
 
 function GPS:CriarConfig()
-    local LARGURA_C = 340
-    local c = CriarJanela("GPSProfissaoConfig", LARGURA_C, "Configurações do GPS")
+    local c = CriarJanela("GPSProfissaoConfig", LARGURA_CFG, "Configurações do GPS")
     self.config = c
-    c.gpsFundoSolido = true
-    if c.moldura then -- a moldura já existia: põe o fundo sólido nela também
-        local t = c.moldura:CreateTexture(nil, "BACKGROUND", nil, -8)
-        t:SetPoint("TOPLEFT", 4, -4); t:SetPoint("BOTTOMRIGHT", -4, 4)
-        t:SetColorTexture(0.07, 0.06, 0.05, 0.98)
-    end
-    if c.SetBackdropColor and not (c.moldura and c.moldura:IsShown()) then c:SetBackdropColor(COR.fundo[1], COR.fundo[2], COR.fundo[3], 0.98) end
     c:SetFrameStrata("DIALOG")
     c:SetPoint("CENTER", UIParent, "CENTER", -200, 60)
     c:Hide()
     c.fechar:SetScript("OnClick", function() c:Hide() end)
     c.atualizadores = {}
     local function add(f) table.insert(c.atualizadores, f) end
+    local y = 40
 
-    Secao(c, "Tamanho", 40)
-    add(Ajuste(c, "Tamanho do painel", 60,
+    -- Tamanho
+    Secao(c, "Tamanho", y); y = y + 22
+    add(Barrinha(c, "Janelas do addon", "Tamanho do Guia e das outras janelas. Arraste ou use a roda do mouse.", y,
         function() return Aparencia().escala end,
         function(v) Aparencia().escala = v; GPS:AplicarAparencia() end, 0.05, 0.7, 1.5))
-    add(Ajuste(c, "Tamanho do botão", 88,
+    y = y + 56
+    add(Barrinha(c, "Botão do minimapa", "Tamanho do botão redondo do addon perto do minimapa.", y,
         function() return GPSProfissaoChar.escalaIcone or 1 end,
-        function(v) GPS:TamanhoIcone(v); GPS:AtualizarConfig() end, 0.1, 0.6, 2.5))
-    add(Ajuste(c, "Opacidade do fundo", 116,
-        function() return Aparencia().opacidade end,
-        function(v) Aparencia().opacidade = v; GPS:AplicarAparencia() end, 0.05, 0.4, 1))
+        function(v) GPS:TamanhoIcone(v) end, 0.1, 0.6, 2.5))
+    y = y + 62
 
-    Secao(c, "Tema", 152)
+    -- Tema: todos com a moldura da Casa de Leilões; muda só a cor (sólida) do fundo
+    Secao(c, "Tema", y); y = y + 22
     c.temas = {}
-    local larguraT = (LARGURA_C - 2 * M - 16) / 3
+    local larguraT = (LARGURA_CFG - 2 * M - 16) / 3
     for i, tema in ipairs(TEMAS) do
         local coluna, linha = (i - 1) % 3, math.floor((i - 1) / 3)
-        local b = Caixa(c, { tema.fundo[1], tema.fundo[2], tema.fundo[3], 1 }, { tema.borda[1], tema.borda[2], tema.borda[3], 0.9 }, "Button")
-        b:SetSize(larguraT, 40)
-        b:SetPoint("TOPLEFT", M + coluna * (larguraT + 8), -172 - linha * 46)
+        local b = Caixa(c, { tema.fundo[1], tema.fundo[2], tema.fundo[3], 1 }, { METAL[1], METAL[2], METAL[3], 1 }, "Button", nil, 12)
+        b:SetSize(larguraT, 38)
+        b:SetPoint("TOPLEFT", M + coluna * (larguraT + 8), -y - linha * 44)
+        -- fundo sólido de verdade (a textura do backdrop é levemente transparente)
+        local solido = b:CreateTexture(nil, "BACKGROUND", nil, 1)
+        solido:SetPoint("TOPLEFT", 3, -3); solido:SetPoint("BOTTOMRIGHT", -3, 3)
+        solido:SetColorTexture(tema.fundo[1], tema.fundo[2], tema.fundo[3], 1)
         local faixa = b:CreateTexture(nil, "ARTWORK")
-        faixa:SetColorTexture(tema.titulo[1], tema.titulo[2], tema.titulo[3], 1)
-        faixa:SetPoint("TOPLEFT", 1, -1)
-        faixa:SetPoint("TOPRIGHT", -1, -1)
-        faixa:SetHeight(10)
-        local ponto = b:CreateTexture(nil, "OVERLAY")
-        ponto:SetColorTexture(tema.destaque[1], tema.destaque[2], tema.destaque[3], 1)
-        ponto:SetSize(8, 8)
-        ponto:SetPoint("BOTTOMLEFT", 6, 7)
+        faixa:SetColorTexture(tema.destaque[1], tema.destaque[2], tema.destaque[3], 0.9)
+        faixa:SetPoint("BOTTOMLEFT", 4, 4)
+        faixa:SetPoint("BOTTOMRIGHT", -4, 4)
+        faixa:SetHeight(2)
         local nome = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        nome:SetPoint("LEFT", ponto, "RIGHT", 5, 0)
+        nome:SetPoint("LEFT", 9, 1)
+        nome:SetPoint("RIGHT", -20, 1)
+        nome:SetJustifyH("LEFT")
+        if nome.SetWordWrap then nome:SetWordWrap(false) end
         nome:SetText(tema.nome)
         b.marca = b:CreateTexture(nil, "OVERLAY")
-        b.marca:SetSize(16, 16)
-        b.marca:SetPoint("BOTTOMRIGHT", -3, 3)
+        b.marca:SetSize(14, 14)
+        b.marca:SetPoint("RIGHT", -5, 1)
         b.marca:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
+        b:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
         b.tema = tema
         b:SetScript("OnClick", function(s)
             Aparencia().tema = s.tema.id
@@ -1606,10 +1690,11 @@ function GPS:CriarConfig()
         end)
         c.temas[i] = b
     end
+    y = y + math.ceil(#TEMAS / 3) * 44 + 4
 
-    Secao(c, "Cor de fundo", 316)
-    local escolherCor = Botao(c, "Escolher cor...", 150, 24)
-    escolherCor:SetPoint("TOPLEFT", M, -336)
+    -- Cor do fundo personalizada (sempre sólida)
+    local escolherCor = Botao(c, "Outra cor de fundo...", 170, 24)
+    escolherCor:SetPoint("TOPLEFT", M, -y)
     escolherCor:SetScript("OnClick", function()
         local atual = COR.fundo
         AbrirSeletorCor(atual[1], atual[2], atual[3], function(r, g, b)
@@ -1617,73 +1702,93 @@ function GPS:CriarConfig()
             GPS:AplicarAparencia()
         end)
     end)
-    c.amostra = Caixa(c, COR.fundo, { 1, 1, 1, 0.4 })
-    c.amostra:SetSize(24, 24)
+    c.amostra = Caixa(c, COR.fundo, { METAL[1], METAL[2], METAL[3], 1 }, nil, nil, 10)
+    c.amostra:SetSize(26, 24)
     c.amostra:SetPoint("LEFT", escolherCor, "RIGHT", 8, 0)
-    local corTema = Botao(c, "Cor do tema", 110, 24)
-    corTema:SetPoint("LEFT", c.amostra, "RIGHT", 8, 0)
-    corTema:SetScript("OnClick", function()
+    c.amostraSolida = c.amostra:CreateTexture(nil, "BACKGROUND", nil, 1)
+    c.amostraSolida:SetPoint("TOPLEFT", 3, -3); c.amostraSolida:SetPoint("BOTTOMRIGHT", -3, 3)
+    c.corTema = Botao(c, "Voltar ao tema", 120, 24)
+    c.corTema:SetPoint("LEFT", c.amostra, "RIGHT", 8, 0)
+    c.corTema:SetScript("OnClick", function()
         Aparencia().corFundo = nil
         GPS:AplicarAparencia()
     end)
+    y = y + 38
 
-    Secao(c, "Mapa", 372)
-    add(Caixinha(c, "Mostrar pontinhos no mapa", 390,
-        function() return not GPSProfissaoDB.semPinos end,
-        function(v) GPSProfissaoDB.semPinos = not v; GPS:AtualizarPinos() end))
-    add(Caixinha(c, "Trocar pontos com guilda, grupo e amigos", 416,
-        function() return not GPSProfissaoDB.semCompartilhar end,
-        function(v) GPSProfissaoDB.semCompartilhar = not v end))
-
-    Secao(c, "Itens e leilão", 450)
-    add(Caixinha(c, "Aviso ao saquear (guardar ou vender?)", 468,
+    -- Itens
+    Secao(c, "Itens", y); y = y + 20
+    add(Caixinha(c, "Aviso ao saquear (guardar ou vender?)",
+        "Quando você saqueia um item, uma linha no chat diz se vale guardar, vender no leilão ou no vendedor.", y,
         function() return not GPSProfissaoDB.semAvisos end,
-        function(v) GPSProfissaoDB.semAvisos = not v end))
-    add(Caixinha(c, "Dica no tooltip dos itens", 494,
+        function(v) GPSProfissaoDB.semAvisos = not v end)); y = y + 26
+    add(Caixinha(c, "Preço do leilão na dica dos itens",
+        "Ao passar o mouse em qualquer item: preço no leilão, quando foi visto e o conselho do Guia.", y,
         function() return not GPSProfissaoDB.semDicaTooltip end,
-        function(v) GPSProfissaoDB.semDicaTooltip = not v end))
+        function(v) GPSProfissaoDB.semDicaTooltip = not v end)); y = y + 26
+    add(Caixinha(c, "Vender sozinho no vendedor",
+        "Ao abrir um vendedor, vende os materiais que rendem mais com ele do que no leilão. Nunca vende comida, equipamento ou o que as suas receitas usam.", y,
+        function() return GPSProfissaoDB.autoVenda == true end,
+        function(v)
+            GPSProfissaoDB.autoVenda = v
+            GPS:Print("venda automática no vendedor: " .. (v and "|cff4dff66ligada|r" or "|cffff6655desligada|r"))
+        end)); y = y + 30
 
-    add(Caixinha(c, "Trocar preços do leilão com guilda e amigos", 520,
+    -- Mapa
+    Secao(c, "Mapa", y); y = y + 20
+    add(Caixinha(c, "Pontinhos no mapa-múndi",
+        "Mostra no mapa-múndi os pontos de coleta e os treinadores da etapa atual do GPS.", y,
+        function() return not GPSProfissaoDB.semPinos end,
+        function(v) GPSProfissaoDB.semPinos = not v; GPS:AtualizarPinos() end)); y = y + 30
+
+    -- Guilda e amigos
+    Secao(c, "Guilda e amigos", y); y = y + 20
+    add(Caixinha(c, "Trocar preços do leilão",
+        "Quem escaneia o leilão manda os preços para você, e você para eles. Ninguém precisa escanear sempre.", y,
         function() return not GPSProfissaoDB.semPrecosRede end,
-        function(v) GPSProfissaoDB.semPrecosRede = not v end))
-
-    add(Caixinha(c, "Participar da rede aberta do servidor", 546,
+        function(v) GPSProfissaoDB.semPrecosRede = not v end)); y = y + 26
+    add(Caixinha(c, "Trocar pontos de coleta",
+        "Os pontos que você coleta ficam \"certos\" (verdes) também no mapa da guilda, do grupo e dos amigos.", y,
+        function() return not GPSProfissaoDB.semCompartilhar end,
+        function(v) GPSProfissaoDB.semCompartilhar = not v end)); y = y + 26
+    add(Caixinha(c, "Rede aberta do servidor",
+        "Troca preços também com quem usa o addon fora da sua guilda (todo o servidor).", y,
         function() return GPSProfissaoDB.redeAberta == true end,
         function(v)
             GPSProfissaoDB.redeAberta = v
             GPSProfissaoDB.avisoRedeVisto = true
             if v then GPS:EntrarNaRede() else GPS:SairDaRede() end
-        end))
+        end)); y = y + 36
 
-    add(Caixinha(c, "Vender sozinho no vendedor o que rende mais lá", 572,
-        function() return GPSProfissaoDB.autoVenda == true end,
-        function(v)
-            GPSProfissaoDB.autoVenda = v
-            GPS:Print("venda automática no vendedor: " .. (v and "|cff4dff66ligada|r (só materiais que rendem mais no vendedor; nunca comida, equipamento ou o que suas receitas usam)" or "|cffff6655desligada|r"))
-        end))
-
-    local trocar = Botao(c, "Trocar profissões", 150, 26)
-    trocar:SetPoint("TOPLEFT", M, -610)
+    local trocar = Botao(c, "Trocar profissões", 168, 26)
+    trocar:SetPoint("TOPLEFT", M, -y)
     trocar:SetScript("OnClick", function() c:Hide(); GPS:AbrirEscolha() end)
-    local padrao = Botao(c, "Restaurar padrão", 150, 26)
-    padrao:SetPoint("TOPRIGHT", -M, -610)
+    local padrao = Botao(c, "Restaurar padrão", 168, 26)
+    padrao:SetPoint("TOPRIGHT", -M, -y)
     padrao:SetScript("OnClick", function()
         GPSProfissaoDB.aparencia = nil
         GPS:TamanhoIcone(1)
         GPS:AplicarAparencia()
+        GPS:AtualizarConfig()
     end)
-
-    c:SetHeight(610 + 26 + M)
+    Dica(padrao, "Restaurar padrão", "Volta o tamanho, o tema e a cor de fundo ao padrão. Não mexe nas outras opções.")
+    c:SetHeight(y + 26 + M + 2)
 end
 
 function GPS:AtualizarConfig()
     local c = self.config
+    if not c then return end
     for _, f in ipairs(c.atualizadores) do f() end
     local atual = Aparencia().tema
+    local personalizada = Aparencia().corFundo
     for _, b in ipairs(c.temas) do
-        b.marca:SetShown(b.tema.id == atual and not Aparencia().corFundo)
+        local sel = b.tema.id == atual and not personalizada
+        b.marca:SetShown(sel)
+        if b.SetBackdropBorderColor then
+            if sel then b:SetBackdropBorderColor(1, 0.82, 0, 1) else b:SetBackdropBorderColor(METAL[1], METAL[2], METAL[3], 1) end
+        end
     end
-    if c.amostra.SetBackdropColor then c.amostra:SetBackdropColor(COR.fundo[1], COR.fundo[2], COR.fundo[3], 1) end
+    c.amostraSolida:SetColorTexture(COR.fundo[1], COR.fundo[2], COR.fundo[3], 1)
+    c.corTema:SetEnabled(personalizada and true or false)
 end
 
 -- As configurações abrem ao LADO do Guia (direita; se não couber, esquerda), nunca por cima dele
@@ -1716,3 +1821,517 @@ GPS.UI = {
     CriarJanela = CriarJanela, AjustarMoldura = AjustarMoldura, ElevarTopo = ElevarTopo, EstiloCabecalho = EstiloCabecalho, Texto = Texto, Botao = Botao, Caixa = Caixa, Icone = Icone,
     Cores = function() return COR end, M = M,
 }
+
+----------------------------------------------------------------------
+-- GPS em duas colunas
+--   esquerda: missão (com os botões dentro) + próximos passos
+--   direita: mapa grande da zona com mais pontos (coleta) ou materiais (criação)
+----------------------------------------------------------------------
+local ETAPAS_C2, MATS_C2, ZONAS_C2 = 8, 16, 11
+local LP = LARGURA - 2 * M         -- largura do cartão de passos (coluna da esquerda)
+local LC2 = COL2 - M + 4           -- largura da coluna da direita
+local MAPA_L = LC2 - 20
+local MAPA_A = math.floor(MAPA_L / 1.5 + 0.5) -- zonas têm proporção 3:2
+local ICONE_TIPO = {
+    coletar = "Interface\\Icons\\INV_Pick_02",
+    craftar = "Interface\\Icons\\Trade_BlackSmithing",
+    treinar = "Interface\\Icons\\INV_Misc_Book_11",
+}
+local COR_PONTO = { 0.45, 0.75, 1 }       -- ponto do mapa do jogo
+local COR_APRENDIDO = { 0.35, 1, 0.45 }   -- ponto que você (ou a guilda) já coletou
+local COR_OUTRO = { 0.75, 0.75, 0.75 }    -- outro minério/erva que você já coletou nesta zona
+
+local function PrecoUnit(id)
+    local v = GPS.PrecoDeCompra and GPS:PrecoDeCompra(id)
+    local l = GPS.Preco and GPS:Preco(id)
+    if v and l then return math.min(v, l), v <= l and "vendedor" or "leilão" end
+    if v then return v, "vendedor" end
+    if l then return l, "leilão" end
+end
+
+local function SemQuebra(fs) if fs.SetWordWrap then fs:SetWordWrap(false) end return fs end
+
+-- Cartão com título dourado, um texto à direita do título e uma linha fina embaixo
+local function Cartao(pai, titulo, largura)
+    local k = Caixa(pai, COR.cartao, COR.bordaCartao)
+    k:SetWidth(largura)
+    k.titulo = SemQuebra(Texto(k, "GameFontNormal", largura - 170))
+    k.titulo:SetPoint("TOPLEFT", 10, -9)
+    k.titulo:SetText(titulo)
+    k.direita = SemQuebra(Texto(k, "GameFontDisableSmall", 150))
+    k.direita:SetPoint("TOPRIGHT", -10, -10)
+    k.direita:SetJustifyH("RIGHT")
+    local l = k:CreateTexture(nil, "ARTWORK")
+    l:SetColorTexture(1, 0.82, 0, 0.18)
+    l:SetPoint("TOPLEFT", 8, -27)
+    l:SetPoint("TOPRIGHT", -8, -27)
+    l:SetHeight(1)
+    return k
+end
+
+----------------------------------------------------------------------
+-- Mapa: a arte da zona (os mesmos pedaços do mapa-múndi) + pontos + você
+----------------------------------------------------------------------
+local function DesenharArte(m, mapa)
+    if m.mapaArte == mapa then return true end
+    for _, t in ipairs(m.tiles) do t:Hide() end
+    if not (C_Map and C_Map.GetMapArtLayers and C_Map.GetMapArtLayerTextures) then return false end
+    local ok, camadas = pcall(C_Map.GetMapArtLayers, mapa)
+    local c = ok and camadas and camadas[1]
+    if not c or not c.layerWidth or c.layerWidth <= 0 then return false end
+    local ok2, texturas = pcall(C_Map.GetMapArtLayerTextures, mapa, 1)
+    if not ok2 or not texturas or #texturas == 0 then return false end
+    local ex, ey = MAPA_L / c.layerWidth, MAPA_A / c.layerHeight
+    local colunas = math.ceil(c.layerWidth / c.tileWidth)
+    for i, arquivo in ipairs(texturas) do
+        local t = m.tiles[i]
+        if not t then
+            t = m.arte:CreateTexture(nil, "BACKGROUND")
+            m.tiles[i] = t
+        end
+        local col, lin = (i - 1) % colunas, math.floor((i - 1) / colunas)
+        t:ClearAllPoints()
+        t:SetSize(c.tileWidth * ex, c.tileHeight * ey)
+        t:SetPoint("TOPLEFT", m.arte, "TOPLEFT", col * c.tileWidth * ex, -lin * c.tileHeight * ey)
+        t:SetTexture(arquivo)
+        t:Show()
+    end
+    m.mapaArte = mapa
+    return true
+end
+
+local function CriarMapa(pai)
+    local m = CreateFrame("Button", nil, pai)
+    m:SetSize(MAPA_L, MAPA_A)
+    if m.SetClipsChildren then m:SetClipsChildren(true) end
+    m.arte = CreateFrame("Frame", nil, m)
+    m.arte:SetAllPoints()
+    m.tiles, m.pontos = {}, {}
+    -- véu escuro por cima da arte: os pontos aparecem melhor
+    m.veu = m.arte:CreateTexture(nil, "BORDER")
+    m.veu:SetAllPoints()
+    m.veu:SetColorTexture(0, 0, 0, 0.18)
+    local borda = Caixa(m, { 0, 0, 0, 0 }, { 0.80, 0.66, 0.30, 0.95 }, nil, nil, 12)
+    borda:SetPoint("TOPLEFT", -2, 2)
+    borda:SetPoint("BOTTOMRIGHT", 2, -2)
+    borda:SetFrameLevel(m:GetFrameLevel() + 5)
+    m.camada = CreateFrame("Frame", nil, m)
+    m.camada:SetAllPoints()
+    m.camada:SetFrameLevel(m:GetFrameLevel() + 3)
+    m.voce = m.camada:CreateTexture(nil, "OVERLAY", nil, 7)
+    m.voce:SetTexture("Interface\\Minimap\\MinimapArrow")
+    m.voce:SetSize(22, 22)
+    m.voce:Hide()
+    m.semMapa = Texto(m, "GameFontDisable", MAPA_L - 40)
+    m.semMapa:SetPoint("CENTER")
+    m.semMapa:SetJustifyH("CENTER")
+    m:SetScript("OnEnter", function(s)
+        GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
+        GameTooltip:SetText(s.nomeZona or "Mapa")
+        GameTooltip:AddLine(string.format("%d pontos de coleta desta etapa", s.n or 0), 1, 1, 1)
+        if (s.aprendidos or 0) > 0 then
+            GameTooltip:AddLine(string.format("%d que você (ou a guilda) já coletou", s.aprendidos), COR_APRENDIDO[1], COR_APRENDIDO[2], COR_APRENDIDO[3])
+        end
+        GameTooltip:AddLine("Clique: me leve lá (marca o ponto mais perto)", 0.4, 0.73, 1)
+        GameTooltip:Show()
+    end)
+    m:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    m:SetScript("OnClick", function() GPS:IrParaProximoPonto() end)
+    -- só a setinha anda (2x por segundo) e só com o mapa na tela
+    local acc = 0
+    m:SetScript("OnUpdate", function(s, dt)
+        acc = acc + dt
+        if acc < 0.5 then return end
+        acc = 0
+        pcall(function()
+            local x, y = GPS:JogadorNoMapa(s.mapa)
+            if x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
+                s.voce:ClearAllPoints()
+                s.voce:SetPoint("CENTER", s, "TOPLEFT", x * MAPA_L, -y * MAPA_A)
+                local face = GetPlayerFacing and GetPlayerFacing()
+                if face and not (issecretvalue and issecretvalue(face)) then s.voce:SetRotation(face) end
+                s.voce:Show()
+            else
+                s.voce:Hide()
+            end
+        end)
+    end)
+    return m
+end
+
+local function Ponto(m, i, x, y, cor, tam)
+    local p = m.pontos[i]
+    if not p then
+        p = m.camada:CreateTexture(nil, "OVERLAY")
+        p:SetTexture(PONTO_COLETA)
+        m.pontos[i] = p
+    end
+    p:ClearAllPoints()
+    p:SetSize(tam, tam)
+    p:SetPoint("CENTER", m, "TOPLEFT", x * MAPA_L, -y * MAPA_A)
+    p:SetVertexColor(cor[1], cor[2], cor[3])
+    p:Show()
+end
+
+----------------------------------------------------------------------
+-- Montagem
+----------------------------------------------------------------------
+local function CriarColuna2(f)
+    local c = CreateFrame("Frame", nil, f)
+    c:SetPoint("TOPLEFT", f, "TOPLEFT", LARGURA - 4, -40)
+    c:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -M, M)
+
+    -- Próximos passos (fica na coluna da esquerda, embaixo da missão)
+    c.passos = Cartao(f, "Próximos passos", LP)
+    c.etapas = {}
+    for i = 1, ETAPAS_C2 do
+        local l = CreateFrame("Frame", nil, c.passos)
+        l:SetSize(LP - 16, 19)
+        l:SetPoint("TOPLEFT", 8, -33 - (i - 1) * 20)
+        l.fundo = l:CreateTexture(nil, "BACKGROUND")
+        l.fundo:SetColorTexture(1, 0.82, 0, 0.08)
+        l.fundo:SetAllPoints()
+        l.barra = l:CreateTexture(nil, "ARTWORK")
+        l.barra:SetColorTexture(1, 0.82, 0, 0.9)
+        l.barra:SetSize(2, 17)
+        l.barra:SetPoint("LEFT")
+        l.icone = l:CreateTexture(nil, "ARTWORK")
+        l.icone:SetSize(16, 16)
+        l.icone:SetPoint("LEFT", 6, 0)
+        l.icone:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        l.faixa = Texto(l, "GameFontHighlightSmall", 56)
+        l.faixa:SetPoint("LEFT", 27, 0)
+        l.texto = SemQuebra(Texto(l, "GameFontHighlightSmall", LP - 16 - 90))
+        l.texto:SetPoint("LEFT", 86, 0)
+        c.etapas[i] = l
+    end
+
+    -- Mapa (coleta): ocupa a coluna da direita inteira
+    c.mapaCartao = Cartao(c, "Mapa", LC2)
+    c.mapaCartao:SetPoint("TOPLEFT", 0, 0)
+    c.mapaCartao:SetPoint("BOTTOMLEFT", 0, 0)
+    c.mapa = CriarMapa(c.mapaCartao)
+    c.mapa:SetPoint("TOPLEFT", 10, -36)
+    -- legenda embaixo do mapa
+    c.legenda = SemQuebra(Texto(c.mapaCartao, "GameFontHighlightSmall", MAPA_L))
+    c.legenda:SetPoint("TOPLEFT", c.mapa, "BOTTOMLEFT", 0, -8)
+    local function Bola(cor) return string.format("|T%s:10:10:0:0:64:64:0:64:0:64:%d:%d:%d|t", PONTO_COLETA,
+        cor[1] * 255, cor[2] * 255, cor[3] * 255) end
+    c.legenda:SetText(Bola(COR_PONTO) .. " do jogo   " .. Bola(COR_APRENDIDO) .. " certo (já coletado)   "
+        .. Bola(COR_OUTRO) .. " outro material   |TInterface\\Minimap\\MinimapArrow:12|t você")
+    -- Tabela de zonas: clique numa para ver o mapa dela
+    c.tZonas = Caixa(c.mapaCartao, { 0, 0, 0, 0.35 }, { 1, 1, 1, 0.08 }, nil, nil, 8)
+    c.tZonas:SetPoint("TOPLEFT", c.legenda, "BOTTOMLEFT", 0, -8)
+    c.tZonas:SetSize(MAPA_L, 20)
+    local function Cab(txt, x, w, just)
+        local t = Texto(c.tZonas, "GameFontNormalSmall", w)
+        t:SetPoint("LEFT", x, 0)
+        t:SetJustifyH(just or "LEFT")
+        t:SetText(txt)
+        return t
+    end
+    Cab("Zona (clique para ver o mapa)", 8, MAPA_L - 150)
+    c.cabCertos = Cab("Certos", MAPA_L - 150, 66, "RIGHT")
+    Cab("Pontos", MAPA_L - 78, 70, "RIGHT")
+    c.tZonas:EnableMouse(true)
+    c.tZonas:SetScript("OnEnter", function(s)
+        GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Zonas desta etapa")
+        GameTooltip:AddLine("Certos: pontos onde você ou alguém da guilda já coletou este material. Ele nasce ali com certeza.", 0.35, 1, 0.45, true)
+        GameTooltip:AddLine("Pontos: todos os pontos do mapa do jogo (em alguns o jogo sorteia qual minério/erva nasce).", 0.45, 0.75, 1, true)
+        GameTooltip:Show()
+    end)
+    c.tZonas:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    c.zonas = {}
+    for i = 1, ZONAS_C2 do
+        local b = CreateFrame("Button", nil, c.mapaCartao)
+        b:SetSize(MAPA_L, 21)
+        b:SetPoint("TOPLEFT", c.tZonas, "BOTTOMLEFT", 0, -2 - (i - 1) * 22)
+        b.fundo = b:CreateTexture(nil, "BACKGROUND")
+        b.fundo:SetAllPoints()
+        b.fundo:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.04 or 0.015)
+        b.barra = b:CreateTexture(nil, "BORDER")
+        b.barra:SetPoint("LEFT")
+        b.barra:SetHeight(21)
+        b.marca = b:CreateTexture(nil, "ARTWORK")
+        b.marca:SetColorTexture(1, 0.82, 0, 0.9)
+        b.marca:SetSize(2, 19)
+        b.marca:SetPoint("LEFT")
+        b.nome = SemQuebra(Texto(b, "GameFontHighlightSmall", MAPA_L - 160))
+        b.nome:SetPoint("LEFT", 8, 0)
+        b.certos = Texto(b, "GameFontHighlightSmall", 66)
+        b.certos:SetPoint("LEFT", MAPA_L - 150, 0)
+        b.certos:SetJustifyH("RIGHT")
+        b.n = Texto(b, "GameFontHighlightSmall", 70)
+        b.n:SetPoint("LEFT", MAPA_L - 78, 0)
+        b.n:SetJustifyH("RIGHT")
+        b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        b:SetScript("OnClick", function(s)
+            c.zonaEscolhida = s.mapa
+            GPS:AtualizarInterface()
+        end)
+        c.zonas[i] = b
+    end
+    c.semZonas = Texto(c.mapaCartao, "GameFontDisableSmall", MAPA_L)
+    c.semZonas:SetPoint("TOPLEFT", c.tZonas, "BOTTOMLEFT", 6, -6)
+
+    -- Materiais (criação)
+    c.matsCartao = Cartao(c, "Materiais das próximas etapas", LC2)
+    c.matsCartao:SetPoint("TOPLEFT", 0, 0)
+    c.mats = {}
+    for i = 1, MATS_C2 do
+        local b = CreateFrame("Button", nil, c.matsCartao)
+        b:SetSize(LC2 - 20, 22)
+        b:SetPoint("TOPLEFT", 10, -34 - (i - 1) * 23)
+        b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        b.icone = b:CreateTexture(nil, "ARTWORK")
+        b.icone:SetSize(18, 18)
+        b.icone:SetPoint("LEFT")
+        b.icone:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        b.qtd = Texto(b, "GameFontHighlightSmall", 70)
+        b.qtd:SetPoint("LEFT", 24, 0)
+        b.texto = SemQuebra(Texto(b, "GameFontHighlightSmall", LC2 - 20 - 200))
+        b.texto:SetPoint("LEFT", 96, 0)
+        b.valor = Texto(b, "GameFontHighlightSmall", 100)
+        b.valor:SetPoint("RIGHT", -4, 0)
+        b.valor:SetJustifyH("RIGHT")
+        b:SetScript("OnEnter", function(s)
+            if not s.id then return end
+            GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
+            GameTooltip:SetItemByID(s.id)
+            if s.fonte then GameTooltip:AddLine("Preço usado: " .. s.fonte, 0.7, 0.7, 0.7) end
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        c.mats[i] = b
+    end
+    c.total = Texto(c.matsCartao, "GameFontHighlight", LC2 - 20)
+    c.fim = Texto(c.matsCartao, "GameFontDisableSmall", LC2 - 20)
+    f.col2 = c
+    return c
+end
+
+-- Zonas da etapa: as do guia + as em que você (ou a guilda) já coletou o material.
+-- Para cada uma: total de pontos e quantos são "certos" (já coletados). Guardado até mudar a
+-- etapa ou entrar um ponto novo (não recalcula a cada redesenho: nada de travadinha).
+local cacheZonas = {}
+local function ZonasDaEtapa(chave, etapa)
+    local chaveCache = tostring(etapa) .. ":" .. (GPS.novosPontos or 0)
+    if cacheZonas.k == chaveCache then return cacheZonas.lista end
+    local mapas, querido = {}, {}
+    for _, it in ipairs(etapa.itens or {}) do querido[it.id] = true end
+    for mapa in pairs(GPS:ContarNosPorMapa(chave, etapa)) do mapas[mapa] = true end
+    for mapa, nos in pairs(GPSProfissaoDB.nos[chave] or {}) do
+        for _, no in ipairs(nos) do if querido[no.item] then mapas[mapa] = true break end end
+    end
+    local lista = {}
+    for mapa in pairs(mapas) do
+        local n, certos = 0, 0
+        for _, no in ipairs(GPS:NosNoMapa(chave, etapa, mapa)) do
+            n = n + 1
+            if no.aprendido then certos = certos + 1 end
+        end
+        if n > 0 then lista[#lista + 1] = { mapa = mapa, n = n, certos = certos } end
+    end
+    table.sort(lista, function(a, b)
+        if a.n ~= b.n then return a.n > b.n end
+        return a.certos > b.certos
+    end)
+    cacheZonas.k, cacheZonas.lista = chaveCache, lista
+    return lista
+end
+
+local function DesenharMapa(self, c, chave, etapa)
+    c.matsCartao:Hide()
+    c.mapaCartao:Show()
+    if c.etapaDoMapa ~= etapa then c.zonaEscolhida, c.etapaDoMapa = nil, etapa end
+    local zonas = ZonasDaEtapa(chave, etapa)
+    local aqui = self:PosicaoJogador()
+    local alvo = c.zonaEscolhida
+    if not alvo then
+        for _, z in ipairs(zonas) do if z.mapa == aqui and z.n >= 15 then alvo = z.mapa end end
+        alvo = alvo or (zonas[1] and zonas[1].mapa)
+    end
+    local m = c.mapa
+    m.mapa, m.n, m.aprendidos = alvo, 0, 0
+    local certos = 0
+    for _, z in ipairs(zonas) do if z.mapa == alvo then m.n, certos = z.n, z.certos end end
+    m.nomeZona = alvo and self:NomeZona(alvo)
+    local itens = {}
+    for _, it in ipairs(etapa.itens or {}) do itens[#itens + 1] = GetItemInfo(it.id) or it.nome end
+    c.mapaCartao.titulo:SetText("Mapa: |cffffffff" .. (m.nomeZona or "?") .. "|r")
+    c.mapaCartao.direita:SetText(m.n > 0 and string.format("|cff59ff73%d certos|r  •  %d pontos", certos, m.n) or "")
+
+    local i = 0
+    if alvo and DesenharArte(m, alvo) then
+        m.semMapa:SetText("")
+        -- outros minérios/ervas que você já coletou nesta zona (cinza, embaixo)
+        local querido = {}
+        for _, it in ipairs(etapa.itens or {}) do querido[it.id] = true end
+        for _, no in ipairs((GPSProfissaoDB.nos[chave] or {})[alvo] or {}) do
+            if not querido[no.item] and i < 500 then
+                i = i + 1
+                Ponto(m, i, no.x, no.y, COR_OUTRO, 5)
+            end
+        end
+        for _, no in ipairs(self:NosNoMapa(chave, etapa, alvo)) do
+            if i >= 500 then break end
+            i = i + 1
+            if no.aprendido then m.aprendidos = m.aprendidos + 1 end
+            Ponto(m, i, no.x, no.y, no.aprendido and COR_APRENDIDO or COR_PONTO, no.aprendido and 7 or 6)
+        end
+    else
+        m.mapaArte = nil
+        for _, t in ipairs(m.tiles) do t:Hide() end
+        m.semMapa:SetText(alvo and "O jogo não deixou desenhar este mapa." or "Ainda não conheço pontos desta etapa.")
+    end
+    for k = i + 1, #m.pontos do m.pontos[k]:Hide() end
+
+    local maior = zonas[1] and zonas[1].n or 1
+    for k, b in ipairs(c.zonas) do
+        local z = zonas[k]
+        if z then
+            b.mapa = z.mapa
+            local sel = z.mapa == alvo
+            b.nome:SetText((sel and "|cffffd100" or "|cffdddddd") .. self:NomeZona(z.mapa) .. "|r"
+                .. (z.mapa == aqui and "  |cff66bbff(você)|r" or ""))
+            b.certos:SetText(z.certos > 0 and ("|cff59ff73" .. z.certos .. "|r") or "|cff666666-|r")
+            b.n:SetText((sel and "|cffffffff" or "|cffaaaaaa") .. z.n .. "|r")
+            b.barra:SetWidth(math.max(2, (MAPA_L - 160) * z.n / maior))
+            if sel then b.barra:SetColorTexture(1, 0.82, 0, 0.20) else b.barra:SetColorTexture(0.45, 0.75, 1, 0.10) end
+            b.marca:SetShown(sel)
+            b:Show()
+        else
+            b:Hide()
+        end
+    end
+    c.tZonas:SetShown(#zonas > 0)
+    c.semZonas:SetText(#zonas == 0 and "Nenhuma zona conhecida para esta etapa ainda." or "")
+end
+
+local function DesenharMateriais(self, c, def, idx, info)
+    c.mapaCartao:Hide()
+    local precisa, ordem = {}, {}
+    for k = 0, ETAPAS_C2 - 1 do
+        local e = idx and def.etapas[idx + k]
+        if e then
+            local n = (e.tipo == "craftar") and self:CraftsRestantes(e, k == 0 and info or nil) or 0
+            for _, r in ipairs(e.reagentes or {}) do
+                if not precisa[r.id] then precisa[r.id] = 0; ordem[#ordem + 1] = r end
+                precisa[r.id] = precisa[r.id] + r.qtd * n
+            end
+        end
+    end
+    local custo, semPreco, linhas = 0, 0, {}
+    for _, r in ipairs(ordem) do
+        local p = precisa[r.id]
+        if p > 0 then
+            local tem = self:Quantidade(r.id)
+            local falta = math.max(0, p - tem)
+            local unit, fonte = PrecoUnit(r.id)
+            local valor = unit and falta * unit or nil
+            if falta > 0 then if valor then custo = custo + valor else semPreco = semPreco + 1 end end
+            linhas[#linhas + 1] = { r = r, tem = tem, p = p, falta = falta, valor = valor, fonte = fonte }
+        end
+    end
+    if #linhas == 0 then c.matsCartao:Hide() return end
+    c.matsCartao:Show()
+    table.sort(linhas, function(a, b) return (a.valor or 0) > (b.valor or 0) end)
+    local usadas = 0
+    for k, b in ipairs(c.mats) do
+        local l = linhas[k]
+        if l then
+            usadas = k
+            b.id, b.fonte = l.r.id, l.fonte
+            b.icone:SetTexture(IconeDoItem(l.r.id))
+            b.qtd:SetText(string.format("%s%d/%d|r", l.falta == 0 and "|cff4dff66" or "|cffffffff", math.min(l.tem, l.p), l.p))
+            b.texto:SetText(GetItemInfo(l.r.id) or l.r.nome or ("item " .. l.r.id))
+            b.valor:SetText(l.falta == 0 and "|cff4dff66ok|r" or (l.valor and self:Ouro(l.valor) or Cinza("sem preço")))
+            b:Show()
+        else
+            b.id = nil
+            b:Hide()
+        end
+    end
+    c.matsCartao.direita:SetText(string.format("%d materiais", #linhas))
+    local yT = -34 - usadas * 23 - 8
+    c.total:ClearAllPoints()
+    c.total:SetPoint("TOPLEFT", 10, yT)
+    c.total:SetText(custo > 0 and ("Comprar o que falta: " .. Ouro(self:Ouro(custo))
+        .. (semPreco > 0 and Cinza(string.format("  (+%d sem preço)", semPreco)) or ""))
+        or "|cff4dff66Você já tem tudo para essas etapas.|r")
+    local tudo, fim = {}, 0
+    for k = idx, #def.etapas do
+        local e = def.etapas[k]
+        local n = (e.tipo == "craftar") and self:CraftsRestantes(e, k == idx and info or nil) or 0
+        for _, r in ipairs(e.reagentes or {}) do tudo[r.id] = (tudo[r.id] or 0) + r.qtd * n end
+    end
+    for id, p in pairs(tudo) do
+        local unit = PrecoUnit(id)
+        if unit then fim = fim + math.max(0, p - self:Quantidade(id)) * unit end
+    end
+    local ultima = def.etapas[#def.etapas]
+    c.fim:ClearAllPoints()
+    c.fim:SetPoint("TOPLEFT", c.total, "BOTTOMLEFT", 0, -4)
+    c.fim:SetText(fim > 0 and string.format("Até a skill %s: ~%s", ultima and ultima.ate or "final", self:Ouro(fim)) or "")
+    c.matsCartao:SetHeight(-yT + 40)
+end
+
+-- Desenha os passos (na esquerda, a partir de y) e a coluna da direita. Devolve o novo y.
+function GPS:DesenharColuna2(f, def, idx, info, y)
+    local c = f.col2 or CriarColuna2(f)
+    local chave = self.chaveAtual
+
+    c.passos:ClearAllPoints()
+    c.passos:SetPoint("TOPLEFT", f, "TOPLEFT", M, -y)
+    local usadas = 0
+    for i, l in ipairs(c.etapas) do
+        local e = idx and def.etapas[idx + i - 1]
+        if e then
+            usadas = i
+            local atual = i == 1
+            l.barra:SetShown(atual)
+            l.fundo:SetShown(atual)
+            l.icone:SetTexture(e.tipo == "craftar" and e.receita and e.receita.id and IconeDoItem(e.receita.id) or ICONE_TIPO[e.tipo] or ICONE_TIPO.coletar)
+            l.icone:SetDesaturated(not atual)
+            l.icone:SetAlpha(atual and 1 or 0.75)
+            l.faixa:SetText((e.de and e.ate and e.tipo ~= "treinar") and string.format(atual and "|cffffd100%d-%d|r" or "|cff8a8a8a%d-%d|r", e.de, e.ate) or "")
+            local titulo = (e.titulo or ""):gsub("^%[.-%]%s*", "")
+            l.texto:SetText(atual and titulo or ("|cffbbbbbb" .. titulo .. "|r"))
+            l:Show()
+        else
+            l:Hide()
+        end
+    end
+    c.passos.direita:SetText(idx and string.format("%d de %d", idx, #def.etapas) or "")
+    c.passos:SetShown(usadas > 0)
+    if usadas > 0 then
+        c.passos:SetHeight(33 + usadas * 20 + 6)
+        y = y + 33 + usadas * 20 + 6 + 8
+    end
+
+    local etapa = idx and def.etapas[idx]
+    if etapa and etapa.tipo == "coletar" then
+        DesenharMapa(self, c, chave, etapa)
+    elseif idx then
+        DesenharMateriais(self, c, def, idx, info)
+    else
+        c.mapaCartao:Hide()
+        c.matsCartao:Hide()
+    end
+    return y
+end
+
+-- Coletou um ponto novo: redesenha o mapa do GPS na hora (chamado pelo Coleta.lua)
+local avisados = {}
+function GPS:NovoPontoColetado(itemID)
+    if not avisados[itemID] then
+        avisados[itemID] = true
+        self:Print(string.format("ponto de %s salvo no mapa (fica |cff59ff73verde|r no GPS e no mapa-múndi).",
+            select(2, GetItemInfo(itemID)) or GetItemInfo(itemID) or "coleta"))
+    end
+    if self.rastreador and self.rastreador:IsVisible() then
+        C_Timer.After(0.3, function() GPS:AtualizarInterface() end)
+    end
+    if self.AtualizarPinos then self:AtualizarPinos() end
+end

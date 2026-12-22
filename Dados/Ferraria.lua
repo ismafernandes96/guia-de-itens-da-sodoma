@@ -14,7 +14,7 @@ local function R(id, nome, qtd) return { id = id, nome = nome, qtd = qtd } end
 -- Reagentes
 local PEDRA_BRUTA, PEDRA_PESADA, PEDRA_SOLIDA, PEDRA_DENSA = 2835, 2838, 7912, 12365
 local PEDRA_GROSSEIRA = 2836
-local B_COBRE, B_BRONZE, B_FERRO, B_ACO, B_MITRILO, B_VERAPRATA, B_TORIO = 2840, 2841, 3575, 3859, 3860, 6037, 12359
+local B_COBRE, B_BRONZE, B_FERRO, B_ACO, B_MITRIL, B_VERAPRATA, B_TORIO = 2840, 2841, 3575, 3859, 3860, 6037, 12359
 local AMOLAR_GROSSEIRA, AMOLAR_PESADA, AMOLAR_SOLIDA = 3478, 3486, 7966
 local TINTA_VERDE, COURO_MEDIO, TECIDO_MAGICO = 2605, 2319, 4338
 local PEROLA, CITRINO, RUBI_ESTRELA = 5498, 3864, 7910
@@ -182,9 +182,9 @@ GPS:RegistrarProfissao({
         },
         {
             tipo = "craftar", de = 195, ate = 207, qtd = 14,
-            titulo = "Manopla Pesada de Mitrilo",
-            receita = { id = 7919, nome = "Manopla Pesada de Mitrilo" },
-            reagentes = { R(B_MITRILO, "Barra de Mitrilo", 6), R(TECIDO_MAGICO, "Tecido Mágico", 4) },
+            titulo = "Manopla Pesada de Mitril",
+            receita = { id = 7919, nome = "Manopla Pesada de Mitril" },
+            reagentes = { R(B_MITRIL, "Barra de Mitril", 6), R(TECIDO_MAGICO, "Tecido Mágico", 4) },
         },
         {
             tipo = "treinar", max = 300, nivel = 35,
@@ -193,16 +193,16 @@ GPS:RegistrarProfissao({
         },
         {
             tipo = "craftar", de = 207, ate = 210, qtd = 3,
-            titulo = "Braçadeiras de Placas de Mitrilo",
-            receita = { nome = "Braçadeiras de Placas de Mitrilo" },
-            reagentes = { R(B_MITRILO, "Barra de Mitrilo", 8), R(CITRINO, "Citrino", 2) },
+            titulo = "Braçadeiras de Placas de Mitril",
+            receita = { nome = "Braçadeiras de Placas de Mitril" },
+            reagentes = { R(B_MITRIL, "Barra de Mitril", 8), R(CITRINO, "Citrino", 2) },
             dica = "Receita vendida pelo Harggan, nas Terras Agrestes.",
         },
         {
             tipo = "craftar", de = 210, ate = 225, qtd = 15,
-            titulo = "Esporas de Mitrilo",
-            receita = { id = 7969, nome = "Esporas de Mitrilo" },
-            reagentes = { R(B_MITRILO, "Barra de Mitrilo", 4), R(AMOLAR_SOLIDA, "Pedra de Amolar Sólida", 3) },
+            titulo = "Esporas de Mitril",
+            receita = { id = 7969, nome = "Esporas de Mitril" },
+            reagentes = { R(B_MITRIL, "Barra de Mitril", 4), R(AMOLAR_SOLIDA, "Pedra de Amolar Sólida", 3) },
             dica = "O molde (plano) se compra no leilão.",
         },
         {
@@ -213,9 +213,9 @@ GPS:RegistrarProfissao({
         },
         {
             tipo = "craftar", de = 235, ate = 245, qtd = 21,
-            titulo = "Esporas de Mitrilo",
-            receita = { id = 7969, nome = "Esporas de Mitrilo" },
-            reagentes = { R(B_MITRILO, "Barra de Mitrilo", 4), R(AMOLAR_SOLIDA, "Pedra de Amolar Sólida", 3) },
+            titulo = "Esporas de Mitril",
+            receita = { id = 7969, nome = "Esporas de Mitril" },
+            reagentes = { R(B_MITRIL, "Barra de Mitril", 4), R(AMOLAR_SOLIDA, "Pedra de Amolar Sólida", 3) },
         },
         {
             tipo = "craftar", de = 245, ate = 260, qtd = 19,

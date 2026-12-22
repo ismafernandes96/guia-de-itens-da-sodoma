@@ -322,14 +322,14 @@ end
 -- Janela no estilo da Casa de Leilões
 ----------------------------------------------------------------------
 
-local LARGURA_G = 780
+local LARGURA_G = 860 -- 2.0: mais largo (as abas de baixo cabem todas e cada aba usa 836 de largura)
 local CAT_L = 150
 local LINHA_A = 22
 local LINHAS_G = 11
 local TOPO_TABELA = 124 -- 42 a mais: faixa do resumo do dia e botão do GPS
 local DESTAQUE = "Interface\\HelpFrame\\HelpFrameButton-Highlight"
 local COLUNAS = {
-    { chave = "nome", titulo = "Item", largura = 176, alinhar = "LEFT" },
+    { chave = "nome", titulo = "Item", largura = 256, alinhar = "LEFT" },
     { chave = "tem", titulo = "Você tem", largura = 58, alinhar = "RIGHT" },
     { chave = "preco", titulo = "Leilão (cada)", largura = 108, alinhar = "RIGHT" },
     { chave = "lucro", titulo = "Lucro (-5%)", largura = 100, alinhar = "RIGHT" },
@@ -954,10 +954,12 @@ end
 
 -- Altura ÚNICA do Guia, igual em todas as abas: antes cada aba (e cada item na aba Itens) mudava
 -- o tamanho da janela. Só cresce se alguma aba precisar de mais espaço, e fica guardada.
-local ALTURA_GUIA_BASE, ALTURA_GUIA_MAX = 640, 900
+local ALTURA_GUIA_BASE, ALTURA_GUIA_MAX = 670, 900
 function GPS:AlturaDoGuia(precisa)
     local g = self.guia
     if not g then return end
+    -- layout novo (1.37.1): todas as abas foram desenhadas para 836 x 664; volta à altura base uma vez
+    if GPSProfissaoDB.layoutAbas ~= 2 then GPSProfissaoDB.layoutAbas, GPSProfissaoDB.alturaGuia = 2, nil end
     local atual = GPSProfissaoDB.alturaGuia or ALTURA_GUIA_BASE
     if precisa and precisa > atual then atual = math.min(ALTURA_GUIA_MAX, math.ceil(precisa)) end
     GPSProfissaoDB.alturaGuia = atual

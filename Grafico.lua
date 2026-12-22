@@ -8,7 +8,7 @@
 local ADDON, GPS = ...
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 
-local LARGURA_G, ALTURA_AREA = 600, 210
+local LARGURA_G, ALTURA_AREA = 836, 460 -- largura do Guia; gráfico alto usa a altura toda
 local MARGEM_Y = 70          -- espaço para os valores à esquerda
 local DIAS_SEMANA = { "dom", "seg", "ter", "qua", "qui", "sex", "sáb" }
 
