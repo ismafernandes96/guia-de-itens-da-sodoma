@@ -286,7 +286,12 @@ function GPS:CompartilharNo(itemID, mapa, x, y)
     if self.AmigosForaDaGuilda then
         for _, nome in ipairs(self:AmigosForaDaGuilda()) do pcall(Enviar, PREFIXO, msg, "WHISPER", nome) end
     end
-    if self.EnviarCanal then self:EnviarCanal(PREFIXO, msg) end
+    -- Canal aberto (desconhecidos): sai de 5 a 15 min depois, para ninguém saber onde você está agora
+    if self.EnviarCanal then
+        C_Timer.After(300 + math.random() * 600, function()
+            if not GPSProfissaoDB.semCompartilhar then GPS:EnviarCanal(PREFIXO, msg) end
+        end)
+    end
     if IsInRaid and IsInRaid() then
         pcall(Enviar, PREFIXO, msg, "RAID")
     elseif IsInGroup and IsInGroup() then
@@ -294,16 +299,41 @@ function GPS:CompartilharNo(itemID, mapa, x, y)
     end
 end
 
+-- Ponto vindo de desconhecido: só vale quando 2 pessoas diferentes mostram o mesmo lugar
+local relatosPonto, nRelatos = {}, 0
+local function PontoConfirmado(chave, quem)
+    local r = relatosPonto[chave]
+    if not r then
+        if nRelatos > 2000 then relatosPonto, nRelatos = {}, 0 end
+        r = {}
+        relatosPonto[chave], nRelatos = r, nRelatos + 1
+    end
+    r[quem] = true
+    local n = 0
+    for _ in pairs(r) do n = n + 1 end
+    return n >= 2
+end
+local function MapaExiste(mapa)
+    if not (C_Map and C_Map.GetMapInfo) then return true end
+    local ok, info = pcall(C_Map.GetMapInfo, mapa)
+    return ok and info ~= nil
+end
+
 function GPS:CHAT_MSG_ADDON(prefixo, msg, canal, remetente)
     if prefixo == "GPSPRECO" then return self:MensagemPrecos(msg, canal, remetente) end
     if prefixo ~= PREFIXO or GPSProfissaoDB.semCompartilhar then return end
-    if remetente and self:SouEu(remetente) then return end
-    if canal == "CHANNEL" and self.PodeOuvir and not self:PodeOuvir(remetente, canal) then return end
+    if not remetente or self:SouEu(remetente) then return end
+    -- Grupo e raide: quem está jogando com você. O resto passa pelo filtro (sussurro de desconhecido não entra)
+    local noGrupo = canal == "PARTY" or canal == "RAID" or canal == "INSTANCE_CHAT"
+    if not noGrupo and self.PodeOuvir and not self:PodeOuvir(remetente, canal) then return end
+    local confiavel = noGrupo or not self.Confiavel or self:Confiavel(remetente, canal)
+    local quem = Ambiguate(remetente, "short")
     -- "K": um amigo viu no minimapa que ali nasce este item (memória, sem ponto no mapa)
     local k1, k2, k3, k4 = msg:match("^K:(%d+):(%d+):(%d+):(%d+)$")
     if k1 then
         k1, k2, k3, k4 = tonumber(k1), tonumber(k2), tonumber(k3), tonumber(k4)
-        if k3 <= 10000 and k4 <= 10000 and self:IndiceColeta()[k1] and self.LembrarNascimento then
+        if k3 <= 10000 and k4 <= 10000 and self:IndiceColeta()[k1] and self.LembrarNascimento and MapaExiste(k2)
+            and (confiavel or PontoConfirmado("K" .. k1 .. ":" .. k2 .. ":" .. math.floor(k3 / 50) .. ":" .. math.floor(k4 / 50), quem)) then
             self:LembrarNascimento(k1, k2, k3 / 10000, k4 / 10000)
         end
         return
@@ -312,7 +342,9 @@ function GPS:CHAT_MSG_ADDON(prefixo, msg, canal, remetente)
     item, mapa, x, y = tonumber(item), tonumber(mapa), tonumber(x), tonumber(y)
     if not (item and mapa and x and y) or x > 10000 or y > 10000 then return end
     local chave = self:IndiceColeta()[item]
-    if chave and self:RegistrarNo(chave, item, mapa, x / 10000, y / 10000) then
+    if not chave or not MapaExiste(mapa) then return end
+    if not confiavel and not PontoConfirmado("N" .. item .. ":" .. mapa .. ":" .. math.floor(x / 50) .. ":" .. math.floor(y / 50), quem) then return end
+    if self:RegistrarNo(chave, item, mapa, x / 10000, y / 10000) then
         self.recebidos = (self.recebidos or 0) + 1
     end
 end

@@ -164,11 +164,11 @@ function GPS:MensagemPrecos(msg, canal, remetente)
 end
 
 ----------------------------------------------------------------------
--- Confiança: por enquanto só conhecidos usam o addon, então tudo que chega pela rede vale
--- na hora (sem esperar 2 confirmações). /gps confianca volta à regra antiga.
+-- Segurança: a confiança vale só para guilda e amigos (Rede.lua). Até a 1.37.1 tudo que chegava valia
+-- na hora, porque só conhecidos usavam o addon; com ele público, isso deixaria qualquer jogador mandar
+-- preço falso. E uma mensagem malformada nunca pode virar erro na tela.
 ----------------------------------------------------------------------
-local antigoConfiavel = GPS.Confiavel
-function GPS:Confiavel(remetente, canal)
-    if not GPSProfissaoDB.soConfiaveis then return true end
-    return antigoConfiavel and antigoConfiavel(self, remetente, canal)
+local antigoReceberTudo = GPS.CHAT_MSG_ADDON
+function GPS:CHAT_MSG_ADDON(...)
+    if antigoReceberTudo then pcall(antigoReceberTudo, self, ...) end
 end

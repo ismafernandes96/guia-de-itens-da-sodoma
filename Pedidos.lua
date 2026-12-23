@@ -99,7 +99,8 @@ function GPS:ReceberPedidos(msg, remetente)
     if tipo == "O" then
         local id, item, qtd, preco, nota = msg:match("^O:(%w+):(%w+):(%w+):(%w+):?(.*)$")
         id, item, qtd, preco = tonumber(id or "", 36), tonumber(item or "", 36), tonumber(qtd or "", 36), tonumber(preco or "", 36)
-        if not (id and item and qtd and qtd > 0) then return end
+        if not (id and item and qtd and qtd > 0 and qtd <= 10000) then return end
+        if id > 1000000 or item > 10000000 or (preco or 0) >= 1000000000 then return end
         local chave = quem .. "#" .. id
         local novo = not pedidos[chave]
         pedidos[chave] = { autor = quem, id = id, item = item, qtd = qtd, preco = preco or 0, nota = Limpo(nota, 60),

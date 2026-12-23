@@ -333,7 +333,7 @@ function GPS:ReceberAlerta(msg, remetente, confiavel)
     local novos = {}
     for id36, a36, n36 in corpo:gmatch("([%w]+)%.([%w]+)%.([%w]+)") do
         local id, atual, normal = tonumber(id36, 36), tonumber(a36, 36), tonumber(n36, 36)
-        if id and atual and normal and normal > 0 and atual > normal then
+        if id and atual and normal and normal > 0 and atual > normal and atual < 1000000000 then
             -- Confere com o MEU histórico quando eu tenho; sem histórico, só aceito de guilda/amigos
             local meu = self:PrecoNormal(id)
             local base = meu or (confiavel and normal)
@@ -404,7 +404,9 @@ function GPS:MensagemPrecos(msg, canal, remetente)
         if not remetente or GPS:SouEu(remetente) then return end
         if GPSProfissaoDB.semPrecosRede or GPSProfissaoDB.semAvisoAlta then return end
         if not self:PodeOuvir(remetente, canal) then return end
-        return self:ReceberAlerta(msg, remetente, self:Confiavel(remetente, canal))
+        -- alerta escreve no seu chat: só de guilda e amigos
+        if not self:Confiavel(remetente, canal) then return end
+        return self:ReceberAlerta(msg, remetente, true)
     end
     return antigoMensagem(self, msg, canal, remetente)
 end

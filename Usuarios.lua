@@ -201,3 +201,14 @@ function GPS:RemoverPresenca(...)
     pcall(GPS.AtualizarBotaoUsuarios, GPS)
     if self.janelaUsuarios and self.janelaUsuarios:IsShown() then pcall(GPS.AtualizarUsuarios, GPS) end
 end
+
+-- Desconhecidos (rede aberta) não ficam guardados para sempre: saem 30 dias depois da última vez vistos
+local antigoLoginUsuarios = GPS.PLAYER_LOGIN
+function GPS:PLAYER_LOGIN(...)
+    if antigoLoginUsuarios then antigoLoginUsuarios(self, ...) end
+    pcall(function()
+        for nome, u in pairs(Usuarios()) do
+            if u.origem == "Rede" and time() - (u.visto or 0) > 30 * 86400 then Usuarios()[nome] = nil end
+        end
+    end)
+end

@@ -406,7 +406,7 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - Aprender pelo minimapa: passando o mouse num veio ou erva do minimapa ("Copper Vein"), o addon calcula onde ele está (sua posição + distância do cursor, pelo zoom e pela rotação do minimapa) e encaixa no ponto de coleta conhecido mais perto (até ~35 jardas). Não cria ponto no mapa: vira memória ("aqui nasce Cobre"). O "Me leve lá" da janela da profissão e o do GPS de Profissão passam a levar primeiro a esses lugares confirmados. Pontos novos, longe de tudo, só valem vistos 2 vezes. A memória vai para a guilda. `/gps minimapa` liga/desliga.
 
 - Rede que evolui sozinha: depois de cada scan, o addon manda para a guilda, os amigos e o canal do addon tudo o que aprendeu de profissões desde a última vez: receitas, itens que dropam, preços de vendedor, lugares confirmados pelo minimapa e (uma vez por dia) os pontos que você coletou. Uma vez por dia vai tudo, para quem entrou depois também receber. De desconhecidos, só vale o que 2 pessoas confirmarem. `/gps sincronizar` manda tudo na hora.
-- Confiança: como só conhecidos usam o addon, tudo que chega pela rede vale na hora (sem esperar 2 confirmações). `/gps confianca` volta à regra antiga.
+- Confiança: (mudou na 1.37.2) guilda e amigos valem direto; de desconhecidos, só o que 2 pessoas confirmarem.
 
 ## Novidades da 1.33.1
 - Corrigido: o aviso "Your AddOns are experiencing a large number of errors". As partes novas da 1.33.0 (ordens de artesão, venda automática, painel do leilão, origem dos itens e minimapa) usavam uma função de item que não existe no cliente do Forever (GetItemInfo); a cada dica de item aparecia um erro. Agora usam a versão do Forever (C_Item.GetItemInfo).
@@ -607,6 +607,14 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - O Guia tem a mesma altura em todas as abas (antes a janela crescia e encolhia a cada aba e a cada item escolhido). Só cresce se alguma aba precisar de mais espaço, e o tamanho fica guardado.
 - Melhor uso do espaço do Guia: o GPS de Profissão, o Vender agora, os Pedidos, a Conversa e o Gráfico ficam maiores (letras, ícones e botões) para ocupar a janela; o Fazer hoje mostra 20 linhas (eram 12), o Onde farmar 17 (eram 11) e o Vender agora 8 (eram 6); na Conversa as mensagens começam no topo.
 - Ícone novo do addon, mais discreto, no mesmo estilo da Rota Certa (fundo azul, anel dourado fino, sombra suave e brilho só com o mouse em cima).
+
+## Novidades da 1.37.2
+- Segurança: o addon agora só confia direto em guilda e amigos. Preços, receitas e pontos de coleta de desconhecidos só valem quando 2 pessoas confirmam, e sussurros de desconhecidos que você não pediu são ignorados.
+- Privacidade: na rede aberta, o ponto onde você coletou só é enviado de 5 a 15 minutos depois, para ninguém saber onde você está agora. Guilda, amigos e grupo continuam recebendo na hora.
+- A venda automática no vendedor nunca usa preço vindo de desconhecidos.
+- Alertas de alta no chat, só de guilda e amigos.
+- Proteção contra enxurrada de mensagens e contra mensagens malformadas.
+- O aviso da rede aberta explica melhor o que é compartilhado (`/gps aviso` mostra de novo).
 
 ## Novidades da 1.37.1
 - Onde farmar: poções de mana caem o dobro (hotfix de 17/dez).

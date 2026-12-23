@@ -100,8 +100,15 @@ function GPS:AmigosForaDaGuilda()
 end
 
 function GPS:Confiavel(remetente, canal)
-    if canal == "GUILD" then return true end
     local curto = Ambiguate(remetente, "short")
+    -- O canal da guilda é garantido pelo servidor. Guarda o nome exato de quem falou nele: no Forever
+    -- o nome pode vir com sobrenome e não bater com a lista da guilda quando a pessoa sussurra depois.
+    self.vistosNaGuilda = self.vistosNaGuilda or {}
+    if canal == "GUILD" then
+        self.vistosNaGuilda[curto] = true
+        return true
+    end
+    if self.vistosNaGuilda[curto] then return true end
     if self:MembrosDaGuilda()[curto] then return true end
     if C_FriendList and C_FriendList.GetFriendInfo then
         if C_FriendList.GetFriendInfo(curto) or C_FriendList.GetFriendInfo(remetente) then return true end
@@ -178,6 +185,7 @@ end
 -- Ao entrar no jogo: "alguém tem preços mais novos que os meus?"
 function GPS:PedirPrecos()
     if GPSProfissaoDB.semPrecosRede then return end
+    self.pediEm = GetTime()
     self:EnviarParaRede("Q:" .. B36(self:MeuScanMaisNovo()) .. ":" .. MinhaFaccao())
 end
 
@@ -268,6 +276,13 @@ function GPS:ResponderPedido(msg, remetente, canal)
     local meu = self:MeuScanMaisNovo()
     if meu <= deles + 60 then return end
     local quem = Ambiguate(remetente, "short")
+    -- Desconhecidos: uma resposta a cada 10 min e nunca com a fila cheia (contra enxurrada de pedidos)
+    if not self:Confiavel(remetente, canal) then
+        self.respondiEstranho = self.respondiEstranho or {}
+        local antes = self.respondiEstranho[quem]
+        if #fila > 60 or (antes and GetTime() - antes < 600) then return end
+        self.respondiEstranho[quem] = GetTime()
+    end
     self.respostas = self.respostas or {}
     self.respostas[quem] = meu
     C_Timer.After(1 + math.random() * 6, function()
@@ -327,7 +342,10 @@ function GPS:PodeOuvir(remetente, canal)
     GPSProfissaoDB.bloqueados = GPSProfissaoDB.bloqueados or {}
     if GPSProfissaoDB.bloqueados[curto] then return false end
     if self:Confiavel(remetente, canal) then return true end
-    if canal ~= "CHANNEL" then return false end
+    -- Sussurro de desconhecido: só nos 2 min depois que EU pedi preços (é a resposta), e com consenso
+    if canal ~= "CHANNEL" and not (canal == "WHISPER" and self:RedeAberta() and self.pediEm and GetTime() - self.pediEm < 120) then
+        return false
+    end
     self.contagem = self.contagem or {}
     local c = self.contagem[curto]
     local agora = GetTime()
@@ -353,6 +371,7 @@ function GPS:MensagemPrecos(msg, canal, remetente)
     -- Presença: "H" = estou online, "h" = resposta
     if tipo == "H" or tipo == "h" then
         local versao, inicial = msg:match("^%a:([^:]*):?(%d?)$")
+        if not (versao and #versao <= 12 and versao:match("^%d+%.%d+%.%d+$")) then versao = nil end
         self:RegistrarPresenca(remetente, versao, not confiavel and "Rede" or nil)
         -- Só responde a guilda/amigos que acabaram de entrar (no canal aberto seria uma enxurrada)
         if tipo == "H" and inicial == "1" and confiavel then
@@ -625,6 +644,7 @@ function GPS:ReceberPrecosEstranho(msg, remetente)
     local agora = self:Agora()
     self.relatos = self.relatos or {}
     local aceitos = 0
+    local catalogo = self:CatalogoItens() -- de desconhecidos, só itens que o addon conhece
 
     local function aceitar(id, preco, quando, de)
         GPSProfissaoDB.precos[id] = { min = preco, t = quando, de = de }
@@ -636,8 +656,9 @@ function GPS:ReceberPrecosEstranho(msg, remetente)
     for id36, p36 in corpo:gmatch("(%w+)%.(%w+),") do
         local id, preco = tonumber(id36, 36), tonumber(p36, 36)
         local atual = id and GPSProfissaoDB.precos[id]
-        if id and preco and preco > 0 and preco < 1000000000 and (not atual or (atual.t or 0) < t) then
-            if atual and atual.min and agora - (atual.t or 0) < 86400
+        if id and catalogo[id] and preco and preco > 0 and preco < 1000000000 and (not atual or (atual.t or 0) < t) then
+            -- (preço que já veio da rede aberta não serve de base: senão um só jogador iria empurrando o valor aos poucos)
+            if atual and atual.min and not tostring(atual.de or ""):find("^rede") and agora - (atual.t or 0) < 86400
                 and math.abs(preco - atual.min) <= atual.min * 0.3 then
                 -- Bate com um preço seu de menos de 24 h: confirmado
                 aceitar(id, preco, t, "rede")
@@ -707,8 +728,10 @@ function GPS:MostrarAvisoRede()
         .. "Por ele são compartilhados:\n"
         .. "  |cff66bbff•|r preços escaneados na Casa de Leilões\n"
         .. "  |cff66bbff•|r pontos de coleta de minérios e ervas\n"
-        .. "  |cff66bbff•|r quem está online com o GPS\n\n"
-        .. "Só vão o nome do personagem, os preços e as coordenadas. Nada da sua conta.")
+        .. "  |cff66bbff•|r quem está online com o GPS\n"
+        .. "  |cff66bbff•|r receitas, itens que caem e preços de vendedor que você viu\n\n"
+        .. "Vão junto o nome do personagem e a versão do addon. Nada da sua conta. "
+        .. "No canal aberto, o lugar onde você coletou só sai minutos depois.")
 
     local pedido = UI.Caixa(j, { 1, 0.82, 0.2, 0.08 }, { 1, 0.82, 0.2, 0.5 })
     pedido:SetPoint("TOPLEFT", texto, "BOTTOMLEFT", 0, -14)

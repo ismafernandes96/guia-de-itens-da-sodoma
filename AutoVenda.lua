@@ -36,6 +36,9 @@ function GPS:VendeMelhorNoVendedor(id)
     -- material de uma receita que você sabe (ex.: carne para Culinária): vale mais você usar
     if self.UsadoNasMinhasReceitas and self:UsadoNasMinhasReceitas(id) then return false end
     -- preço do leilão: scan recente (seu ou da guilda) ou média de vários dias
+    -- (preço vindo de desconhecidos nunca decide uma venda)
+    local visto = GPSProfissaoDB.precos and GPSProfissaoDB.precos[id]
+    if visto and tostring(visto.de or ""):find("^rede") then return false end
     local unit = self.PrecoDeVendaSeguro and self:PrecoDeVendaSeguro(id)
     if not unit then
         local p, _, tipo = self:Preco(id)
