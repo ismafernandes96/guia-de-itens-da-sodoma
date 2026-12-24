@@ -512,10 +512,12 @@ function GPS:UsadoNasMinhasReceitas(id)
     return usoMeuCache[id]
 end
 
-function GPS:AnalisarReceita(produto)
-    local rec = Receitas()[produto]
+-- "direta" (opcional): receita lida agora na janela da profissão, no mesmo formato do catálogo.
+-- Com ela, "produto" pode ser nil (encantamento: só tem custo, não vira item para vender).
+function GPS:AnalisarReceita(produto, direta)
+    local rec = direta or Receitas()[produto]
     if not rec then return nil end
-    local a = { id = produto, prof = rec.prof, n = rec.n, custo = 0, materiais = {}, sabe = Minhas()[produto] }
+    local a = { id = produto, prof = rec.prof, n = rec.n, custo = 0, materiais = {}, sabe = produto and Minhas()[produto] }
     local pode = math.huge
     for _, g in ipairs(rec.r) do
         local id, q = g[1], g[2]
@@ -526,6 +528,10 @@ function GPS:AnalisarReceita(produto)
         pode = math.min(pode, math.floor(self:Quantidade(id) / q))
     end
     a.pode = pode == math.huge and 0 or pode
+    if not produto then
+        a.semVenda, a.receita, a.lucro = true, 0, -a.custo
+        return a
+    end
 
     -- Venda: leilão (anúncio mais barato -1c, sem taxa e depósito) ou vendedor
     local venda = select(11, GetItemInfo(produto)) or 0
@@ -536,6 +542,7 @@ function GPS:AnalisarReceita(produto)
         unitAH, estAH = p, p ~= nil
     end
     a.vendedor = venda
+    a.brutoUnit = seguro and seguro + 1 or unitAH -- preço real do anúncio mais barato
     a.leilao = unitAH and GPS:LiquidoLeilao(unitAH, venda) or nil
     if a.leilao and a.leilao > venda then
         a.onde, a.recebeUnit = "leilão", a.leilao
@@ -1336,7 +1343,14 @@ function GPS:BotaoNaProfissao()
     local janela = _G.TradeSkillFrame or _G.ProfessionsFrame
     if not janela or janela.gpsLucro or not self.UI then return end
     local b = self.UI.Botao(janela, "Fazer hoje", 92, 22)
-    b:SetPoint("TOPRIGHT", janela, "TOPRIGHT", -60, -14)
+    local barra = janela.CraftingPage and janela.CraftingPage.RankBar
+    if barra then
+        -- na linha da barra de perícia, à direita, alinhado com a borda da receita
+        b:SetSize(76, 20)
+        b:SetPoint("TOPRIGHT", janela, "TOPRIGHT", -8, -49)
+    else
+        b:SetPoint("TOPRIGHT", janela, "TOPRIGHT", -60, -14)
+    end
     b:SetFrameStrata("HIGH")
     b:SetScript("OnClick", function()
         GPS:LerReceitas()               -- lê de novo o que você sabe antes de abrir

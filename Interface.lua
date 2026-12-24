@@ -1725,6 +1725,10 @@ function GPS:CriarConfig()
         "Ao passar o mouse em qualquer item: preço no leilão, quando foi visto e o conselho do Guia.", y,
         function() return not GPSProfissaoDB.semDicaTooltip end,
         function(v) GPSProfissaoDB.semDicaTooltip = not v end)); y = y + 26
+    add(Caixinha(c, "Preços na janela de profissão",
+        "Ao abrir uma receita: quanto custa cada material, o preço do produto no leilão e o lucro.", y,
+        function() return not GPSProfissaoDB.semPrecoProfissao end,
+        function(v) GPSProfissaoDB.semPrecoProfissao = not v; GPS:AtualizarPrecosProfissao() end)); y = y + 26
     add(Caixinha(c, "Vender sozinho no vendedor",
         "Ao abrir um vendedor, vende os materiais que rendem mais com ele do que no leilão. Nunca vende comida, equipamento ou o que as suas receitas usam.", y,
         function() return GPSProfissaoDB.autoVenda == true end,

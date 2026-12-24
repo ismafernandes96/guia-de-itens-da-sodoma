@@ -645,3 +645,12 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 ## Novidades da 1.37.3
 - Mercado, "Quanto você ganhou": o Total não quebra mais a linha (a moeda de cobre caía para baixo). As três colunas têm a mesma largura e a mesma letra, alinhadas com a lista de vendas.
 - Valores muito altos escondem o cobre em vez de sair da coluna.
+
+## Novidades da 1.38.0
+- **Preços dentro da janela de profissão**, em todas as profissões:
+  - Ao lado de cada material: quanto custa a quantidade que a receita pede (**Total**). Receita com 5 ou mais materiais mostra o valor embaixo do nome.
+  - Embaixo, 3 linhas: **preço no leilão**, **custo para fazer** e **lucro** (em ouro e em %, já sem a taxa do leilão).
+  - Encantamentos que não viram item mostram só o custo.
+  - Passe o mouse para ver os detalhes (preço de 1, taxa, o que falta comprar); clique num preço, ou em "Ver no Guia", para abrir o item no Guia.
+  - Dá para desligar em Configurações, "Preços na janela de profissão".
+- Botão "Fazer hoje" alinhado com a barra de perícia (antes ficava em cima da borda da janela).
