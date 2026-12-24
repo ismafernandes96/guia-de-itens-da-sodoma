@@ -285,6 +285,7 @@ local function LinhaBaixa(k, i)
     l.normal = UI.Texto(l, "GameFontDisableSmall", 100)
     l.normal:SetPoint("TOPRIGHT", -54, -17)
     l.normal:SetJustifyH("RIGHT")
+    if l.normal.SetWordWrap then l.normal:SetWordWrap(false) end
     l.selo = UI.Caixa(l, { 0.10, 0.35, 0.12, 0.9 }, { 0.3, 1, 0.4, 0.6 }, nil, nil, 8)
     l.selo:SetSize(46, 20)
     l.selo:SetPoint("RIGHT", -2, 0)
@@ -347,8 +348,9 @@ local function CriarJanela()
         "Leilão: ao pegar o dinheiro no correio. Vendedor: ao vender.", LD)
     j.vendasK:SetPoint("TOPLEFT", j.baixaK, "TOPRIGHT", M, 0)
     j.vendasK:SetHeight(altV)
-    local COLX = { 10, 108, 200, 292 }
-    local COLW = { 92, 88, 88, 84 }
+    -- as três colunas têm a mesma largura e a última termina junto com os valores da lista de baixo
+    local COLX = { 16, 76, 176, 276 }
+    local COLW = { 58, 96, 96, 96 }
     local cab = { "", "hoje", "7 dias", "30 dias" }
     for c = 2, 4 do
         local t = UI.Texto(j.vendasK, "GameFontDisableSmall", COLW[c])
@@ -363,11 +365,11 @@ local function CriarJanela()
             r == 3 and { 1, 0.82, 0, 0.35 } or { 1, 1, 1, 0.06 }, nil, nil, 8)
         fundo:SetPoint("TOPLEFT", 8, y)
         fundo:SetSize(LD - 16, ALT_T)
-        local linha = { rot = UI.Texto(fundo, r == 3 and "GameFontNormal" or "GameFontHighlightSmall", COLW[1]) }
+        local linha = { rot = UI.Texto(fundo, r == 3 and "GameFontNormalSmall" or "GameFontHighlightSmall", COLW[1]) }
         linha.rot:SetPoint("LEFT", 8, 0)
         linha.rot:SetText(rot)
         for c = 2, 4 do
-            local t = UI.Texto(fundo, r == 3 and "GameFontHighlight" or "GameFontHighlightSmall", COLW[c])
+            local t = UI.Texto(fundo, "GameFontHighlightSmall", COLW[c])
             t:SetPoint("LEFT", COLX[c] - 8, 0)
             t:SetJustifyH("RIGHT")
             linha[c] = t
@@ -425,7 +427,7 @@ function GPS:AtualizarOportunidades()
             end
             l.det:SetText(uso)
             l.aVenda = m.q
-            l.preco:SetText(self:Ouro(m.preco))
+            self:OuroCabe(l.preco, m.preco)
             l.normal:SetText("normal " .. self:Ouro(m.normal))
             l.selo.texto:SetText(string.format("|cff7dff8a-%d%%|r", math.floor(m.queda * 100 + 0.5)))
             l:Show()
@@ -443,13 +445,15 @@ function GPS:AtualizarOportunidades()
     -- 2) suas vendas
     local r = self:ResumoVendas()
     local rv = self:ResumoVendedor()
-    local function V(n) return n > 0 and self:Ouro(n) or "|cff666666-|r" end
+    local function V(fs, n)
+        if n > 0 then self:OuroCabe(fs, n) else fs:SetText("|cff666666-|r") end
+    end
     local campos = { "hoje", "semana", "mes" }
     for c = 2, 4 do
         local k = campos[c - 1]
-        j.tab[1][c]:SetText(V(r[k]))
-        j.tab[2][c]:SetText(V(rv[k]))
-        j.tab[3][c]:SetText(V(r[k] + rv[k]))
+        V(j.tab[1][c], r[k])
+        V(j.tab[2][c], rv[k])
+        V(j.tab[3][c], r[k] + rv[k])
     end
     j.top:SetText(r.top[1] and string.format("|cff999999Leilão, o que mais rendeu na semana:|r |cffffd100%s|r  %s", r.top[1].nome, self:Ouro(r.top[1].valor))
         or "|cff999999Últimas vendas no leilão|r")
@@ -458,7 +462,7 @@ function GPS:AtualizarOportunidades()
         if s then
             l.ponto:SetTexture("Interface\\COMMON\\Indicator-Yellow")
             l.a:SetText((s.nome or "?") .. ((s.qtd or 1) > 1 and (" |cffaaaaaax" .. s.qtd .. "|r") or "") .. "  |cff777777" .. Idade(agora - s.t) .. "|r")
-            l.b:SetText(self:Ouro(s.valor))
+            self:OuroCabe(l.b, s.valor)
             l:Show()
         else
             l:Hide()

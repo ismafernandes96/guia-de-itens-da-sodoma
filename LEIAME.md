@@ -641,3 +641,7 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
   - Tamanho das janelas e do botão do minimapa com **barrinhas deslizantes** (arraste ou use a roda do mouse), com o valor em % e marcas de mínimo, 100% e máximo.
   - **Todos os temas usam a moldura da Casa de Leilões**; o tema muda só a cor do fundo, que agora é **sempre sólida** (a opção de transparência saiu).
   - Opções separadas em Itens, Mapa e Guilda e amigos, com explicação ao passar o mouse; nenhum texto sai da janela.
+
+## Novidades da 1.37.3
+- Mercado, "Quanto você ganhou": o Total não quebra mais a linha (a moeda de cobre caía para baixo). As três colunas têm a mesma largura e a mesma letra, alinhadas com a lista de vendas.
+- Valores muito altos escondem o cobre em vez de sair da coluna.

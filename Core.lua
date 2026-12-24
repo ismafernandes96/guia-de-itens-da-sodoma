@@ -87,6 +87,20 @@ function GPS:Ouro(cobre)
     return string.format("%dg %ds %dc", g, s, c)
 end
 
+-- Escreve o valor numa coluna sem nunca quebrar a linha: se não couber, tira o cobre e depois a prata.
+function GPS:OuroCabe(fs, cobre)
+    cobre = math.floor(cobre or 0)
+    if fs.SetWordWrap then fs:SetWordWrap(false) end
+    fs:SetText(self:Ouro(cobre))
+    local medir = fs.GetUnboundedStringWidth
+    if not medir then return end
+    local largura = fs:GetWidth()
+    for _, parte in ipairs({ 100, 10000 }) do
+        if cobre < 10000 or medir(fs) <= largura then return end
+        fs:SetText(self:Ouro(cobre - cobre % parte))
+    end
+end
+
 function GPS:NomeZona(mapa)
     local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(mapa)
     return (info and info.name) or ("Mapa " .. tostring(mapa))
