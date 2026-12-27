@@ -963,8 +963,8 @@ end
 
 local LARGURA_C, LINHAS_C, ALTURA_L = 836, 21, 24 -- largura do Guia; 21 linhas usam a altura toda
 local COLUNAS = {
-    { "Item", 318 }, { "Custo", 98 }, { "Vende por", 98 }, { "Lucro", 102 }, { "Margem", 66 }, { "Vende", 78 }, { "Dá p/ fazer", 70 },
-}
+    { "Item", 282 }, { "Custo", 100 }, { "Vende por", 100 }, { "Lucro", 106 }, { "Margem", 64 }, { "Vende", 76 }, { "Dá p/ fazer", 76 },
+} -- soma 804 = largura da tabela (812) menos a margem de 8: a última coluna não passa da borda
 
 local function Cinza(t) return "|cff999999" .. t .. "|r" end
 
@@ -1072,12 +1072,17 @@ local function BotaoFiltro(j, i, nome)
     local UI = GPS.UI
     local b = j.filtros[i]
     if not b then
-        b = UI.Botao(j, "", 90, 22)
+        b = UI.Botao(j, "", 71, 22)
+        if b.SetNormalFontObject then
+            b:SetNormalFontObject("GameFontNormalSmall")
+            b:SetHighlightFontObject("GameFontHighlightSmall")
+        end
         j.filtros[i] = b
     end
     b:ClearAllPoints()
-    b:SetPoint("TOPLEFT", 12 + (i - 1) * 94, -58)
-    b:SetText(nome)
+    b:SetPoint("TOPLEFT", 12 + (i - 1) * 74, -58) -- cabem "Todas" + as 8 profissões antes do "Só as que eu sei"
+    b.prof = nome
+    b:SetText(nome == "Primeiros Socorros" and "Socorros" or nome)
     b:SetScript("OnClick", function() GPS.criarProf = (nome ~= "Todas") and nome or nil; GPS.criarPagina = 0; GPS:AtualizarCriar() end)
     b:Show()
     return b
@@ -1180,10 +1185,10 @@ function GPS:AtualizarCriar()
     local profs = self:ProfissoesComReceitas()
     for _, b in ipairs(j.filtros) do b:Hide() end
     BotaoFiltro(j, 1, "Todas")
-    for i, p in ipairs(profs) do if i <= 4 then BotaoFiltro(j, i + 1, p) end end
+    for i, p in ipairs(profs) do BotaoFiltro(j, i + 1, p) end
     for i, b in ipairs(j.filtros) do
         if b:IsShown() then
-            local ativo = (b:GetText() == "Todas" and not self.criarProf) or b:GetText() == self.criarProf
+            local ativo = (b.prof == "Todas" and not self.criarProf) or b.prof == self.criarProf
             b:SetAlpha(ativo and 1 or 0.6)
         end
     end
@@ -1226,9 +1231,9 @@ function GPS:AtualizarCriar()
         if #lista == 0 then
             j.sub:SetText(j.sub:GetText() .. aviso)
         elseif certas > 0 then
-            j.sub:SetText(string.format("|cff4dff66%d dá(ão) lucro certo hoje|r. Abaixo, outras que dão algum lucro (vendem pouco ou sem histórico). Prejuízo: em \"Todas as receitas\".", certas) .. aviso)
+            j.sub:SetText(string.format("|cff4dff66%d com lucro certo hoje|r. Abaixo, as que vendem pouco ou estão sem histórico.", certas) .. aviso)
         else
-            j.sub:SetText("Nenhuma dá lucro certo hoje. Abaixo, as que dão algum lucro; as com prejuízo estão em \"Todas as receitas\"." .. aviso)
+            j.sub:SetText("Nenhuma com lucro certo hoje. Abaixo, as que dão algum lucro." .. aviso)
         end
     elseif #lista == 0 and (self.AnalisesPendentes and self:AnalisesPendentes() or 0) > 0 then
         j.sub:SetText("|cffffd100Calculando " .. self:AnalisesPendentes() .. " receitas aos poucos (para não travar o jogo)...|r")

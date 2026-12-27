@@ -100,7 +100,9 @@ function GPS:BuscarNomes(texto, max)
     end)
     local saida, vistos = {}, {}
     for _, r in ipairs(res) do
-        if not vistos[r.e.id] then
+        -- o jogo já disse que é vinculado ao pegar ou de missão: ninguém pode vender, não sugere
+        local vinculo = not vistos[r.e.id] and select(14, GetItemInfo(r.e.id))
+        if not vistos[r.e.id] and vinculo ~= 1 and vinculo ~= 4 then
             vistos[r.e.id] = true
             table.insert(saida, r.e)
             if #saida >= (max or MAX_RESULTADOS) then break end

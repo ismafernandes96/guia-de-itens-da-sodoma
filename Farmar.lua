@@ -308,7 +308,7 @@ end
 ----------------------------------------------------------------------
 
 local LARGURA_F, LINHAS_F, ALT_F = 836, 19, 28 -- largura do Guia; 19 linhas usam a altura toda
-local COLS = { { "Monstro", 236 }, { "Zona", 160 }, { "A cada 100", 96 }, { "Por hora*", 90 }, { "Melhores drops", 196 } }
+local COLS = { { "Monstro", 220 }, { "Zona", 146 }, { "A cada 100", 106 }, { "Por hora*", 106 }, { "Melhores drops", 174 } }
 local function Cinza(t) return "|cff999999" .. t .. "|r" end
 
 local function CriarJanela()
@@ -364,7 +364,7 @@ local function CriarJanela()
         for k = 1, 3 do
             local ic = l:CreateTexture(nil, "ARTWORK")
             ic:SetSize(18, 18)
-            ic:SetPoint("LEFT", l.cols[5], "LEFT", (k - 1) * 64, 0)
+            ic:SetPoint("LEFT", l.cols[5], "LEFT", (k - 1) * 58, 0) -- o 3º drop acaba antes do botão "Ir"
             ic:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             local tx = l:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
             tx:SetPoint("LEFT", ic, "RIGHT", 2, 0)

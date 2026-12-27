@@ -1,4 +1,4 @@
-# Guia de Itens da Sodoma (v1.34.9) - WoW Forever
+# Guia de Itens da Sodoma (v1.39.0) - WoW Forever
 
 Inclui o GPS de Profissão 1-300.
 
@@ -654,3 +654,13 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
   - Passe o mouse para ver os detalhes (preço de 1, taxa, o que falta comprar); clique num preço, ou em "Ver no Guia", para abrir o item no Guia.
   - Dá para desligar em Configurações, "Preços na janela de profissão".
 - Botão "Fazer hoje" alinhado com a barra de perícia (antes ficava em cima da borda da janela).
+
+## Novidades da 1.39.0
+- **Itens atualizados com a base do Forever de 24/12/2026**:
+  - Entraram 1.534 itens que faltavam na busca: receitas e planos novos, materiais, poções, chás, comidas, bombas, armaduras e bolsas de reagente.
+  - Saíram 1.177 que não existem no Forever (itens de teste e livros de feitiço antigos) e 59 ficaram com o nome certo (ex.: "Elixir of Giants" agora é "Elixir of Greater Strength").
+  - 137 materiais novos com ficha (quem usa e, quando se sabe, de onde vem) e histórico de preço. Dos novos do Forever: Death Lotus, Pyrite, Pristine Leather, Fel Leather, Heavy Thorium Bar, Legionite Bar, Cerulean Dye e outros.
+- Pedidos: item vinculado ao pegar não aparece mais nas sugestões, assim que o jogo informa o vínculo.
+- **Fazer hoje**: a última coluna não passa mais da borda da tabela, e o resumo do topo não é mais cortado.
+- **Criar para vender**: os filtros agora mostram todas as profissões (antes só as 4 primeiras).
+- **Onde farmar**: a chance do 3º drop não encosta mais no botão "Ir", e as colunas de ouro ficaram mais largas.
