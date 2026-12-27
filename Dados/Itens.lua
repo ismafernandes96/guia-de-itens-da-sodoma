@@ -1,9 +1,9 @@
 -- Nomes de itens que dá para pedir (negociáveis: sem itens de missão nem vinculados ao pegar).
--- Usado no autocompletar dos Pedidos. Fonte: CMaNGOS classic-db (GPLv3). Formato: id;qualidade;nome
+-- Usado no autocompletar dos Pedidos. Fontes: CMaNGOS classic-db (GPLv3), QuestieDB do Forever e WoWSims Forever
+-- (conferido em 24/12/2026: saíram os que não existem no Forever, entraram os novos). Formato: id;qualidade;nome
 -- Itens novos do Forever entram sozinhos quando o addon os vê (bolsa, receitas, leilão).
 local ADDON, GPS = ...
 GPS.ITENS_NOMES = [==[
-3041;2;"Mage-Eye" Blunderbuss
 6292;1;10 Pound Mud Snapper
 13917;1;103 Pound Mightfish
 13909;1;12 Pound Lobster
@@ -15,7 +15,6 @@ GPS.ITENS_NOMES = [==[
 13902;1;18 Pound Salmon
 6310;1;19 Pound Catfish
 13911;1;19 Pound Lobster
-1977;1;20-slot Bag
 13912;1;21 Pound Lobster
 6311;1;22 Pound Catfish
 13913;1;22 Pound Lobster
@@ -27,41 +26,20 @@ GPS.ITENS_NOMES = [==[
 13906;1;32 Pound Salmon
 13885;1;34 Pound Redgill
 13886;1;37 Pound Redgill
-13876;1;40 Pound Grouper
+13876;1;40 Pound Yellowtail
 13882;1;42 Pound Redgill
 13883;1;45 Pound Redgill
-13877;1;47 Pound Grouper
+13877;1;47 Pound Yellowtail
 13884;1;49 Pound Redgill
 13887;1;52 Pound Redgill
-13878;1;53 Pound Grouper
-13879;1;59 Pound Grouper
-20351;2;63 Green Frost Belt
-20352;2;63 Green Frost Bindings
-20355;2;63 Green Frost Gloves
-20311;2;63 Green Rogue Belt
-20314;2;63 Green Rogue Bracers
-20280;2;63 Green Warrior Axe
-20285;2;63 Green Warrior Gun
-13880;1;68 Pound Grouper
+13878;1;53 Pound Yellowtail
+13879;1;59 Pound Yellowtail
+13880;1;68 Pound Yellowtail
 13907;1;7 Pound Lobster
 13914;1;70 Pound Mightfish
 13915;1;85 Pound Mightfish
 13908;1;9 Pound Lobster
-20324;4;90 Epic Frost Belt
-20325;4;90 Epic Frost Bindings
-20328;4;90 Epic Frost Gloves
-20267;4;90 Epic Rogue Belt
-20269;4;90 Epic Rogue Bracers
-20149;4;90 Epic Warrior Axe
-20146;4;90 Epic Warrior Gun
-20338;2;90 Green Frost Belt
-20339;2;90 Green Frost Bindings
-20342;2;90 Green Frost Gloves
-20297;2;90 Green Rogue Belt
-20294;3;90 Green Rogue Boots
-20300;2;90 Green Rogue Bracers
-20238;2;90 Green Warrior Axe
-20245;2;90 Green Warrior Gun
+274048;1;9-60 Battery Pack
 13916;1;92 Pound Mightfish
 15793;0;A Chewed Bone
 6150;0;A Frayed Knot
@@ -73,6 +51,7 @@ GPS.ITENS_NOMES = [==[
 18365;0;A Thoroughly Read Copy of "Nat Pagle's Extreme' Anglin."
 18664;1;A Treatise on Military Ranks
 9356;0;A Wooden Leg
+286986;3;Abandoned Leggings
 9937;2;Abjurer's Bands
 9936;2;Abjurer's Boots
 9938;2;Abjurer's Cloak
@@ -121,14 +100,12 @@ GPS.ITENS_NOMES = [==[
 19276;3;Ace of Portals
 19258;3;Ace of Warlords
 6456;0;Acidic Slime
-2487;1;Acolyte Staff
 1396;0;Acolyte's Pants
 57;0;Acolyte's Robe
 6129;0;Acolyte's Robe
 6097;1;Acolyte's Shirt
 59;1;Acolyte's Shoes
 3185;2;Acrobatic Staff
-2503;1;Adept Short Staff
 4768;2;Adept's Gloves
 10030;2;Admiral's Hat
 4392;1;Advanced Target Dummy
@@ -174,6 +151,7 @@ GPS.ITENS_NOMES = [==[
 21224;0;Ancient Armor Fragment
 15606;2;Ancient Belt
 15601;2;Ancient Chestpiece
+286983;3;Ancient Cleaver
 15603;2;Ancient Cloak
 15602;2;Ancient Crown
 15604;2;Ancient Defender
@@ -181,12 +159,15 @@ GPS.ITENS_NOMES = [==[
 15599;2;Ancient Greaves
 21227;0;Ancient Hero's Skull
 15607;2;Ancient Legguards
+287045;3;Ancient Mattock
 15608;2;Ancient Pauldrons
 9242;0;Ancient Tablet
 15600;2;Ancient Vambraces
+278991;4;Ancient Verdict
 11023;1;Ancona Chicken
 17030;1;Ankh
 1713;3;Ankh of Life
+284587;4;Ankle Slicers
 9392;3;Annealed Blade
 12798;3;Annihilator
 21801;3;Antenna of Invigoration
@@ -227,6 +208,7 @@ GPS.ITENS_NOMES = [==[
 8289;2;Arcane Leggings
 8288;2;Arcane Pads
 17020;1;Arcane Powder
+286990;3;Arcane Remnant Leggings
 8290;2;Arcane Robe
 8291;2;Arcane Sash
 15931;2;Arcane Star
@@ -248,7 +230,6 @@ GPS.ITENS_NOMES = [==[
 9861;2;Archer's Gloves
 9854;2;Archer's Jerkin
 15285;2;Archer's Longbow
-3038;2;Archer's Longbow
 9863;2;Archer's Shoulderpads
 9862;2;Archer's Trousers
 7759;3;Archon Chestpiece
@@ -266,9 +247,6 @@ GPS.ITENS_NOMES = [==[
 12546;3;Aristocratic Cuffs
 21222;0;Armored Chitin
 8836;1;Arthas' Tears
-16073;1;Artisan Cookbook
-16085;1;Artisan First Aid - Heal Thyself
-16082;1;Artisan Fishing - The Way of the Lure
 17036;1;Ashwood Seed
 1935;3;Assassin's Blade
 21135;3;Assassin's Throwing Axe
@@ -286,7 +264,6 @@ GPS.ITENS_NOMES = [==[
 2418;1;Augmented Chain Leggings
 2417;1;Augmented Chain Vest
 2620;2;Augural Shroud
-3278;0;Aura Proc Damage Sword
 7112;2;Aurora Armor
 6416;2;Aurora Boots
 4043;2;Aurora Bracers
@@ -298,14 +275,24 @@ GPS.ITENS_NOMES = [==[
 6415;2;Aurora Robe
 6418;2;Aurora Sash
 7610;2;Aurora Sphere
-18228;0;Autographed Picture of Foror & Tigule
+18228;0;Autographed Picture of Tigule
 18673;3;Avalanchion's Stony Hide
 1488;3;Avenger's Armor
 13014;3;Axe of Rin'ji
 811;4;Axe of the Deep Woods
 1454;3;Axe of the Enforcer
 12800;2;Azerothian Diamond
+249726;1;Azerothium Bar
+279265;4;Azerothium Legplates
 4999;2;Azora's Will
+277025;1;Azure Gustwoven Belt
+277027;1;Azure Gustwoven Boots
+277023;1;Azure Gustwoven Bracers
+277024;1;Azure Gustwoven Gloves
+277022;1;Azure Gustwoven Harness
+277050;1;Azure Gustwoven Hood
+277051;1;Azure Gustwoven Spaulders
+277026;1;Azure Gustwoven Trousers
 7060;2;Azure Shoulders
 7052;2;Azure Silk Belt
 7053;2;Azure Silk Cloak
@@ -313,24 +300,46 @@ GPS.ITENS_NOMES = [==[
 7048;1;Azure Silk Hood
 7046;2;Azure Silk Pants
 4324;2;Azure Silk Vest
+277019;1;Azure Skyforged Chain
+277016;1;Azure Skyforged Chainmail
+277018;1;Azure Skyforged Gauntlets
+277021;1;Azure Skyforged Greaves
+277048;1;Azure Skyforged Helm
+277020;1;Azure Skyforged Legguards
+277049;1;Azure Skyforged Pauldrons
+277017;1;Azure Skyforged Wristguards
+277037;1;Azure Stormsewn Cord
+277054;1;Azure Stormsewn Cowl
+277035;1;Azure Stormsewn Cuffs
+277055;1;Azure Stormsewn Epaulets
+277036;1;Azure Stormsewn Handwraps
+277038;1;Azure Stormsewn Leggings
+277039;1;Azure Stormsewn Shoes
+277034;1;Azure Stormsewn Vest
+277029;1;Azure Windraveled Armguards
+277052;1;Azure Windraveled Cover
+277053;1;Azure Windraveled Drapes
+277033;1;Azure Windraveled Footwraps
+277028;1;Azure Windraveled Jerkin
+277030;1;Azure Windraveled Mitts
+277032;1;Azure Windraveled Pants
+277031;1;Azure Windraveled Strap
 1706;0;Azuredeep Shards
-3042;2;BKP "Sparrow" Smallbore
-3024;1;BKP 2700 "Enforcer"
-3025;1;BKP 42 "Ultra"
-21168;1;Baby Shark
 15264;2;Backbreaker
-17199;1;Bad Egg Nog
 9400;1;Baelog's Shortbow
+250618;3;Bagh Nakh
 13935;1;Baked Salmon
+285284;2;Balanced Knives
 4025;0;Balanced Long Bow
 2946;1;Balanced Throwing Dagger
 13819;0;Balanced War Axe
 1990;2;Ballast Maul
 12996;3;Band of Purification
-5007;2;Band of Thorns
+288929;4;Band of Sulfuras
 20721;3;Band of the Cultist
 13096;3;Band of the Hierophant
 7553;2;Band of the Unicorn
+5007;2;Band of Thorns
 9836;2;Banded Armor
 10409;2;Banded Boots
 9837;2;Banded Bracers
@@ -370,7 +379,6 @@ GPS.ITENS_NOMES = [==[
 7917;2;Barbaric Iron Gloves
 7915;2;Barbaric Iron Helm
 7913;2;Barbaric Iron Shoulders
-11345;2;Barbaric Kilt
 5963;2;Barbaric Leggings
 2578;2;Barbaric Linen Vest
 3309;2;Barbaric Loincloth
@@ -398,6 +406,7 @@ GPS.ITENS_NOMES = [==[
 22296;1;Basket of Flowers
 1194;1;Bastard Sword
 11395;0;Bat Ear
+250067;1;Bat Hachee
 11394;0;Bat Heart
 2210;0;Battered Buckler
 6356;1;Battered Chest
@@ -412,18 +421,11 @@ GPS.ITENS_NOMES = [==[
 9403;1;Battered Viking Shield
 3198;2;Battering Hammer
 926;1;Battle Axe
-14690;1;Battle Chain Armguards
-14693;1;Battle Chain Belt
 3279;1;Battle Chain Boots
-14689;1;Battle Chain Boots
 3280;1;Battle Chain Bracers
-14692;1;Battle Chain Cape
-14697;2;Battle Chain Chestguard
 4668;1;Battle Chain Cloak
 4669;1;Battle Chain Girdle
 3281;1;Battle Chain Gloves
-14694;1;Battle Chain Gloves
-14695;2;Battle Chain Leggings
 3282;2;Battle Chain Pants
 3283;2;Battle Chain Tunic
 6526;1;Battle Harness
@@ -446,6 +448,7 @@ GPS.ITENS_NOMES = [==[
 6591;2;Battleforge Wristguards
 15224;2;Battlesmasher
 2361;1;Battleworn Hammer
+249425;1;Bauxite
 9393;3;Beacon of Hope
 14090;2;Beaded Britches
 14088;1;Beaded Cloak
@@ -460,6 +463,8 @@ GPS.ITENS_NOMES = [==[
 5506;0;Beady Eye Stalk
 16166;1;Bean Soup
 4795;2;Bear Bracers
+250074;1;Bear Brisket
+250070;1;Bear Bruscitti
 4821;2;Bear Buckler
 11409;0;Bear Flank
 3702;0;Bear Gall Bladder
@@ -481,15 +486,17 @@ GPS.ITENS_NOMES = [==[
 15253;2;Beheading Blade
 18635;1;Bellara's Nutterbar
 16864;4;Belt of Might
-16736;3;Belt of Valor
 18405;4;Belt of the Archmage
 13134;3;Belt of the Gladiator
 18702;3;Belt of the Ordained
+16736;3;Belt of Valor
 4882;1;Benedict's Key
 2211;0;Bent Large Shield
 5370;0;Bent Spoon
 35;1;Bent Staff
+284061;2;Berserker's Wraps
 22249;2;Big Bag of Enchantment
+286619;2;Big Basher's Belt
 3730;1;Big Bear Meat
 3726;1;Big Bear Steak
 7945;2;Big Black Mace
@@ -503,16 +510,23 @@ GPS.ITENS_NOMES = [==[
 8202;2;Big Voodoo Pants
 8200;2;Big Voodoo Robe
 7973;1;Big-mouth Clam
+275612;3;Bileblister Boots
+275610;3;Bileblister Claws
+275611;3;Bileblister Girdle
 4563;1;Billy Club
 16671;3;Bindings of Elements
 4570;2;Birchwood Maul
 18283;3;Biznicks 247x128 Accurascope
+3042;2;BKP "Sparrow" Smallbore
+3024;1;BKP 2700 "Enforcer"
+3025;1;BKP 42 "Ultra"
 19166;4;Black Amnesty
 2069;1;Black Bear Hide Vest
 11754;2;Black Diamond
 15416;1;Black Dragonscale
 16984;4;Black Dragonscale Boots
 15050;3;Black Dragonscale Breastplate
+252605;4;Black Dragonscale Helm
 15052;3;Black Dragonscale Leggings
 15051;3;Black Dragonscale Shoulders
 937;3;Black Duskwood Staff
@@ -520,9 +534,6 @@ GPS.ITENS_NOMES = [==[
 22194;4;Black Grasp of the Destroyer
 4444;2;Black Husk Shield
 10360;1;Black Kingsnake
-3541;1;Black Leather D02 Boots
-3545;1;Black Leather D02 Bracers
-3537;1;Black Leather D02 Breastplate
 13468;2;Black Lotus
 10026;2;Black Mageweave Boots
 10003;2;Black Mageweave Gloves
@@ -534,12 +545,8 @@ GPS.ITENS_NOMES = [==[
 3194;3;Black Malice
 885;2;Black Metal Axe
 2014;2;Black Metal Greatsword
-7677;2;Black Metal Greatsword
 886;2;Black Metal Shortsword
 2015;2;Black Metal War Axe
-3522;1;Black Night Elf Breastplate
-3526;1;Black Night Elf Gloves
-3529;1;Black Night Elf Helm
 1678;3;Black Ogre Kickers
 7971;2;Black Pearl
 6332;3;Black Pearl Ring
@@ -571,10 +578,11 @@ GPS.ITENS_NOMES = [==[
 6425;2;Blackforge Girdle
 6423;2;Blackforge Greaves
 4084;2;Blackforge Leggings
-4081;2;Blackforge Leggings
 4733;2;Blackforge Pauldrons
 19167;4;Blackfury
 19168;4;Blackguard
+282094;2;Blackheart's Vest
+287030;3;Blackmaw Bindings
 9512;3;Blackmetal Cape
 6370;1;Blackmouth Oil
 1446;2;Blackrock Boots
@@ -584,10 +592,8 @@ GPS.ITENS_NOMES = [==[
 1445;1;Blackrock Pauldrons
 1169;4;Blackskull Shield
 5956;1;Blacksmith Hammer
-3861;1;Blacksteel Bar
 4446;3;Blackvenom Blade
 1951;2;Blackwater Cutlass
-4763;2;Blackwood Recurve Bow
 2801;4;Blade of Hanna
 8223;3;Blade of the Basilisk
 13043;3;Blade of the Titans
@@ -603,34 +609,42 @@ GPS.ITENS_NOMES = [==[
 12769;3;Bleakwood Hew
 17404;1;Blended Bean Brew
 4817;2;Blessed Claymore
-2921;1;Blessed Relic
+250592;2;Blessed Plate Belt
+250587;2;Blessed Plate Boots
+250590;2;Blessed Plate Bracers
+250594;2;Blessed Plate Chest
+250588;2;Blessed Plate Gauntlet
+250593;2;Blessed Plate Helm
+250591;2;Blessed Plate Leggings
+250586;2;Blessed Plate Pauldrons
 15229;2;Blesswind Hammer
 7959;3;Blight
 5530;1;Blinding Powder
 8839;1;Blindweed
 12552;3;Blisterbane Wrap
+286568;2;Blisterpaw Bones
 18154;1;Blizzard Stationery
 6646;1;Bloated Albacore
-6647;1;Bloated Catfish
-21163;1;Bloated Firefin
+6643;1;Bloated Brilliant Smallfish
+6647;1;Bloated Bristle Whisker Catfish
+21163;1;Bloated Firefin Snapper
+21243;1;Bloated Glossy Mightfish
 6644;1;Bloated Mackerel
-21243;1;Bloated Mightfish
+8366;1;Bloated Mithril Head Trout
 6645;1;Bloated Mud Snapper
 21162;1;Bloated Oily Blackmouth
 13881;1;Bloated Redgill
 21164;1;Bloated Rockscale Cod
-13891;1;Bloated Salmon
-6643;1;Bloated Smallfish
-8366;1;Bloated Trout
+13891;1;Bloated Whitescale Salmon
 1938;2;Block Mallet
 3989;0;Blocking Targe
+11382;2;Blood of the Mountain
 4998;2;Blood Ring
 18023;3;Blood Ruby Pendant
 3220;1;Blood Sausage
 5075;1;Blood Shard
 19688;3;Blood Tiger Breastplate
 19689;3;Blood Tiger Shoulders
-11382;2;Blood of the Mountain
 13546;1;Bloodbelly Fish
 14950;2;Bloodforged Belt
 14956;2;Bloodforged Bindings
@@ -698,6 +712,7 @@ GPS.ITENS_NOMES = [==[
 13028;3;Bludstone Hammer
 15415;1;Blue Dragonscale
 15048;3;Blue Dragonscale Breastplate
+252604;4;Blue Dragonscale Helm
 20295;3;Blue Dragonscale Leggings
 15049;3;Blue Dragonscale Shoulders
 6260;1;Blue Dye
@@ -718,12 +733,44 @@ GPS.ITENS_NOMES = [==[
 17962;2;Blue Sack of Gems
 12361;2;Blue Sapphire
 8626;1;Blue Sparkler
+252480;2;Blue Suede Armor
+252481;2;Blue Suede Belt
+252559;2;Blue Suede Bracers
+252546;2;Blue Suede Gloves
+252482;2;Blue Suede Hat
+252478;2;Blue Suede Pants
+252467;2;Blue Suede Shoes
+252554;2;Blue Suede Shoulders
 3022;2;Bluegill Breeches
 2046;2;Bluegill Kukri
 1560;2;Bluegill Sandals
+273112;1;Blueprint: Alchemy Laboratory
+273117;1;Blueprint: Anarchist's Workbench
+273086;1;Blueprint: Anvil
+273116;1;Blueprint: Arcane Forge
+273103;1;Blueprint: Arcane Salvager
+273102;1;Blueprint: Cookie's Feast
+273101;1;Blueprint: Expert Campfire
+273085;1;Blueprint: Fermenter
+273098;1;Blueprint: Field Guide
+273119;1;Blueprint: Fishing Hut
+273141;1;Blueprint: Fishing Rack
+273106;1;Blueprint: Greenhouse
+273115;1;Blueprint: Iron Oven
+273087;1;Blueprint: Journeyman Campfire
+273124;1;Blueprint: Loom
+273113;1;Blueprint: Master Forge
+273122;1;Blueprint: Molten Foundry
+273118;1;Blueprint: Plague Doctor's Laboratory
+273092;1;Blueprint: Repair Bot
+273097;1;Blueprint: Rock Garden
+273120;1;Blueprint: Seed Hybridizer
+273121;1;Blueprint: Sewing Machine
+273099;1;Blueprint: Spinning Wheel
+273096;1;Blueprint: Tanning Rack
+273105;1;Blueprint: Toxin Study
+273109;1;Blueprint: Trapper's Workbench
 22144;1;Bluffwatcher's Card
-12222;1;Blump Family Fishing Hat
-12221;1;Blump Family Fishing Pole
 1811;0;Blunt Claymore
 4021;0;Blunting Mace
 4824;2;Blurred Axe
@@ -734,6 +781,7 @@ GPS.ITENS_NOMES = [==[
 7095;1;Bog Boots
 5206;1;Bogling Root
 5525;1;Boiled Clams
+250616;2;Bold Dirk
 3426;1;Bold Yellow Shirt
 2996;1;Bolt of Linen Cloth
 4339;1;Bolt of Mageweave
@@ -742,7 +790,6 @@ GPS.ITENS_NOMES = [==[
 2997;1;Bolt of Woolen Cloth
 22526;1;Bone Fragments
 14536;3;Bonebrace Hauberk
-3320;1;Bonecaster Sash
 14304;2;Bonecaster's Belt
 14301;2;Bonecaster's Bindings
 14299;2;Bonecaster's Boots
@@ -768,119 +815,34 @@ GPS.ITENS_NOMES = [==[
 15618;2;Bonelink Wall Shield
 10573;3;Boneslasher
 13027;3;Bonesnapper
-4223;1;Book of Abolish Magic
-8760;1;Book of Abolish Poison
-1332;1;Book of Cure Poison
-1339;1;Book of Entangling Roots
-5147;1;Book of Entangling Roots II
-4225;1;Book of Entangling Roots III
-8900;1;Book of Entangling Roots IV
-8773;1;Book of Entangling Roots V
-8795;1;Book of Entangling Roots VI
-1328;1;Book of Faerie Fire
-8764;1;Book of Faerie Fire II
-8779;1;Book of Faerie Fire III
-8790;1;Book of Faerie Fire IV
 24101;3;Book of Ferocious Bite V
-8745;1;Book of Healing Touch
-5145;1;Book of Healing Touch II
-5150;1;Book of Healing Touch III
-5152;1;Book of Healing Touch IV
-8783;1;Book of Healing Touch IX
-5160;1;Book of Healing Touch V
-4230;1;Book of Healing Touch VI
-8774;1;Book of Healing Touch VII
-8901;1;Book of Healing Touch VIII
-8794;1;Book of Healing Touch X
 21294;3;Book of Healing Touch XI
-8743;1;Book of Mark of the Wild
-5155;1;Book of Mark of the Wild II
-5163;1;Book of Mark of the Wild III
-5153;1;Book of Mark of the Wild IV
-8902;1;Book of Mark of the Wild V
-8776;1;Book of Mark of the Wild VI
-8799;1;Book of Mark of the Wild VII
-1341;1;Book of Moonfire
-1886;1;Book of Moonfire II
-1882;1;Book of Moonfire III
-4228;1;Book of Moonfire IV
-8777;1;Book of Moonfire IX
-8763;1;Book of Moonfire V
-8770;1;Book of Moonfire VI
-8903;1;Book of Moonfire VII
-8904;1;Book of Moonfire VIII
-8796;1;Book of Moonfire X
-5141;1;Book of Regrowth
-8756;1;Book of Regrowth II
-8759;1;Book of Regrowth III
-8765;1;Book of Regrowth IV
-8800;1;Book of Regrowth IX
-8772;1;Book of Regrowth V
-8905;1;Book of Regrowth VI
-8781;1;Book of Regrowth VII
-8791;1;Book of Regrowth VIII
-5730;1;Book of Rejuvenation
-1334;1;Book of Rejuvenation II
-1877;1;Book of Rejuvenation III
-3088;1;Book of Rejuvenation IV
-8785;1;Book of Rejuvenation IX
-8762;1;Book of Rejuvenation V
-8771;1;Book of Rejuvenation VI
-8778;1;Book of Rejuvenation VII
-8906;1;Book of Rejuvenation VIII
-8797;1;Book of Rejuvenation X
 21296;3;Book of Rejuvenation XI
-8758;1;Book of Remove Curse
 22298;1;Book of Romantic Poems
-8787;1;Book of Soothe Animal
-8788;1;Book of Soothe Animal II
-8789;1;Book of Soothe Animal III
-8757;1;Book of Starfire
-8761;1;Book of Starfire II
-8768;1;Book of Starfire III
-8907;1;Book of Starfire IV
-8780;1;Book of Starfire V
-8798;1;Book of Starfire VI
 21295;3;Book of Starfire VII
-5139;1;Book of Thorns
-5148;1;Book of Thorns II
-5154;1;Book of Thorns III
-8769;1;Book of Thorns IV
-8782;1;Book of Thorns V
-8792;1;Book of Thorns VI
-5158;1;Book of Tranquility
-8775;1;Book of Tranquility II
-8786;1;Book of Tranquility III
-8801;1;Book of Tranquility IV
-8744;1;Book of Wrath
-5142;1;Book of Wrath II
-5149;1;Book of Wrath III
-5151;1;Book of Wrath IV
-5156;1;Book of Wrath V
-4226;1;Book of Wrath VI
-8784;1;Book of Wrath VII
-8793;1;Book of Wrath VIII
 17682;3;Book: Gift of the Wild
 17683;3;Book: Gift of the Wild II
 5379;0;Boot Knife
 14549;4;Boots of Avoidance
+273927;4;Boots of Conviction
 7027;2;Boots of Darkness
 4325;2;Boots of the Enchanter
-2723;1;Bottle of Pinot Noir
-1119;1;Bottled Spirits
+2723;1;Bottle of Dalaran Noir
+273131;1;Bottled Screams
 19300;1;Bottled Winterspring Water
 14156;3;Bottomless Bag
+254139;1;Bottomless Reagent Bag
 4810;2;Boulder Pads
 3424;1;Bouquet of Black Roses
 3423;1;Bouquet of White Roses
 2825;4;Bow of Searing Arrows
-2220;0;Box Shield
 22292;1;Box of Fresh Pies
 9541;1;Box of Goodies
 9539;1;Box of Rations
 9540;1;Box of Spells
 6827;1;Box of Supplies
 22291;1;Box of Woodcrafts
+2220;0;Box Shield
 16861;4;Bracers of Might
 23091;3;Bracers of Undead Cleansing
 23090;3;Bracers of Undead Slaying
@@ -888,20 +850,13 @@ GPS.ITENS_NOMES = [==[
 2235;2;Brackclaw
 3302;2;Brackwater Boots
 3303;1;Brackwater Bracers
-14700;1;Brackwater Chain Bindings
-14701;1;Brackwater Chain Cloak
-14702;1;Brackwater Chain Girdle
-14699;1;Brackwater Chain Greaves
-14703;2;Brackwater Chain Handgrips
-14704;2;Brackwater Chain Legguards
-14705;2;Brackwater Chain Shield
-14698;2;Brackwater Chain Surcoat
 4680;1;Brackwater Cloak
 3304;1;Brackwater Gauntlets
 4681;1;Brackwater Girdle
 3305;2;Brackwater Leggings
 3654;2;Brackwater Shield
 3306;2;Brackwater Vest
+282019;2;Braided Seer Stones
 1263;4;Brain Hacker
 12549;3;Braincage
 6440;3;Brainlash
@@ -911,10 +866,13 @@ GPS.ITENS_NOMES = [==[
 22759;3;Bramblewood Helm
 2203;2;Brashclaw's Chopper
 2204;2;Brashclaw's Skewer
+250602;1;Brass Knuckles
 720;3;Brawler Gloves
 140;1;Brawler's Boots
 6125;1;Brawler's Harness
 139;0;Brawler's Pants
+250080;1;Breakfast Omelette
+250601;4;Breastplate of Salvation
 7081;1;Breath of Wind
 10582;3;Briar Tredders
 2450;1;Briarthorn
@@ -961,6 +919,7 @@ GPS.ITENS_NOMES = [==[
 20749;1;Brilliant Wizard Oil
 1402;1;Brimstone
 4785;2;Brimstone Belt
+274971;1;Briny Seafood Stew
 4593;1;Bristle Whisker Catfish
 14573;2;Bristlebark Amice
 14567;2;Bristlebark Belt
@@ -1005,7 +964,6 @@ GPS.ITENS_NOMES = [==[
 4867;0;Broken Scorpid Leg
 20499;0;Broken Silithid Chitin
 4880;0;Broken Spear
-1222;0;Broken Tooth
 3769;0;Broken Wand
 20763;0;Broken Weapon
 6651;1;Broken Wine Bottle
@@ -1013,16 +971,17 @@ GPS.ITENS_NOMES = [==[
 2849;1;Bronze Axe
 2841;1;Bronze Bar
 7958;1;Bronze Battle Axe
+250603;1;Bronze Dory
 4382;1;Bronze Framework
 7957;1;Bronze Greatsword
-8502;2;Bronze Lotterybox
 2848;1;Bronze Mace
-3479;1;Bronze Scale Curiass
 2850;1;Bronze Shortsword
 4371;1;Bronze Tube
 7956;1;Bronze Warhammer
 3000;2;Brood Mother Carapace
-875;1;Brown Horse Summoning
+275620;3;Broodwatcher's Belt
+275619;3;Broodwatcher's Clenchers
+275621;3;Broodwatcher's Treaders
 4498;1;Brown Leather Satchel
 4343;1;Brown Linen Pants
 6238;2;Brown Linen Robe
@@ -1086,7 +1045,6 @@ GPS.ITENS_NOMES = [==[
 2962;2;Burnt Leather Breeches
 2964;1;Burnt Leather Gloves
 2961;2;Burnt Leather Vest
-3675;0;Burnt Out Torch
 6205;2;Burrowing Shovel
 556;0;Buzzard Beak
 3882;0;Buzzard Feather
@@ -1113,6 +1071,7 @@ GPS.ITENS_NOMES = [==[
 9764;2;Cadet Shield
 9765;2;Cadet Vest
 8179;1;Cadet's Bow
+249874;1;Calcified Smoothie
 3374;0;Calico Belt
 3375;0;Calico Bracers
 1497;0;Calico Cloak
@@ -1121,6 +1080,7 @@ GPS.ITENS_NOMES = [==[
 1495;0;Calico Shoes
 1501;0;Calico Tunic
 4825;2;Callous Axe
+286597;2;Calm Air Band
 7807;1;Candy Bar
 17344;1;Candy Cane
 3376;0;Canvas Belt
@@ -1158,8 +1118,10 @@ GPS.ITENS_NOMES = [==[
 8488;1;Cat Carrier (Silver Tabby)
 8489;1;Cat Carrier (White Kitten)
 5329;0;Cat Figurine
-10592;1;Catseye Elixir
+10592;1;Catseye Draught
 10501;2;Catseye Ultra Goggles
+250951;1;Caustic Smog Potion
+288930;4;Cauterizing Band
 3206;2;Cavalier Two-hander
 9510;3;Caverndeep Trudgers
 1822;0;Cedar Walking Stick
@@ -1176,7 +1138,8 @@ GPS.ITENS_NOMES = [==[
 16828;4;Cenarion Belt
 16830;4;Cenarion Bracers
 22251;2;Cenarion Herb Bag
-5748;2;Centaur Longbow
+269900;1;Centaur Banner Deployment Device
+274490;2;Centaur Hoofwarmers
 3653;2;Ceremonial Buckler
 4692;1;Ceremonial Cloak
 3311;1;Ceremonial Leather Ankleguards
@@ -1185,10 +1148,9 @@ GPS.ITENS_NOMES = [==[
 3314;2;Ceremonial Leather Gloves
 3313;2;Ceremonial Leather Harness
 3315;2;Ceremonial Leather Loincloth
+249409;1;Cerulean Dye
 11985;2;Cerulean Ring
-7426;2;Cerulean Ring
 12019;2;Cerulean Talisman
-7427;2;Cerulean Talisman
 847;1;Chainmail Armor
 1845;1;Chainmail Belt
 849;1;Chainmail Boots
@@ -1203,13 +1165,24 @@ GPS.ITENS_NOMES = [==[
 7542;2;Champion's Greaves
 7540;2;Champion's Helmet
 7539;2;Champion's Leggings
+250598;4;Champion's Legplates
 7543;2;Champion's Pauldrons
 7536;2;Champion's Wall Shield
 17050;3;Chan's Imperial Robes
 17055;3;Changuk Smasher
 4437;2;Channeler's Staff
+287017;3;Chaplain's Mitre
+250612;2;Charged Mithril Battleaxe
 5125;0;Charged Scale
 17968;3;Charged Scale of Onyxia
+252575;2;Charged Scorpid Belt
+252602;2;Charged Scorpid Boots
+252593;2;Charged Scorpid Bracers
+252596;2;Charged Scorpid Gauntlets
+252581;2;Charged Scorpid Helm
+252600;2;Charged Scorpid Leggings
+252583;2;Charged Scorpid Shoulders
+252598;2;Charged Scorpid Vest
 15479;2;Charger's Armor
 15472;1;Charger's Belt
 15474;1;Charger's Bindings
@@ -1221,6 +1194,7 @@ GPS.ITENS_NOMES = [==[
 2679;1;Charred Wolf Meat
 19222;1;Cheap Beer
 2778;0;Cheap Blunderbuss
+273636;1;Chef's Knife
 4600;1;Cherry Grog
 7729;3;Chesterfall Musket
 5362;0;Chew Toy
@@ -1243,7 +1217,7 @@ GPS.ITENS_NOMES = [==[
 9953;2;Chieftain's Headdress
 9954;2;Chieftain's Leggings
 9955;2;Chieftain's Shoulders
-12468;0;Chilton Wand
+284272;2;Chimaera Hide Legs
 21024;1;Chimaerok Tenderloin
 15423;1;Chimera Leather
 15073;2;Chimeric Boots
@@ -1256,8 +1230,8 @@ GPS.ITENS_NOMES = [==[
 4097;0;Chipped Gorilla Tooth
 15798;0;Chipped Ogre Teeth
 1813;0;Chipped Quarterstaff
-3168;0;Chipped Scale
 7808;1;Chocolate Square
+288926;4;Choker of the Fire Lord
 18509;4;Chromatic Cloak
 19157;4;Chromatic Gauntlets
 2615;1;Chromatic Robe
@@ -1283,15 +1257,23 @@ GPS.ITENS_NOMES = [==[
 14042;2;Cindercloth Vest
 5624;2;Circlet of the Order
 3864;2;Citrine
+286996;3;City Guard's Tarnished Blade
+282023;2;Clack's Claw
 5526;1;Clam Chowder
+250081;1;Clam Linguine
 5503;1;Clam Meat
 16971;1;Clamlette Surprise
+280308;1;Clanking Cord
 2912;3;Claw of the Shadowmancer
 11993;2;Clay Ring
 1198;1;Claymore
 4874;0;Clean Fishbones
 1851;1;Cleansing Water
 2029;1;Cleaver
+250332;1;Cleric's Elixir
+255717;1;Clever Poultice
+284040;2;Cliff Jumpers
+279270;4;Cloak of Earth and Sky
 14134;3;Cloak of Fire
 3475;4;Cloak of Flames
 4447;2;Cloak of Night
@@ -1299,9 +1281,45 @@ GPS.ITENS_NOMES = [==[
 18413;3;Cloak of Warding
 1280;2;Cloaked Hood
 14554;4;Cloudkeeper Legplates
+277001;1;Cloudy Gustwoven Belt
+277003;1;Cloudy Gustwoven Boots
+276999;1;Cloudy Gustwoven Bracers
+277000;1;Cloudy Gustwoven Gloves
+276998;1;Cloudy Gustwoven Harness
+277042;1;Cloudy Gustwoven Hood
+277043;1;Cloudy Gustwoven Spaulders
+277002;1;Cloudy Gustwoven Trousers
+276995;1;Cloudy Skyforged Chain
+276992;1;Cloudy Skyforged Chainmail
+276994;1;Cloudy Skyforged Gauntlets
+276997;1;Cloudy Skyforged Greaves
+277040;1;Cloudy Skyforged Helm
+276996;1;Cloudy Skyforged Legguards
+277041;1;Cloudy Skyforged Pauldrons
+276993;1;Cloudy Skyforged Wristguards
+277013;1;Cloudy Stormsewn Cord
+277046;1;Cloudy Stormsewn Cowl
+277011;1;Cloudy Stormsewn Cuffs
+277047;1;Cloudy Stormsewn Epaulets
+277012;1;Cloudy Stormsewn Handwraps
+277014;1;Cloudy Stormsewn Leggings
+277015;1;Cloudy Stormsewn Shoes
+277010;1;Cloudy Stormsewn Vest
+277005;1;Cloudy Windraveled Armguards
+277044;1;Cloudy Windraveled Cover
+277045;1;Cloudy Windraveled Drapes
+277009;1;Cloudy Windraveled Footwraps
+277004;1;Cloudy Windraveled Jerkin
+277006;1;Cloudy Windraveled Mitts
+277008;1;Cloudy Windraveled Pants
+277007;1;Cloudy Windraveled Strap
 13820;0;Clout Mace
 2130;1;Club
 21570;1;Cluster Launcher
+275625;3;Clutchlord's Grips
+275627;3;Clutchlord's Stompers
+275626;3;Clutchlord's Support
+286618;2;Clutchmother's Guards
 3857;1;Coal
 4364;1;Coarse Blasting Powder
 4365;1;Coarse Dynamite
@@ -1315,141 +1333,11 @@ GPS.ITENS_NOMES = [==[
 7730;3;Cobalt Crusher
 11984;2;Cobalt Ring
 10393;1;Cockroach
-8976;1;Codex of Abolish Disease
-8960;1;Codex of Cure Disease
 18357;3;Codex of Defense
-1095;1;Codex of Dispel Magic
-4282;1;Codex of Dispel Magic II
-4274;1;Codex of Divine Escape
-1109;1;Codex of Dominate
-8955;1;Codex of Fade
-8965;1;Codex of Fade II
-8975;1;Codex of Fade III
-8989;1;Codex of Fade IV
-9007;1;Codex of Fade V
-9029;1;Codex of Fade VI
 8964;1;Codex of Flash Heal
-8969;1;Codex of Flash Heal II
-8978;1;Codex of Flash Heal III
-8983;1;Codex of Flash Heal IV
-8999;1;Codex of Flash Heal V
-9010;1;Codex of Flash Heal VI
-9022;1;Codex of Flash Heal VII
-3118;1;Codex of Greater Heal
-9001;1;Codex of Greater Heal II
-9013;1;Codex of Greater Heal III
-9025;1;Codex of Greater Heal IV
 21284;3;Codex of Greater Heal V
-4273;1;Codex of Heal
-4268;1;Codex of Heal II
-4270;1;Codex of Heal III
-1648;1;Codex of Heal IV
-4272;1;Codex of Holy Protection
-8987;1;Codex of Holy Protection II
-9017;1;Codex of Holy Protection III
-1091;1;Codex of Holy Smite II
-1100;1;Codex of Holy Smite III
-3120;1;Codex of Holy Smite IV
-4271;1;Codex of Holy Smite V
-4284;1;Codex of Holy Smite VI
-9003;1;Codex of Holy Smite VII
-9016;1;Codex of Holy Smite VIII
-8954;1;Codex of Holy Word: Fortitude
-1112;1;Codex of Holy Word: Fortitude II
-3123;1;Codex of Holy Word: Fortitude III
-4285;1;Codex of Holy Word: Fortitude IV
-9004;1;Codex of Holy Word: Fortitude V
-9034;1;Codex of Holy Word: Fortitude VI
-3113;1;Codex of Holy Word: Shield
-3116;1;Codex of Holy Word: Shield II
-3122;1;Codex of Holy Word: Shield III
-4280;1;Codex of Holy Word: Shield IV
-9018;1;Codex of Holy Word: Shield IX
-3119;1;Codex of Holy Word: Shield V
-1651;1;Codex of Holy Word: Shield VI
-8995;1;Codex of Holy Word: Shield VII
-9006;1;Codex of Holy Word: Shield VIII
-9035;1;Codex of Holy Word: Shield X
-1086;1;Codex of Inner Fire
-4266;1;Codex of Inner Fire II
-3124;1;Codex of Inner Fire III
-8991;1;Codex of Inner Fire IV
-9009;1;Codex of Inner Fire V
-9033;1;Codex of Inner Fire VI
-1092;1;Codex of Lesser Heal II
-1102;1;Codex of Lesser Heal III
-3121;1;Codex of Levitate
-8968;1;Codex of Mana Burn
-8977;1;Codex of Mana Burn II
-8988;1;Codex of Mana Burn III
-9005;1;Codex of Mana Burn IV
-9021;1;Codex of Mana Burn V
-8958;1;Codex of Mind Blast
-8962;1;Codex of Mind Blast II
-8967;1;Codex of Mind Blast III
-8972;1;Codex of Mind Blast IV
-9027;1;Codex of Mind Blast IX
-8980;1;Codex of Mind Blast V
-8990;1;Codex of Mind Blast VI
-9002;1;Codex of Mind Blast VII
-9015;1;Codex of Mind Blast VIII
-8974;1;Codex of Mind Control
-8997;1;Codex of Mind Control II
-9024;1;Codex of Mind Control III
-4275;1;Codex of Mind Rot
-8963;1;Codex of Mind Soothe
-8981;1;Codex of Mind Soothe II
-9014;1;Codex of Mind Soothe III
-1085;1;Codex of Mind Vision
-8998;1;Codex of Mind Vision II
-1089;1;Codex of Nullify Disease
-4287;1;Codex of Nullify Disease II
-4269;1;Codex of Prayer of Healing
-4286;1;Codex of Prayer of Healing II
-9008;1;Codex of Prayer of Healing III
-9032;1;Codex of Prayer of Healing IV
 21287;3;Codex of Prayer of Healing V
-8961;1;Codex of Psychic Scream
-8971;1;Codex of Psychic Scream II
-8992;1;Codex of Psychic Scream III
-9020;1;Codex of Psychic Scream IV
-1093;1;Codex of Remove Curse
-4288;1;Codex of Remove Curse II
-1084;1;Codex of Renew
-1088;1;Codex of Renew II
-1108;1;Codex of Renew III
-3115;1;Codex of Renew IV
-9019;1;Codex of Renew IX
-1101;1;Codex of Renew V
-1105;1;Codex of Renew VI
-9000;1;Codex of Renew VII
-9012;1;Codex of Renew VIII
 21285;3;Codex of Renew X
-1090;1;Codex of Resurrection
-1657;1;Codex of Resurrection II
-8996;1;Codex of Resurrection III
-9026;1;Codex of Resurrection IV
-8966;1;Codex of Shackle Undead
-8986;1;Codex of Shackle Undead II
-9031;1;Codex of Shackle Undead III
-4281;1;Codex of Shadow Protection
-8993;1;Codex of Shadow Protection II
-9023;1;Codex of Shadow Protection III
-3114;1;Codex of Shadow Word: Befuddle
-4277;1;Codex of Shadow Word: Befuddle II
-4267;1;Codex of Shadow Word: Fumble
-4276;1;Codex of Shadow Word: Fumble II
-1087;1;Codex of Shadow Word: Pain
-1096;1;Codex of Shadow Word: Pain II
-1641;1;Codex of Shadow Word: Pain III
-1658;1;Codex of Shadow Word: Pain IV
-4279;1;Codex of Shadow Word: Pain V
-8994;1;Codex of Shadow Word: Pain VI
-9011;1;Codex of Shadow Word: Pain VII
-9028;1;Codex of Shadow Word: Pain VIII
-1111;1;Codex of Sleep
-1676;1;Codex of Sleep II
-4283;1;Codex of Sleep III
 17413;3;Codex: Prayer of Fortitude
 17414;3;Codex: Prayer of Fortitude II
 22393;3;Codex: Prayer of Shadow Protection
@@ -1462,6 +1350,7 @@ GPS.ITENS_NOMES = [==[
 15271;2;Colossal Great Axe
 4716;2;Combat Cloak
 4065;2;Combat Shield
+282550;2;Combat Tuning Wrench
 2877;3;Combatant Claymore
 5236;1;Combustible Wand
 8174;2;Comfortable Leather Hat
@@ -1477,9 +1366,12 @@ GPS.ITENS_NOMES = [==[
 3428;1;Common Gray Shirt
 16060;1;Common White Shirt
 1511;0;Commoner's Sword
+268415;1;Commonplace Herb Seeds
+260807;1;Compact Critter Carrier
 4391;1;Compact Harvest Reaper Kit
 4577;2;Compact Shotgun
 5264;1;Complimentary Beer Token
+287018;3;Compound Gloves
 18286;0;Condensed Mana Fragment
 1113;1;Conjured Bread
 22895;1;Conjured Cinnamon Roll
@@ -1507,7 +1399,7 @@ GPS.ITENS_NOMES = [==[
 15918;2;Conjurer's Sphere
 9844;2;Conjurer's Vest
 3208;2;Conk Hammer
-3790;1;Consecrated Relic Parchment
+286992;3;Construct's Grips
 2682;1;Cooked Crab Claw
 13927;1;Cooked Glossy Mightfish
 2845;1;Copper Axe
@@ -1528,7 +1420,6 @@ GPS.ITENS_NOMES = [==[
 4361;1;Copper Tube
 4767;2;Coppercloth Gloves
 11994;2;Coral Band
-5000;2;Coral Band
 3188;2;Coral Claymore
 16673;3;Cord of Elements
 18251;3;Core Armor Kit
@@ -1539,9 +1430,10 @@ GPS.ITENS_NOMES = [==[
 22527;1;Core of Elements
 19162;4;Corehound Belt
 16982;4;Corehound Boots
-18439;3;Corporal's Cloak
 15237;2;Corpse Harvester
 10574;3;Corpseshroud
+287003;3;Corroded Handguards
+282012;2;Corsepickers
 10095;2;Councillor's Boots
 10097;2;Councillor's Circlet
 10098;2;Councillor's Cloak
@@ -1554,12 +1446,12 @@ GPS.ITENS_NOMES = [==[
 10100;2;Councillor's Shoulders
 10104;2;Councillor's Tunic
 13009;3;Cow King's Hide
-5632;1;Cowardly Flight Potion
 2621;2;Cowl of Necromancy
 2673;1;Coyote Meat
 2684;1;Coyote Steak
 2683;1;Crab Cake
 4775;0;Cracked Bill
+285279;1;Cracked Blacksmith Hammer
 2212;0;Cracked Buckler
 3179;0;Cracked Dragon Molting
 4757;0;Cracked Egg Shells
@@ -1608,9 +1500,7 @@ GPS.ITENS_NOMES = [==[
 4303;2;Cranial Thumper
 2675;1;Crawler Claw
 2674;1;Crawler Meat
-2896;1;Creeping Anguish
 2895;1;Creeping Pain
-2927;1;Creeping Torment
 2522;1;Crescent Axe
 15235;2;Crescent Edge
 20416;1;Crest of Beckoning: Fire
@@ -1657,11 +1547,13 @@ GPS.ITENS_NOMES = [==[
 1780;0;Cross-stitched Sandals
 1785;0;Cross-stitched Shoulderpads
 1786;0;Cross-stitched Vest
+284065;2;Crown of Maldazzar
 1412;0;Crude Bastard Sword
 1512;0;Crude Battle Axe
 5427;0;Crude Pocket Watch
 4405;1;Crude Scope
 3111;1;Crude Throwing Axe
+247883;1;Crude Wax Effigy
 4100;0;Crumpled Note
 19306;1;Crunchy Frog
 15287;2;Crusader Bow
@@ -1682,8 +1574,6 @@ GPS.ITENS_NOMES = [==[
 22525;1;Crypt Fiend Parts
 2013;2;Cryptbone Staff
 1703;1;Crystal Basilisk Spine
-23683;1;Crystal Flake Throat Lozenge
-23684;1;Crystal Infused Bandage
 20722;3;Crystal Slugthrower
 20696;3;Crystal Spiked Maul
 5003;2;Crystal Starfire Medallion
@@ -1705,6 +1595,7 @@ GPS.ITENS_NOMES = [==[
 2145;1;Cuirboulli Gloves
 2146;1;Cuirboulli Pants
 2141;1;Cuirboulli Vest
+284104;2;Cultist's Cuffs
 4599;1;Cured Ham Steak
 4236;1;Cured Heavy Hide
 236;1;Cured Leather Armor
@@ -1736,10 +1627,6 @@ GPS.ITENS_NOMES = [==[
 15137;2;Cutthroat's Mitts
 15139;2;Cutthroat's Pants
 15130;2;Cutthroat's Vest
-21194;3;D'Sak's Big Sack
-21193;3;D'Sak's Sack
-21195;3;D'Sak's Sacktastic
-21313;3;D'Sak's Small bag
 922;1;Dacian Falx
 414;1;Dalaran Sharp
 5110;1;Dalaran Wizard's Robe
@@ -1766,7 +1653,6 @@ GPS.ITENS_NOMES = [==[
 17013;4;Dark Iron Leggings
 11606;2;Dark Iron Mail
 11370;1;Dark Iron Ore
-11099;1;Dark Iron Ore
 11608;3;Dark Iron Pulverizer
 17015;3;Dark Iron Reaver
 18945;1;Dark Iron Residue
@@ -1793,6 +1679,7 @@ GPS.ITENS_NOMES = [==[
 14240;2;Darkmist Bands
 14238;2;Darkmist Boots
 14239;2;Darkmist Cape
+285102;2;Darkmist Dirk
 14245;2;Darkmist Girdle
 14241;2;Darkmist Handguards
 14243;2;Darkmist Mantle
@@ -1800,7 +1687,6 @@ GPS.ITENS_NOMES = [==[
 14242;2;Darkmist Pants
 14246;2;Darkmist Wizard Hat
 14244;2;Darkmist Wraps
-19294;1;Darkmoon Boquet
 19223;1;Darkmoon Dog
 19295;1;Darkmoon Flower
 19221;1;Darkmoon Special Reserve
@@ -1820,9 +1706,9 @@ GPS.ITENS_NOMES = [==[
 22133;1;Darnassus Gift Collection
 21030;1;Darnassus Kimchi Pie
 22290;1;Darnassus Pledge Collection
+252483;4;Dawn Armor
 19052;3;Dawn Treaders
 12774;3;Dawn's Edge
-4033;1;Dawn's Glow
 12625;3;Dawnbringer Shoulders
 869;4;Dazzling Longsword
 7944;2;Dazzling Mithril Rapier
@@ -1843,10 +1729,14 @@ GPS.ITENS_NOMES = [==[
 1927;2;Deadmines Cleaver
 13025;3;Deadwood Sledge
 13049;3;Deanship Claymore
-5172;1;Death Capsule
+286981;3;Death Bindings
+284199;2;Death Howl's Guise
+248822;1;Death Lotus
 15273;2;Death Striker
 10581;3;Death's Head Vestment
 10628;3;Deathblow
+286999;3;Deathcrawler's Chest
+282049;2;Deathmaw's Guise
 5173;1;Deathweed
 3740;2;Decapitating Sword
 5107;1;Deckhand's Shirt
@@ -1860,6 +1750,7 @@ GPS.ITENS_NOMES = [==[
 20679;1;Decoded Twilight Text
 3674;0;Decomposed Boot
 11943;0;Deed to Thandol Span
+286998;3;Deep Flora Bindings
 19225;1;Deep Fried Candybar
 8953;1;Deep Fried Plantains
 10506;2;Deepdive Helmet
@@ -1877,6 +1768,9 @@ GPS.ITENS_NOMES = [==[
 6572;2;Defender Shield
 6579;1;Defender Spaulders
 6580;2;Defender Tunic
+287020;3;Defias Enforcer's Chest
+287019;3;Defias Enforcer's Mask
+287021;3;Defias Enforcer's Prowlers
 1077;2;Defias Mage Ring
 1928;2;Defias Mage Staff
 1925;2;Defias Rapier
@@ -1892,11 +1786,18 @@ GPS.ITENS_NOMES = [==[
 15246;2;Demon Blade
 12628;3;Demon Forged Breastplate
 10366;2;Demon Guard
-3536;1;Demon Hunter Blindfold
+287035;3;Demon Worshipper's Necklace
 15240;2;Demon's Claw
+273943;4;Demonheart Boots
+273941;4;Demonheart Gloves
+273940;4;Demonheart Leggings
+273942;4;Demonheart Spaulders
 12058;2;Demonic Bone Ring
 16583;1;Demonic Figurine
+248821;1;Demonsage
 13044;3;Demonslayer
+284708;2;Demonstrike Emblem
+287032;3;Den Champion's Binding
 15992;1;Dense Blasting Powder
 18641;1;Dense Dynamite
 12644;1;Dense Grinding Stone
@@ -1908,12 +1809,9 @@ GPS.ITENS_NOMES = [==[
 1166;1;Dented Buckler
 17183;1;Dented Buckler
 6351;1;Dented Crate
+279263;4;Depleted Thorium Sabatons
 4095;1;Deprecate Snare Kit
-3031;1;Depricated Razor Arrow
-2514;1;Depricated Sharp Arrow
-3029;1;Depricated Whipwood Arrow
-901;1;Deptecated White Stallion Summoning (Mount)
-13330;1;Dereks Radish Bag
+286997;3;Depth-Risen Leggings
 6600;2;Dervish Belt
 6601;2;Dervish Boots
 6602;2;Dervish Bracers
@@ -1921,14 +1819,12 @@ GPS.ITENS_NOMES = [==[
 6604;2;Dervish Cape
 6605;2;Dervish Gloves
 6607;2;Dervish Leggings
-6606;1;Dervish Mantle
 7415;2;Dervish Spaulders
 6603;2;Dervish Tunic
 12043;2;Desert Choker
 12013;2;Desert Ring
 2241;2;Desperado Cape
 647;4;Destiny
-4574;1;Destroy Me
 6522;1;Deviate Fish
 6470;1;Deviate Scale
 6468;3;Deviate Scale Belt
@@ -1941,6 +1837,7 @@ GPS.ITENS_NOMES = [==[
 16697;3;Devout Bracers
 16692;3;Devout Gloves
 2194;3;Diamond Hammer
+284848;2;Diamond Studded Belt
 15227;2;Diamond-Tip Bludgeon
 23578;1;Diet McWeaksauce
 5478;1;Dig Rat Stew
@@ -1948,6 +1845,8 @@ GPS.ITENS_NOMES = [==[
 6182;1;Dim Torch
 15219;2;Dimensional Blade
 18984;2;Dimensional Ripper - Everlook
+260823;1;Dimensional Transporter - Mt. Hyjal
+287040;3;Dinosaur Hide Belt
 8186;2;Dire Wand
 893;0;Dire Wolf Fang
 13075;3;Direwing Legguards
@@ -1973,9 +1872,13 @@ GPS.ITENS_NOMES = [==[
 6266;2;Disciple's Vest
 4814;0;Discolored Fang
 4596;1;Discolored Healing Potion
+247240;1;Discolored Healing Potion
 3164;1;Discolored Worg Heart
 4388;1;Discombobulator Ray
 20769;1;Disgusting Oozeling
+250952;1;Disorienting Smog Potion
+284043;2;Dissolved Link Legguards
+246948;1;Distilled Firewater
 15258;2;Divine Warblade
 15274;2;Diviner Long Staff
 12778;1;Document Chest
@@ -2005,11 +1908,12 @@ GPS.ITENS_NOMES = [==[
 3815;0;Double Mail Vest
 2098;3;Double-barreled Shotgun
 2499;1;Double-bladed Axe
-3811;0;Double-stitched Cloak
+3811;0;Double-Stitched Cloak
 2613;1;Double-stitched Robes
 4314;1;Double-stitched Woolen Shoulders
 15282;2;Dragon Finger
 12217;1;Dragonbreath Chili
+250953;1;Dragonfire Potion
 1955;2;Dragonmaw Chain Boots
 753;2;Dragonmaw Shortsword
 12057;2;Dragonscale Band
@@ -2018,11 +1922,17 @@ GPS.ITENS_NOMES = [==[
 1677;2;Drake-scale Vest
 13133;3;Drakesfire Epaulets
 12999;3;Drakewing Bands
+9154;1;Draught of Detect Undead
+9197;1;Draught of Dream Vision
 4088;2;Dreadblade
 16702;3;Dreadmist Belt
 16703;3;Dreadmist Bracers
 16705;3;Dreadmist Wraps
+282021;2;Dreadscorn's Spaulders
+284070;2;Dreadwhisper's Touch
 11176;1;Dream Dust
+279513;4;Dream's Divide
+249234;2;Dreambough Wand
 4829;2;Dreamer's Belt
 13463;1;Dreamfoil
 12190;1;Dreamless Sleep Potion
@@ -2050,20 +1960,6 @@ GPS.ITENS_NOMES = [==[
 537;0;Dull Frenzy Scale
 1201;1;Dull Heater Shield
 4779;0;Dull Kodo Tooth
-20386;1;Dummy Mask
-14390;1;Durability Belt
-14384;1;Durability Boots
-14394;1;Durability Bow
-14383;1;Durability Bracers
-14382;1;Durability Chestpiece
-14385;1;Durability Cloak
-14387;1;Durability Gloves
-14386;1;Durability Hat
-14388;1;Durability Leggings
-14393;1;Durability Shield
-14389;3;Durability Shoulderpads
-14392;1;Durability Staff
-14391;1;Durability Sword
 10404;2;Durable Belt
 9820;2;Durable Boots
 9821;2;Durable Bracers
@@ -2096,22 +1992,37 @@ GPS.ITENS_NOMES = [==[
 4290;2;Dust Bowl
 2928;1;Dust of Decay
 8924;1;Dust of Deterioration
-2016;2;Dusty Chain Armor
 2099;4;Dwarven Hand Cannon
 2073;2;Dwarven Hatchet
 22173;1;Dwarven Homebrew
 2072;2;Dwarven Magestaff
 422;1;Dwarven Mild
+269502;2;Dwarven Plate
 4591;0;Eagle Eye
 13023;3;Eaglehorn Long Bow
 9402;3;Earthborn Kilt
 7352;2;Earthen Leather Shoulders
+253999;1;Earthen Leggings
 9381;3;Earthen Rod
 7061;2;Earthen Silk Belt
+254019;2;Earthen Silk Cuffs
+254017;1;Earthen Silk Gloves
+254015;1;Earthen Silk Hood
+254033;2;Earthen Silk Shoulders
+254013;1;Earthen Silk Slippers
 7051;2;Earthen Vest
+254093;2;Earthenweave Boots
+254077;2;Earthenweave Cord
+254137;2;Earthenweave Crown
+254131;2;Earthenweave Cuffs
+254075;2;Earthenweave Gloves
+254125;2;Earthenweave Leggings
+254119;2;Earthenweave Mantle
+254121;2;Earthenweave Vest
 16838;4;Earthfury Belt
 16840;4;Earthfury Bracers
 2449;1;Earthroot
+288900;4;Earthshaker
 7809;1;Easter Dress
 19170;4;Ebon Hand
 8196;2;Ebon Scimitar
@@ -2152,6 +2063,8 @@ GPS.ITENS_NOMES = [==[
 7369;2;Elder's Robe
 7370;2;Elder's Sash
 13305;1;Elders' Square Postbox Key
+279254;4;Elderwild Pants
+279252;4;Elderwild Waistcord
 10216;2;Elegant Belt
 10211;2;Elegant Boots
 10213;2;Elegant Bracers
@@ -2181,37 +2094,52 @@ GPS.ITENS_NOMES = [==[
 4835;2;Elite Shoulders
 8949;1;Elixir of Agility
 13453;1;Elixir of Brute Force
+250328;1;Elixir of Cunning
 3389;1;Elixir of Defense
-9224;1;Elixir of Demonslaying
+8951;1;Elixir of Defense
 9233;1;Elixir of Detect Demon
 3828;1;Elixir of Detect Lesser Invisibility
-9154;1;Elixir of Detect Undead
-9197;1;Elixir of Dream Vision
+250350;1;Elixir of Ferocity
 6373;1;Elixir of Firepower
-3825;1;Elixir of Fortitude
+250334;1;Elixir of Fortitude
 17708;1;Elixir of Frost Power
 6662;1;Elixir of Giant Growth
-9206;1;Elixir of Giants
 9187;1;Elixir of Greater Agility
-8951;1;Elixir of Greater Defense
 21546;1;Elixir of Greater Firepower
+250335;1;Elixir of Greater Fortitude
 9179;1;Elixir of Greater Intellect
+250347;1;Elixir of Greater Spirit
+9206;1;Elixir of Greater Strength
 18294;1;Elixir of Greater Water Breathing
+250354;1;Elixir of Intellect
 3390;1;Elixir of Lesser Agility
+3825;1;Elixir of Lesser Fortitude
+250353;1;Elixir of Lesser Intellect
+250345;1;Elixir of Lesser Spirit
 2454;1;Elixir of Lion's Strength
 2457;1;Elixir of Minor Agility
 5997;1;Elixir of Minor Defense
+247755;1;Elixir of Minor Force
 2458;1;Elixir of Minor Fortitude
+250344;1;Elixir of Minor Spirit
+250343;1;Elixir of Nature Power
 3391;1;Elixir of Ogre's Strength
 3386;1;Elixir of Poison Resistance
+250338;1;Elixir of Sages
 9264;1;Elixir of Shadow Power
+250346;1;Elixir of Spirit
+250349;1;Elixir of Strength
 13445;1;Elixir of Superior Defense
-2460;1;Elixir of Tongues (NYI)
+250351;1;Elixir of the Grizzly
+13452;1;Elixir of the Mongoose
+250337;1;Elixir of the Owl
+250329;1;Elixir of the Phalanx
+13447;1;Elixir of the Sages
+250348;1;Elixir of the Whale
 5996;1;Elixir of Water Breathing
 8827;1;Elixir of Water Walking
+250336;1;Elixir of Wicked Regeneration
 3383;1;Elixir of Wisdom
-13452;1;Elixir of the Mongoose
-13447;1;Elixir of the Sages
 14465;2;Elunarian Belt
 14458;2;Elunarian Boots
 14459;2;Elunarian Cloak
@@ -2225,8 +2153,8 @@ GPS.ITENS_NOMES = [==[
 14456;2;Elunarian Vest
 21536;1;Elune Stone
 21713;1;Elune's Candle
-3043;2;Elven Arrow
 13125;3;Elven Chain Boots
+269501;2;Elven Chain Wristguards
 2564;3;Elven Spirit Claws
 5215;2;Ember Wand
 14236;2;Embersilk Boots
@@ -2281,12 +2209,10 @@ GPS.ITENS_NOMES = [==[
 10276;2;Emerald Sabatons
 10365;2;Emerald Shield
 10282;2;Emerald Vambraces
+260806;1;Emergency Field Cloak
 4558;0;Empty Barrel
 8430;0;Empty Dew Gland
 21174;1;Empty Festive Mug
-21173;1;Empty Festive Mug
-21169;1;Empty Festive Mug
-21172;1;Empty Festive Mugg
 5431;0;Empty Hip Flask
 5223;1;Empty Mana Gem
 5227;1;Empty Mana Jewel
@@ -2301,7 +2227,6 @@ GPS.ITENS_NOMES = [==[
 13119;3;Enchanted Kodo Bracers
 12810;1;Enchanted Leather
 22246;2;Enchanted Mageweave Pouch
-6374;1;Enchanted Powder
 22248;2;Enchanted Runecloth Bag
 12655;1;Enchanted Thorium Bar
 12618;3;Enchanted Thorium Breastplate
@@ -2309,6 +2234,7 @@ GPS.ITENS_NOMES = [==[
 12619;3;Enchanted Thorium Leggings
 4791;1;Enchanted Water
 4322;2;Enchanter's Cowl
+287025;3;Enchantresses' Spire
 14761;2;Enduring Belt
 14762;2;Enduring Boots
 14759;2;Enduring Bracers
@@ -2322,9 +2248,6 @@ GPS.ITENS_NOMES = [==[
 15990;2;Enduring Shield
 9397;3;Energy Cloak
 10647;1;Engineer's Ink
-11199;1;Engineer's Shield 1
-11200;1;Engineer's Shield 2
-11201;1;Engineer's Shield 3
 1659;2;Engineering Gloves
 10234;2;Engraved Boots
 10229;2;Engraved Bracers
@@ -2339,9 +2262,11 @@ GPS.ITENS_NOMES = [==[
 13145;3;Enormous Ogre Belt
 13724;1;Enriched Manna Biscuit
 7551;2;Entwined Opaline Talisman
+287026;3;Escape Plan
 2024;1;Espadon
 8923;1;Essence of Agony
 7082;2;Essence of Air
+273129;1;Essence of Anarchy
 7076;2;Essence of Earth
 7078;2;Essence of Fire
 2930;1;Essence of Pain
@@ -2358,7 +2283,9 @@ GPS.ITENS_NOMES = [==[
 14334;2;Eternal Sarong
 14335;2;Eternal Spaulders
 14336;2;Eternal Wraps
+279255;4;Eternity Pauldrons
 5760;2;Eternium Lockbox
+279262;4;Evergreen Shield
 18287;1;Evermurky
 11404;1;Evil Bat Eye
 2567;3;Evocator's Blade
@@ -2371,6 +2298,7 @@ GPS.ITENS_NOMES = [==[
 14980;2;Exalted Legplates
 14978;2;Exalted Sabatons
 14982;2;Exalted Shield
+287068;3;Excavated Dagger
 9386;3;Excavator's Brand
 13018;3;Executioner's Cleaver
 8444;1;Executioner's Key
@@ -2381,7 +2309,6 @@ GPS.ITENS_NOMES = [==[
 16083;1;Expert Fishing - The Bass and You
 9375;3;Expert Goldminer's Helmet
 3465;2;Exploding Shot
-10579;3;Explosive Arrow
 1178;1;Explosive Rocket
 4384;1;Explosive Sheep
 5105;1;Explosive Shell
@@ -2391,18 +2318,29 @@ GPS.ITENS_NOMES = [==[
 5266;3;Eye of Adaegus
 3075;4;Eye of Flame
 9480;3;Eyegouger
+260821;2;EZ and SAF Field Transporter: Mt. Hyjal
+260802;1;EZ-Thro Bronze Mortar
+260795;1;EZ-Thro Copper Bomb XL
+260817;1;EZ-Thro Dark Bomb
 6714;1;Ez-Thro Dynamite
 18588;1;Ez-Thro Dynamite II
+260819;2;EZ-Thro Field Transporter: Gadgetzan
+260801;1;EZ-Thro Fireproof Fuse
+260803;1;EZ-Thro Grenade
+260829;2;EZ-Thro Magnetic Displacer
+260818;1;EZ-Thro Mana Bomb
+260815;1;EZ-Thro Shell
+260816;1;EZ-Thro Thorium Grenade
+260808;1;EZ-Thro Tru-Trigger
+260794;1;EZ-Thro Wrap
+13364;0;Ezra Grimm's Advertisement
+13307;1;Ezra Grimm's Postbox Key
 1483;3;Face Smasher
 3818;1;Fadeleaf
 7549;2;Fairy's Embrace
 17195;1;Fake Mistletoe
 2528;1;Falchion
 7552;2;Falcon's Hook
-13843;1;Fall/Winter Afternoon
-13844;1;Fall/Winter Evening
-13842;1;Fall/Winter Morning
-13845;1;Fall/Winter Night
 11941;0;False Documents
 3724;0;Familiar Claw
 3723;0;Familiar Fang
@@ -2411,21 +2349,23 @@ GPS.ITENS_NOMES = [==[
 3335;1;Farmer's Broom
 3334;1;Farmer's Shovel
 11937;1;Fat Sack of Coins
-4190;1;Feathered Armor
+284285;2;Feardred's Gauntlets
 3464;2;Feathered Arrow
-4195;1;Feathered Boots
-4194;1;Feathered Bracers
 8349;3;Feathered Breastplate
 5971;2;Feathered Cape
 3011;2;Feathered Headdress
-4196;3;Feathered Mantle
 13113;3;Feathermoon Headdress
 11417;0;Feathery Wing
 2777;0;Feeble Shortbow
 1413;0;Feeble Sword
 1121;3;Feet of the Lynx
+279269;4;Fel Cape
+248819;1;Fel Crystal
 21939;1;Fel Elemental Rod
+248824;1;Fel Hide
+248825;1;Fel Leather
 932;1;Fel Steed Saddlebags
+279271;1;Felblood Soul Bag
 14256;1;Felcloth
 21341;3;Felcloth Bag
 14108;2;Felcloth Boots
@@ -2452,9 +2392,8 @@ GPS.ITENS_NOMES = [==[
 21154;1;Festival Dress
 21747;1;Festival Firecracker
 13304;1;Festival Lane Postbox Key
-21542;1;Festival Suit
 20908;1;Festival of Nian Firework
-20905;1;Festival of Nian Firework
+21542;1;Festival Suit
 9286;2;Field Plate Armor
 9289;2;Field Plate Boots
 9287;2;Field Plate Gauntlets
@@ -2477,7 +2416,6 @@ GPS.ITENS_NOMES = [==[
 15212;2;Fighter Broadsword
 13930;1;Filet of Redgill
 21171;1;Filled Festive Mug
-21170;1;Filled Festive Mug
 5476;1;Fillet of Frenzy
 3927;1;Fine Aged Cheddar
 4246;1;Fine Leather Belt
@@ -2487,7 +2425,6 @@ GPS.ITENS_NOMES = [==[
 5958;2;Fine Leather Pants
 4243;2;Fine Leather Tunic
 15808;1;Fine Light Crossbow
-2952;2;Fine Light Hide Jerkin
 11304;2;Fine Longbow
 13816;0;Fine Longsword
 5119;0;Fine Loose Hair
@@ -2499,15 +2436,15 @@ GPS.ITENS_NOMES = [==[
 2321;1;Fine Thread
 1351;2;Fingerbone Bracers
 6202;1;Fingerless Gloves
-12686;3;Finkle's Skinner
 10500;2;Fire Goggles
 6371;1;Fire Oil
 6049;1;Fire Protection Potion
-997;1;Fire Sword of Crippling
 5069;2;Fire Wand
 12979;3;Firebane Cloak
+286569;2;Firebird Leggings
 4625;1;Firebloom
 6359;1;Firefin Snapper
+282568;2;Fireflare Handwraps
 13129;3;Firemane Leggings
 4836;2;Fireproof Orb
 8184;2;Firestarter
@@ -2518,8 +2455,8 @@ GPS.ITENS_NOMES = [==[
 5361;0;Fishbone Toothpick
 2763;0;Fisherman Knife
 6256;1;Fishing Pole
-6255;2;Fishing Pole (JEFFTEST)
 19978;1;Fishing Tournament!
+281891;2;Fishscale Hauberk
 5066;1;Fissure Plant
 878;0;Fist-sized Spinneret
 19233;3;Five of Beasts
@@ -2527,12 +2464,15 @@ GPS.ITENS_NOMES = [==[
 19281;3;Five of Portals
 19262;3;Five of Warlords
 19299;1;Fizzy Faire Drink
-2594;1;Flagon of Mead
+2594;1;Flagon of Dwarven Honeymead
 925;1;Flail
 2521;1;Flamberge
 4376;1;Flame Deflector
+282080;2;Flame Seared Signet
+284667;3;Flame Seared Sword
 9483;3;Flaming Incinerator
 766;1;Flanged Mace
+250069;1;Flank au Poivre
 16979;4;Flarecore Gloves
 19165;4;Flarecore Leggings
 16980;4;Flarecore Mantle
@@ -2545,9 +2485,13 @@ GPS.ITENS_NOMES = [==[
 13513;1;Flask of Chromatic Resistance
 13511;1;Flask of Distilled Wisdom
 8151;1;Flask of Mojo
+274273;1;Flask of Natural Accuracy
+274274;1;Flask of Natural Aggression
+274275;1;Flask of Natural Precision
+274276;1;Flask of Natural Swiftness
 814;1;Flask of Oil
 13506;1;Flask of Petrification
-2593;1;Flask of Port
+2593;1;Flask of Stormwind Tawny
 13512;1;Flask of Supreme Power
 13510;1;Flask of the Titans
 16007;3;Flawless Arcanite Rifle
@@ -2556,6 +2500,7 @@ GPS.ITENS_NOMES = [==[
 4445;2;Flesh Carver
 7307;1;Flesh Eating Worm
 3336;2;Flesh Piercer
+282004;2;Flesheater's Scales
 7348;2;Fletcher's Gloves
 2649;0;Flimsy Chain Belt
 2650;0;Flimsy Chain Boots
@@ -2575,6 +2520,10 @@ GPS.ITENS_NOMES = [==[
 47;1;Footpad's Shoes
 20009;1;For the Light!
 18168;4;Force Reactive Disk
+252453;1;Forceful Heavy Armor Kit
+252437;1;Forceful Medium Armor Kit
+252488;1;Forceful Rugged Armor Kit
+252463;1;Forceful Thick Armor Kit
 10554;2;Foreman Pants
 10553;2;Foreman Vest
 2168;2;Foreman's Boots
@@ -2582,6 +2531,7 @@ GPS.ITENS_NOMES = [==[
 2166;2;Foreman's Leggings
 6383;2;Forest Buckler
 4710;2;Forest Cloak
+279260;4;Forest Defender's Axe
 12011;2;Forest Hoop
 6382;2;Forest Leather Belt
 3057;2;Forest Leather Boots
@@ -2609,34 +2559,55 @@ GPS.ITENS_NOMES = [==[
 15637;2;Formidable Legguards
 15630;2;Formidable Sabatons
 15638;2;Formidable Shoulder Pads
+249537;1;Formula: Brilliant Wand
+249521;1;Formula: Dormant Heart of the Mountain
+249512;1;Formula: Dreambough Wand
+249507;1;Formula: Dreamstaff
+249511;1;Formula: Enchant 2H Weapon - Lesser Agility
 6349;1;Formula: Enchant 2H Weapon - Lesser Intellect
 11038;2;Formula: Enchant 2H Weapon - Lesser Spirit
+249513;1;Formula: Enchant 2H Weapon - Lesser Strength
 16249;2;Formula: Enchant 2H Weapon - Major Intellect
 16255;2;Formula: Enchant 2H Weapon - Major Spirit
+249526;1;Formula: Enchant 2H Weapon - Mighty Healing Power
+249525;1;Formula: Enchant 2H Weapon - Mighty Spell Power
+274394;1;Formula: Enchant 2H Weapon - Spellblasting
+249523;1;Formula: Enchant 2H Weapon - Strength
 16247;2;Formula: Enchant 2H Weapon - Superior Impact
 16245;2;Formula: Enchant Boots - Greater Agility
 16215;2;Formula: Enchant Boots - Greater Stamina
 11167;2;Formula: Enchant Boots - Lesser Spirit
 6377;2;Formula: Enchant Boots - Minor Agility
-6376;2;Formula: Enchant Boots - Minor Stamina
 16220;2;Formula: Enchant Boots - Spirit
+249488;1;Formula: Enchant Bracer - Agility
 11223;2;Formula: Enchant Bracer - Deflection
+249514;1;Formula: Enchant Bracer - Greater Agility
 16214;2;Formula: Enchant Bracer - Greater Intellect
+274401;1;Formula: Enchant Bracer - Greater Spellpower
 11204;2;Formula: Enchant Bracer - Greater Spirit
 11225;2;Formula: Enchant Bracer - Greater Stamina
+249486;1;Formula: Enchant Bracer - Lesser Agility
 11163;2;Formula: Enchant Bracer - Lesser Deflection
+249489;1;Formula: Enchant Bracer - Lesser Healing Power
 6375;2;Formula: Enchant Bracer - Lesser Spirit
 11101;2;Formula: Enchant Bracer - Lesser Strength
+249475;1;Formula: Enchant Bracer - Minor Healing Power
+249474;1;Formula: Enchant Bracer - Minor Intellect
 6344;2;Formula: Enchant Bracer - Minor Spirit
 6347;2;Formula: Enchant Bracer - Minor Strength
+249524;1;Formula: Enchant Bracer - Superior Agility
+249539;1;Formula: Enchant Bracer - Superior Deflection
+249538;1;Formula: Enchant Bracer - Superior Intellect
 16218;2;Formula: Enchant Bracer - Superior Spirit
 16251;2;Formula: Enchant Bracer - Superior Stamina
 16246;2;Formula: Enchant Bracer - Superior Strength
+249510;1;Formula: Enchant Chest - Absorption
 16253;2;Formula: Enchant Chest - Greater Stats
-6346;2;Formula: Enchant Chest - Lesser Mana
-16221;1;Formula: Enchant Chest - Major Health
-16242;2;Formula: Enchant Chest - Major Mana
+6346;2;Formula: Enchant Chest - Lesser Intellect
+16242;2;Formula: Enchant Chest - Major Intellect
+16221;1;Formula: Enchant Chest - Major Stamina
 6342;2;Formula: Enchant Chest - Minor Mana
+274399;1;Formula: Enchant Cloak - Agility
 16216;2;Formula: Enchant Cloak - Greater Resistance
 11206;2;Formula: Enchant Cloak - Lesser Agility
 11098;2;Formula: Enchant Cloak - Lesser Shadow Resistance
@@ -2644,13 +2615,24 @@ GPS.ITENS_NOMES = [==[
 16224;1;Formula: Enchant Cloak - Superior Defense
 11205;2;Formula: Enchant Gloves - Advanced Herbalism
 11203;2;Formula: Enchant Gloves - Advanced Mining
+249516;1;Formula: Enchant Gloves - Advanced Skinning
+249534;1;Formula: Enchant Gloves - Arcane Power
 11152;2;Formula: Enchant Gloves - Fishing
 16219;2;Formula: Enchant Gloves - Greater Agility
 16244;2;Formula: Enchant Gloves - Greater Strength
 11151;2;Formula: Enchant Gloves - Herbalism
+249536;1;Formula: Enchant Gloves - Holy Power
 11150;2;Formula: Enchant Gloves - Mining
+249535;1;Formula: Enchant Gloves - Natural Power
 11226;2;Formula: Enchant Gloves - Riding Skill
 11166;2;Formula: Enchant Gloves - Skinning
+274398;1;Formula: Enchant Gloves - Superior Strength
+249504;1;Formula: Enchant Necklace - Agility
+249505;1;Formula: Enchant Necklace - Deflection
+249503;1;Formula: Enchant Necklace - Healing Power
+249502;1;Formula: Enchant Necklace - Spell Power
+249496;1;Formula: Enchant Necklace - Strength
+274393;1;Formula: Enchant Off-Hand - Wisdom
 11224;2;Formula: Enchant Shield - Frost Resistance
 11168;2;Formula: Enchant Shield - Lesser Block
 11081;2;Formula: Enchant Shield - Lesser Protection
@@ -2660,25 +2642,52 @@ GPS.ITENS_NOMES = [==[
 11208;2;Formula: Enchant Weapon - Demonslaying
 11207;2;Formula: Enchant Weapon - Fiery Weapon
 16223;2;Formula: Enchant Weapon - Icy Chill
+249479;1;Formula: Enchant Weapon - Insight
 11164;2;Formula: Enchant Weapon - Lesser Beastslayer
 11165;2;Formula: Enchant Weapon - Lesser Elemental Slayer
 16254;3;Formula: Enchant Weapon - Lifestealing
 6348;2;Formula: Enchant Weapon - Minor Beastslayer
+249480;1;Formula: Enchant Weapon - Recovery
+249481;1;Formula: Enchant Weapon - Revelation
 16250;2;Formula: Enchant Weapon - Superior Striking
-16248;2;Formula: Enchant Weapon - Unholy
+16248;2;Formula: Enchant Weapon - Unholy Weapon
 17725;2;Formula: Enchant Weapon - Winter's Might
+249519;1;Formula: Frozen Heart of the Mountain
+249482;1;Formula: Glimmering Staff
+249522;1;Formula: Greater Eternal Wand
+279299;1;Formula: Idol of Swiftness
+249529;1;Formula: Idol of the Dream
+279300;1;Formula: Idol of the Ursine Twins
 6222;2;Formula: Imbue Chest - Minor Spirit
 6343;2;Formula: Imbue Chest - Spirit
-6345;2;Formula: Imbue Cloak - Protection
+249515;1;Formula: Lesser Eternal Wand
 20754;1;Formula: Lesser Mana Oil
 20753;1;Formula: Lesser Wizard Oil
+249530;1;Formula: Libram of Holy Alacrity
+279297;1;Formula: Libram of Infusion
+249494;1;Formula: Libram of Invocation
 20752;1;Formula: Minor Mana Oil
 20758;1;Formula: Minor Wizard Oil
-8547;2;Formula: Powerful Smelling Salts 
+249520;1;Formula: Molten Heart of the Mountain
+249476;1;Formula: Mystic Mushroom
+249484;1;Formula: Orb of Mystic Insight
+249485;1;Formula: Orb of Souls
+249478;1;Formula: Polished Driftwood Icon
+249506;1;Formula: Radiant Staff
 16243;1;Formula: Runed Arcanite Rod
 11813;2;Formula: Smoking Heart of the Mountain
+249483;1;Formula: Soulstaff
+279296;1;Formula: Steadfast Libram
+249493;1;Formula: Talons of Wrath
+249477;1;Formula: Tenets of the Silver Hand
+279295;1;Formula: Torch of Light
+249495;1;Formula: Totem of Ancestral Protection
+249532;1;Formula: Totem of Thunder
+279298;1;Formula: Totem of Urgency
+249508;1;Formula: Truesilver Conduit
+249487;1;Formula: Twisted Nether Wand
+249509;1;Formula: Twisting Essence Jar
 20755;1;Formula: Wizard Oil
-18401;4;Foror's Compendium of Dragon Slaying
 9814;2;Fortified Belt
 9810;2;Fortified Boots
 9811;2;Fortified Bracers
@@ -2694,8 +2703,6 @@ GPS.ITENS_NOMES = [==[
 19261;3;Four of Warlords
 3299;0;Fractured Canine
 2530;1;Francisca
-13364;0;Fras Siabi's Advertisement
-13307;1;Fras Siabi's Postbox Key
 3363;0;Frayed Belt
 3365;0;Frayed Bracers
 1376;0;Frayed Cloak
@@ -2707,19 +2714,19 @@ GPS.ITENS_NOMES = [==[
 942;4;Freezing Band
 10572;3;Freezing Shard
 13056;3;Frenzied Striker
+250940;1;Frenzy Potion
 4541;1;Freshly Baked Bread
 22175;1;Freshly Baked Pie
 22177;1;Freshly Picked Flowers
 18679;2;Frigid Ring
+249399;1;Frilled Lichen
 6807;1;Frog Leg Stew
 21142;1;From the Desk of Lord Victor Nefarius
-1216;2;Frost Bracers
 7377;2;Frost Leather Cloak
 3829;1;Frost Oil
 6050;1;Frost Protection Potion
 18363;3;Frost Shock and You
 3854;2;Frost Tiger Blade
-5024;1;Frost Vial
 2067;1;Frostbit Staff
 12797;3;Frostguard
 2109;1;Frostmane Chain Vest
@@ -2740,8 +2747,9 @@ GPS.ITENS_NOMES = [==[
 13868;2;Frostweave Robe
 13869;2;Frostweave Tunic
 22682;3;Frozen Rune
-1072;1;Full Moonshine
 12542;3;Funeral Pyre Vestment
+287033;3;Furbolg Berserker's Boots
+284268;2;Furbolg Shaman's Girdle
 13100;3;Furen's Boots
 15215;2;Furious Falchion
 7191;1;Fused Wiring
@@ -2763,14 +2771,14 @@ GPS.ITENS_NOMES = [==[
 18356;3;Garona: A Study on Stealth and Treachery
 13083;3;Garrett Family Crest
 16672;3;Gauntlets of Elements
+273945;4;Gauntlets of Glory
 3341;2;Gauntlets of Ogre Strength
-16737;3;Gauntlets of Valor
 8346;3;Gauntlets of the Sea
+16737;3;Gauntlets of Valor
 13088;3;Gazlowe's Charm
 3669;0;Gelatinous Goo
 4262;3;Gem-studded Leather Belt
 3474;2;Gemmed Copper Gauntlets
-5742;2;Gemstone Dagger
 14218;2;Geomancer's Boots
 14221;2;Geomancer's Bracers
 14220;2;Geomancer's Cap
@@ -2782,6 +2790,7 @@ GPS.ITENS_NOMES = [==[
 14223;2;Geomancer's Spaulders
 14224;2;Geomancer's Trousers
 14225;2;Geomancer's Wraps
+6244;1;ggggfg
 9210;1;Ghost Dye
 8845;1;Ghost Mushroom
 3323;1;Ghostly Bracers
@@ -2796,7 +2805,11 @@ GPS.ITENS_NOMES = [==[
 15150;2;Ghostwalker Pads
 15144;2;Ghostwalker Rags
 14143;2;Ghostweave Belt
+254129;2;Ghostweave Boots
+254073;2;Ghostweave Cord
 14142;2;Ghostweave Gloves
+254135;2;Ghostweave Hood
+254127;2;Ghostweave Mantle
 14144;2;Ghostweave Pants
 14141;2;Ghostweave Vest
 1314;2;Ghoul Fingers
@@ -2804,9 +2817,9 @@ GPS.ITENS_NOMES = [==[
 4655;1;Giant Clam Meat
 6038;1;Giant Clam Scorcho
 15226;2;Giant Club
-16792;2;Giant Club
 12207;1;Giant Egg
 1197;1;Giant Mace
+250078;1;Giant Scrambled Eggs
 1287;2;Giant Tarantula Fang
 13076;3;Giantslayer Bracers
 16851;4;Giantstalker's Belt
@@ -2825,14 +2838,16 @@ GPS.ITENS_NOMES = [==[
 22171;1;Gift of Friendship: Thunder Bluff
 22172;1;Gift of Friendship: Undercity
 15270;2;Gigantic War Axe
+254021;3;Gilded Handwraps
 17197;1;Gingerbread Cookie
 9424;3;Ginn-su Sword
 9405;3;Girdle of Golem Strength
 18504;3;Girdle of Insight
 5967;2;Girdle of Nobility
 16817;4;Girdle of Prophecy
-13077;3;Girdle of Uther
 19051;3;Girdle of the Dawn
+13077;3;Girdle of Uther
+280307;1;Gizmo Girdle
 9490;3;Gizmotron Megachopper
 22658;4;Glacial Cloak
 22654;4;Glacial Gloves
@@ -2868,6 +2883,7 @@ GPS.ITENS_NOMES = [==[
 14973;2;Glorious Shield
 14971;2;Glorious Shoulder Pads
 4833;2;Glorious Shoulders
+273921;4;Gloves of Conviction
 867;4;Gloves of Holy Might
 4318;2;Gloves of Meditation
 14146;4;Gloves of Spell Mastery
@@ -2905,15 +2921,14 @@ GPS.ITENS_NOMES = [==[
 1211;2;Gnoll War Harness
 5916;1;Gnome Camera Key
 20337;1;Gnome Head on a Stick
+260811;1;Gnomish Army Knife
 4397;1;Gnomish Cloaking Device
-10723;1;Gnomish Ham Radio
 10721;2;Gnomish Harm Prevention Belt
 10726;2;Gnomish Mind Control Cap
 10720;1;Gnomish Net-o-Matic Projector
 10724;2;Gnomish Rocket Boots
 10716;1;Gnomish Shrink Ray
 7506;2;Gnomish Universal Remote
-10580;1;Goblin "Boom" Box
 5937;1;Goblin Camera Key
 5527;1;Goblin Deviled Clams
 7148;1;Goblin Jumper Cables
@@ -2923,7 +2938,6 @@ GPS.ITENS_NOMES = [==[
 10577;1;Goblin Mortar
 8194;2;Goblin Nutcracker
 1991;2;Goblin Power Shovel
-10585;1;Goblin Radio
 7189;2;Goblin Rocket Boots
 9061;1;Goblin Rocket Fuel
 10588;2;Goblin Rocket Helmet
@@ -2949,11 +2963,16 @@ GPS.ITENS_NOMES = [==[
 4539;1;Goldenbark Apple
 3821;1;Goldthorn
 10841;1;Goldthorn Tea
+273127;1;Golem Heart
+255007;1;Golem Isospring
 13074;3;Golem Shard Leggings
 3666;1;Gooey Spider Cake
 2251;1;Gooey Spider Leg
 18236;0;Gordok Chew Toy
 18258;2;Gordok Ogre Suit
+275622;3;Goregasher Grips
+275624;3;Goregasher Stompers
+275623;3;Goregasher Support
 723;1;Goretusk Liver
 724;1;Goretusk Liver Pie
 731;1;Goretusk Snout
@@ -2994,9 +3013,6 @@ GPS.ITENS_NOMES = [==[
 3369;1;Grave Moss
 4340;1;Gray Dye
 3321;1;Gray Fur Booties
-3542;1;Gray Leather D02 Boots
-3546;1;Gray Leather D02 Bracers
-3538;1;Gray Leather D02 Breastplate
 17964;2;Gray Sack of Gems
 2585;2;Gray Woolen Robe
 2587;1;Gray Woolen Shirt
@@ -3008,29 +3024,37 @@ GPS.ITENS_NOMES = [==[
 13454;1;Greater Arcane Elixir
 13461;1;Greater Arcane Protection Potion
 11082;2;Greater Astral Essence
+250333;1;Greater Cleric's Elixir
 19296;2;Greater Darkmoon Prize
+247241;1;Greater Discolored Healing Potion
 20002;1;Greater Dreamless Sleep Potion
 16203;2;Greater Eternal Essence
+249237;2;Greater Eternal Wand
 13457;1;Greater Fire Protection Potion
+250941;1;Greater Frenzy Potion
 13456;1;Greater Frost Protection Potion
 1710;1;Greater Healing Potion
 5510;1;Greater Healthstone
 19010;1;Greater Healthstone
 19011;1;Greater Healthstone
-13460;1;Greater Holy Protection Potion
+250341;1;Greater Mageblood Elixir
 10939;2;Greater Magic Essence
 11288;2;Greater Magic Wand
 6149;1;Greater Mana Potion
 15262;2;Greater Maul
+250947;1;Greater Mender's Potion
 11135;2;Greater Mystic Essence
 11290;2;Greater Mystic Wand
+217287;1;Greater Mystic Wand
 13458;1;Greater Nature Protection Potion
 11175;2;Greater Nether Essence
 21762;1;Greater Scarab Coffer Key
 15234;2;Greater Scythe
 13459;1;Greater Shadow Protection Potion
+250935;1;Greater Spellblasting Potion
 13455;1;Greater Stoneshield Potion
 17402;1;Greatfather's Winter Ale
+273947;4;Greaves of Glory
 2021;2;Green Carapace Shield
 15412;1;Green Dragonscale
 15045;3;Green Dragonscale Breastplate
@@ -3085,8 +3109,8 @@ GPS.ITENS_NOMES = [==[
 7386;2;Green Whelp Bracers
 7392;1;Green Whelp Scale
 4241;1;Green Woolen Bag
-6243;2;Green Woolen Robe
 2582;1;Green Woolen Vest
+279261;4;Greenhammer
 11997;2;Greenstone Circle
 12029;2;Greenstone Talisman
 9768;2;Greenweave Bracers
@@ -3105,100 +3129,14 @@ GPS.ITENS_NOMES = [==[
 11602;1;Grim Guzzler Key
 13054;3;Grim Reaper
 1481;3;Grimclaw
-1228;1;Grimoire of Blood Boil
-3140;1;Grimoire of Blood Boil II
-4220;1;Grimoire of Blood Boil III
-3143;1;Grimoire of Burning Spirit
-3144;1;Grimoire of Burning Spirit II
-3146;1;Grimoire of Burning Spirit III
-4219;1;Grimoire of Burning Spirit IV
-9192;1;Grimoire of Corruption
-9201;1;Grimoire of Corruption II
-9216;1;Grimoire of Corruption III
-9231;1;Grimoire of Corruption IV
 21283;3;Grimoire of Corruption VII
-4218;1;Grimoire of Create Bloodstone
-9207;1;Grimoire of Create Bloodstone II
-9228;1;Grimoire of Create Bloodstone III
-5726;1;Grimoire of Create Greater Bloodstone
-4210;1;Grimoire of Create Lesser Bloodstone
-1229;1;Grimoire of Create Soulstone
-5721;1;Grimoire of Create Spellstone
-1681;1;Grimoire of Cripple
-9194;1;Grimoire of Curse of Agony
-9205;1;Grimoire of Curse of Agony II
-9221;1;Grimoire of Curse of Agony III
-4207;1;Grimoire of Curse of Archimonde
-3134;1;Grimoire of Curse of Mannoroth
-5720;1;Grimoire of Curse of Mannoroth II
-4212;1;Grimoire of Curse of Mannoroth III
-9199;1;Grimoire of Curse of Recklessness
-9211;1;Grimoire of Curse of Recklessness II
-9230;1;Grimoire of Curse of Recklessness III
-3142;1;Grimoire of Curse of Sargeras
-4206;1;Grimoire of Curse of Sargeras II
-5723;1;Grimoire of Curse of Sargeras III
-5724;1;Grimoire of Curse of Tongues
-9191;1;Grimoire of Curse of Weakness
-9200;1;Grimoire of Curse of Weakness II
-9209;1;Grimoire of Curse of Weakness III
-9223;1;Grimoire of Curse of Weakness IV
-9222;1;Grimoire of Curse of the Elements
-1244;1;Grimoire of Demon Armor
-3139;1;Grimoire of Demon Armor II
-1246;1;Grimoire of Demon Breath
-1232;1;Grimoire of Demon Skin II
-4221;1;Grimoire of Detect Invisibility
-1250;1;Grimoire of Detect Lesser Invisibility
-9195;1;Grimoire of Drain Soul
-9208;1;Grimoire of Drain Soul II
-9227;1;Grimoire of Drain Soul III
-9218;1;Grimoire of Enslave Demon
-4201;1;Grimoire of Eye of Kilrogg
-1238;1;Grimoire of Fear
-4202;1;Grimoire of Fear II
-5729;1;Grimoire of Fear III
-9198;1;Grimoire of Health Funnel
-9204;1;Grimoire of Health Funnel II
-9215;1;Grimoire of Health Funnel III
-9226;1;Grimoire of Health Funnel IV
-9219;1;Grimoire of Hellfire
-4216;1;Grimoire of Holy Ward
-9190;1;Grimoire of Immolate
-1245;1;Grimoire of Immolate II
-4200;1;Grimoire of Immolate III
-4205;1;Grimoire of Immolate IV
 21282;3;Grimoire of Immolate VIII
-3141;1;Grimoire of Life Drain
-5719;1;Grimoire of Life Drain II
-4214;1;Grimoire of Life Drain III
-9229;1;Grimoire of Life Drain IV
-9193;1;Grimoire of Life Tap
-9202;1;Grimoire of Life Tap II
-9217;1;Grimoire of Life Tap III
-5727;1;Grimoire of Mana Funnel
-4208;1;Grimoire of Mind Bomb
-4211;1;Grimoire of Pestilence
-4203;1;Grimoire of Pestilence II
-5725;1;Grimoire of Pestilence III
-4215;1;Grimoire of Rain of Fire
-5728;1;Grimoire of Rain of Fire II
-9203;1;Grimoire of Ritual of Summoning
-1224;1;Grimoire of Sense Demons
-1231;1;Grimoire of Shadow Bolt II
-1243;1;Grimoire of Shadow Bolt III
-3138;1;Grimoire of Shadow Bolt IV
-9212;1;Grimoire of Shadow Bolt V
-9225;1;Grimoire of Shadow Bolt VI
 21281;3;Grimoire of Shadow Bolt X
-4209;1;Grimoire of Shadow Ward
 22891;3;Grimoire of Shadow Ward IV
-1239;1;Grimoire of Siphon Mana
-5722;1;Grimoire of Siphon Mana II
-4198;1;Grimoire of Soul Funnel
-4199;1;Grimoire of Soul Funnel II
-4204;1;Grimoire of Soul Funnel III
-4217;1;Grimoire of Soul Funnel IV
+273931;4;Grimstitch Boots
+273929;4;Grimstitch Gloves
+273928;4;Grimstitch Pants
+273930;4;Grimstitch Spaulders
 1639;2;Grinning Axe
 11414;0;Grizzled Mane
 15302;1;Grizzly Belt
@@ -3210,6 +3148,25 @@ GPS.ITENS_NOMES = [==[
 15303;2;Grizzly Pants
 15301;1;Grizzly Slippers
 8846;1;Gromsblood
+282556;2;Groundshaker's Bindings
+287034;3;Grove Subjugator's Blade
+273895;4;Grovekeeper Boots
+273897;4;Grovekeeper Gauntlets
+273885;4;Grovekeeper Grips
+273893;4;Grovekeeper Handguards
+273888;4;Grovekeeper Kilt
+273896;4;Grovekeeper Leggings
+273892;4;Grovekeeper Legguards
+273890;4;Grovekeeper Mantle
+273889;4;Grovekeeper Mitts
+273894;4;Grovekeeper Pauldrons
+273891;4;Grovekeeper Sandals
+273886;4;Grovekeeper Shoulderpads
+273898;4;Grovekeeper Spaulders
+273887;4;Grovekeeper Stompers
+273899;4;Grovekeeper Treads
+273884;4;Grovekeeper Trousers
+282070;2;Gruklash's Basher
 4568;2;Grunt Axe
 15506;2;Grunt's AnkleWraps
 15510;2;Grunt's Belt
@@ -3243,33 +3200,25 @@ GPS.ITENS_NOMES = [==[
 4260;2;Guardian Leather Bracers
 5962;2;Guardian Pants
 12809;2;Guardian Stone
+286995;3;Guardian's Emblem
 22145;1;Guardian's Moldy Card
 3429;2;Guardsman Belt
-2273;2;Guerrilla Armor
 21307;3;Guide: Aspect of the Hawk VII
 21304;3;Guide: Multi-Shot V
 21306;3;Guide: Serpent Sting IX
 5976;1;Guild Tabard
 2807;3;Guillotine Axe
+287011;3;Guise of Battle
 20263;3;Gurubashi Helm
 2164;4;Gut Ripper
 1986;2;Gutrender
 13139;3;Guttbuster
 5616;3;Gutwrencher
-9752;1;Gypsy Bands
-9753;2;Gypsy Buckler
-9754;1;Gypsy Cloak
-9755;1;Gypsy Gloves
-9751;1;Gypsy Sandals
-9750;1;Gypsy Sash
-9756;2;Gypsy Trousers
-9757;2;Gypsy Tunic
 4389;1;Gyrochronatom
 18634;3;Gyrofreeze Ice Reflector
 10498;1;Gyromatic Micro-Adjustor
 15232;2;Hacking Cleaver
 10460;1;Hakkari Blood
-4031;1;Hallowed Relic Charm
 2028;1;Hammer
 810;4;Hammer of the Northern Wind
 12796;3;Hammer of the Titans
@@ -3281,6 +3230,8 @@ GPS.ITENS_NOMES = [==[
 3661;1;Handcrafted Staff
 4359;1;Handful of Copper Bolts
 22218;1;Handful of Rose Petals
+273925;4;Handguards of Conviction
+273949;4;Handguards of Glory
 21960;1;Handmade Woodcraft
 7047;2;Hands of Darkness
 4237;1;Handstitched Leather Belt
@@ -3295,6 +3246,13 @@ GPS.ITENS_NOMES = [==[
 18640;1;Happy Fun Rock
 7754;3;Harbinger Boots
 2087;2;Hard Crawler Carapace
+250534;1;Hard Gold Boots
+250535;1;Hard Gold Bracers
+250537;2;Hard Gold Coif
+250533;1;Hard Gold Cuirass
+250538;2;Hard Gold Gauntlet
+250536;1;Hard Gold Leggings
+250539;2;Hard Gold Pauldrons
 1074;0;Hard Spider Leg Tip
 3803;0;Hardened Cloak
 3849;2;Hardened Iron Shortsword
@@ -3312,6 +3270,7 @@ GPS.ITENS_NOMES = [==[
 15291;2;Harpy Needler
 13019;3;Harpyclaw Short Bow
 4771;2;Harvest Cloak
+277132;1;Harvester Override Signalcaster
 5601;0;Hatched Egg Sac
 853;1;Hatchet
 2287;1;Haunch of Meat
@@ -3354,9 +3313,10 @@ GPS.ITENS_NOMES = [==[
 21821;1;Heart Candy
 21822;1;Heart Candy
 21823;1;Heart Candy
-5001;2;Heart Ring
 7077;1;Heart of Fire
+282088;2;Heart of Smoldar
 10286;1;Heart of the Wild
+5001;2;Heart Ring
 12783;3;Heartseeker
 13040;3;Heartseeking Crossbow
 16168;1;Heaven Peach
@@ -3364,7 +3324,6 @@ GPS.ITENS_NOMES = [==[
 4265;1;Heavy Armor Kit
 4377;1;Heavy Blasting Powder
 4633;2;Heavy Bronze Lockbox
-8503;2;Heavy Bronze Lotterybox
 3491;2;Heavy Bronze Mace
 4497;1;Heavy Brown Bag
 3487;2;Heavy Copper Broadsword
@@ -3372,6 +3331,7 @@ GPS.ITENS_NOMES = [==[
 13874;1;Heavy Crate
 20074;1;Heavy Crocolisk Stew
 15809;1;Heavy Crossbow
+288928;4;Heavy Dark Iron Ring
 4378;1;Heavy Dynamite
 7359;2;Heavy Earthen Gloves
 4019;0;Heavy Flint Axe
@@ -3379,7 +3339,6 @@ GPS.ITENS_NOMES = [==[
 3486;1;Heavy Grinding Stone
 1510;0;Heavy Hammer
 4235;1;Heavy Hide
-8505;2;Heavy Iron Lotterybox
 16885;1;Heavy Junkbox
 12204;1;Heavy Kodo Meat
 12215;1;Heavy Kodo Stew
@@ -3400,12 +3359,10 @@ GPS.ITENS_NOMES = [==[
 8545;1;Heavy Mageweave Bandage
 1493;3;Heavy Marauder Scimitar
 7941;2;Heavy Mithril Axe
-7940;2;Heavy Mithril Axe
 7933;2;Heavy Mithril Boots
 7930;2;Heavy Mithril Breastplate
 7919;2;Heavy Mithril Gauntlet
 7934;2;Heavy Mithril Helm
-8507;2;Heavy Mithril Lotterybox
 7921;2;Heavy Mithril Pants
 7918;2;Heavy Mithril Shoulder
 12257;2;Heavy Notched Belt
@@ -3417,6 +3374,7 @@ GPS.ITENS_NOMES = [==[
 14530;1;Heavy Runecloth Bandage
 4798;2;Heavy Runed Cloak
 15082;2;Heavy Scorpid Belt
+252594;2;Heavy Scorpid Boots
 15077;2;Heavy Scorpid Bracers
 15078;2;Heavy Scorpid Gauntlet
 15080;2;Heavy Scorpid Helm
@@ -3436,6 +3394,9 @@ GPS.ITENS_NOMES = [==[
 4778;2;Heavy Spiked Mace
 4400;1;Heavy Stock
 2838;1;Heavy Stone
+251291;1;Heavy Thorium Bar
+279264;4;Heavy Thorium Gauntlets
+248815;1;Heavy Thorium Ore
 3108;1;Heavy Throwing Dagger
 19043;3;Heavy Timbermaw Belt
 19048;3;Heavy Timbermaw Boots
@@ -3490,9 +3451,10 @@ GPS.ITENS_NOMES = [==[
 14936;2;Heroic Legplates
 14937;2;Heroic Pauldrons
 14935;2;Heroic Skullcap
+275724;1;Hexed Pendant
 10562;1;Hi-Explosive Bomb
 10512;2;Hi-Impact Mithril Slugs
-9487;3;Hi-tech Supergun
+9487;3;Hi-Tech Supergun
 8106;2;Hibernal Armor
 8107;2;Hibernal Boots
 8108;2;Hibernal Bracers
@@ -3506,6 +3468,7 @@ GPS.ITENS_NOMES = [==[
 15937;2;Hibernal Sphere
 5432;0;Hickory Pipe
 3018;2;Hide of Lupos
+284197;2;Hide of Mongress
 18510;4;Hide of the Wild
 13128;3;High Bergg Helm
 14958;2;High Chief's Armor
@@ -3528,6 +3491,7 @@ GPS.ITENS_NOMES = [==[
 10144;2;High Councillor's Sash
 15941;2;High Councillor's Scepter
 10135;2;High Councillor's Tunic
+284050;2;High Elf's Recurve
 14448;2;Highborne Bracelets
 14450;2;Highborne Cloak
 14454;2;Highborne Cord
@@ -3539,13 +3503,17 @@ GPS.ITENS_NOMES = [==[
 14452;2;Highborne Pauldrons
 14453;2;Highborne Robes
 15967;2;Highborne Star
-19985;3;Highlander's Plate Girdle
 2080;2;Hillborne Axe
 4250;2;Hillman's Belt
 3719;1;Hillman's Cloak
+252449;1;Hillman's Leather Boots
 4247;2;Hillman's Leather Gloves
 4244;2;Hillman's Leather Vest
 4251;2;Hillman's Shoulders
+284847;2;Hippogryph Down Leggings
+275615;3;Hivethrasher's Boots
+275613;3;Hivethrasher's Claws
+275614;3;Hivethrasher's Girdle
 17406;1;Holiday Cheesewheel
 17194;1;Holiday Spices
 17196;1;Holiday Spirits
@@ -3555,18 +3523,18 @@ GPS.ITENS_NOMES = [==[
 17028;1;Holy Candle
 2623;2;Holy Diadem
 6051;1;Holy Protection Potion
-3006;1;Holy Relic Shard
-4030;1;Holy Relic Water
 2721;3;Holy Shroud
 15221;2;Holy War Sword
 22176;1;Homemade Bread
 8950;1;Homemade Cherry Pie
 15242;2;Honed Stiletto
+269902;1;Hoof-Shaped Foot Pedal
 3184;2;Hook Dagger
 9355;0;Hoop Earring
 1274;1;Hops
 22263;1;Horde Gift Collection
 13085;3;Horizon Choker
+284283;2;Horn of Antilos
 17037;1;Hornbeam Seed
 2506;1;Hornwood Recurve Bow
 3727;1;Hot Lion Chops
@@ -3576,9 +3544,9 @@ GPS.ITENS_NOMES = [==[
 9491;3;Hotshot Pilot's Gloves
 19183;1;Hourglass Sand
 6331;3;Howling Blade
+284262;2;Howling Hide
 4499;1;Huge Brown Sack
 12364;2;Huge Emerald
-913;2;Huge Ogre Sword
 1523;2;Huge Stone Club
 12775;2;Huge Thorium Battleaxe
 19441;1;Huge Venom Sac
@@ -3602,7 +3570,6 @@ GPS.ITENS_NOMES = [==[
 3207;1;Hunting Bracers
 3652;2;Hunting Buckler
 4689;1;Hunting Cloak
-20367;3;Hunting Gear
 2976;2;Hunting Gloves
 2765;0;Hunting Knife
 2974;2;Hunting Pants
@@ -3620,8 +3587,11 @@ GPS.ITENS_NOMES = [==[
 2824;4;Hurricane
 6300;0;Husk Fragment
 4448;2;Husk of Naraxis
+284066;2;Husk of the Husk
 13067;3;Hydralick Armor
+249796;1;Hyjal Berries
 18300;1;Hyjal Nectar
+279273;4;Hyper Deluxe Sniper Rifle Mk XVII
 18638;3;Hyper-Radiant Flame Reflector
 10384;2;Hyperion Armor
 10386;2;Hyperion Gauntlets
@@ -3647,7 +3617,9 @@ GPS.ITENS_NOMES = [==[
 22664;4;Icy Scale Breastplate
 22666;4;Icy Scale Gauntlets
 18699;3;Icy Tomb Spaulders
+279250;4;Idol of Swiftness
 23197;3;Idol of the Moon
+279251;4;Idol of the Ursine Twins
 16204;1;Illusion Dust
 10368;2;Imbued Plate Armor
 10369;2;Imbued Plate Gauntlets
@@ -3683,8 +3655,8 @@ GPS.ITENS_NOMES = [==[
 12426;2;Imperial Plate Boots
 12425;2;Imperial Plate Bracers
 12422;2;Imperial Plate Chest
+250589;2;Imperial Plate Gauntlets
 12427;2;Imperial Plate Helm
-12423;2;Imperial Plate Helmet
 12429;2;Imperial Plate Leggings
 12428;2;Imperial Plate Shoulders
 8246;2;Imperial Red Boots
@@ -3708,9 +3680,6 @@ GPS.ITENS_NOMES = [==[
 15169;2;Imposing Shoulders
 15164;2;Imposing Vest
 3340;1;Incendicite Ore
-21798;4;Indalamar's Sword of Perpetual Winter's Night
-21797;4;Indalamar's Sword of Pwnage
-21799;4;Indalamar's Sword of Pwnage
 14682;2;Indomitable Armguards
 14684;2;Indomitable Belt
 14681;2;Indomitable Boots
@@ -3729,7 +3698,6 @@ GPS.ITENS_NOMES = [==[
 6337;2;Infantry Leggings
 7108;2;Infantry Shield
 6336;2;Infantry Tunic
-2482;1;Inferior Tomahawk
 5565;1;Infernal Stone
 4790;2;Inferno Cloak
 18408;3;Inferno Gloves
@@ -3749,7 +3717,6 @@ GPS.ITENS_NOMES = [==[
 18701;3;Innervating Band
 6380;2;Inscribed Buckler
 4701;2;Inscribed Cloak
-5010;2;Inscribed Gold Ring
 6379;2;Inscribed Leather Belt
 2987;2;Inscribed Leather Boots
 3205;2;Inscribed Leather Bracers
@@ -3784,8 +3751,6 @@ GPS.ITENS_NOMES = [==[
 3797;0;Interlaced Pants
 3798;0;Interlaced Shoulderpads
 3799;0;Interlaced Vest
-9529;1;Internal Warrior Equipment Kit L25
-9532;1;Internal Warrior Equipment Kit L30
 5430;0;Intricate Bauble
 9172;1;Invisibility Potion
 12641;4;Invulnerable Mail
@@ -3798,19 +3763,21 @@ GPS.ITENS_NOMES = [==[
 21150;1;Iron Bound Trunk
 7071;1;Iron Buckle
 6043;1;Iron Counterweight
+250604;1;Iron Fists
 4390;1;Iron Grenade
 4634;2;Iron Lockbox
-8504;2;Iron Lotterybox
+250606;1;Iron Morningstar
 2772;1;Iron Ore
 6042;1;Iron Shield Spike
 4387;1;Iron Strut
+287023;3;Iron-Wrought Cuffs
+284041;2;Ironback Signet
 13875;1;Ironbound Locked Chest
 15420;1;Ironfeather
 15066;3;Ironfeather Breastplate
+252486;4;Ironfeather Leggings
 15067;3;Ironfeather Shoulders
 6731;2;Ironforge Breastplate
-6730;2;Ironforge Chain
-6733;2;Ironforge Gauntlets
 22132;1;Ironforge Gift Collection
 22141;1;Ironforge Guard's Card
 22286;1;Ironforge Pledge Collection
@@ -3830,11 +3797,11 @@ GPS.ITENS_NOMES = [==[
 22763;3;Ironvine Gloves
 13137;3;Ironweaver
 14227;1;Ironweb Spider Silk
+279259;4;Ironwood Blade
 4777;2;Ironwood Maul
 17038;1;Ironwood Seed
 911;2;Ironwood Treebranch
 11995;2;Ivory Band
-7497;2;Ivory Band
 3403;0;Ivory Boar Tusk
 15279;2;Ivory Wand
 9800;2;Ivy Orb
@@ -3876,7 +3843,6 @@ GPS.ITENS_NOMES = [==[
 13064;3;Jaina's Firestarter
 2207;1;Jambiya
 17262;1;James' Key
-9376;4;Jang'thraze
 11978;2;Jasper Link
 9901;2;Jazeraint Belt
 9895;2;Jazeraint Boots
@@ -3916,7 +3882,7 @@ GPS.ITENS_NOMES = [==[
 8163;2;Jouster's Pauldrons
 8161;2;Jouster's Visor
 8156;2;Jouster's Wristguards
-2595;1;Jug of Bourbon
+2595;1;Jug of Badlands Bourbon
 6660;3;Julie's Dagger
 12046;2;Jungle Necklace
 2633;1;Jungle Remedy
@@ -3925,6 +3891,18 @@ GPS.ITENS_NOMES = [==[
 4595;1;Junglevine Wine
 17061;3;Juno's Shadow
 6198;2;Jurassic Wristguards
+273914;4;Justice Epaulets
+273909;4;Justice Gauntlets
+273913;4;Justice Gloves
+273911;4;Justice Greaves
+273917;4;Justice Handguards
+273908;4;Justice Leggings
+273916;4;Justice Legguards
+273912;4;Justice Legplates
+273918;4;Justice Pauldrons
+273919;4;Justice Sabatons
+273910;4;Justice Spaulders
+273915;4;Justice Treads
 5472;1;Kaldorei Spider Kabob
 13084;3;Kaleidoscope Chain
 2280;2;Kam's Walking Stick
@@ -3934,7 +3912,6 @@ GPS.ITENS_NOMES = [==[
 18610;1;Keen Machete
 1697;0;Keen Raptor Tooth
 3107;1;Keen Throwing Knife
-3104;1;Keen Throwing Knife
 14664;2;Keeper's Armor
 14663;2;Keeper's Bindings
 14665;2;Keeper's Cloak
@@ -3979,25 +3956,21 @@ GPS.ITENS_NOMES = [==[
 794;1;Knitted Pants
 792;1;Knitted Sandals
 795;1;Knitted Tunic
-5130;1;Knowledge: Dalaran Wizard Disguise
-5129;1;Knowledge: Dark Iron Dwarf Disguise
-5126;1;Knowledge: Defias Disguise
-5127;1;Knowledge: South Seas Pirate Disguise
-5131;1;Knowledge: Stonesplinter Disguise
-5132;1;Knowledge: Syndicate Disguise
-12443;1;Knucklebone Pouch (DND)
 778;1;Kobold Excavation Pick
 1389;1;Kobold Mining Mallet
 1195;1;Kobold Mining Shovel
 5081;1;Kodo Hide Bag
 4780;0;Kodo Horn Fragment
 5467;1;Kodo Meat
-14062;1;Kodo Mount
 5020;1;Kolkar Booty Key
 1679;2;Korg Bat
 5256;2;Kovork's Rattle
+286609;2;Krellack's Carapace
 2209;1;Kris
 2244;4;Krol Blade
+287012;3;Krol'dok Warplate Gauntlets
+287013;3;Krol'dok Warplate Legplates
+287014;3;Krol'dok Warplate Pauldrons
 1741;0;Laced Cloak
 1738;0;Laced Mail Belt
 1739;0;Laced Mail Boots
@@ -4069,8 +4042,6 @@ GPS.ITENS_NOMES = [==[
 19934;0;Large Scorpid Claw
 4398;1;Large Seaforium Charge
 3670;0;Large Slimy Bone
-2486;1;Large Stone Mace
-3105;1;Large Throwing Knife
 4584;0;Large Trophy Paw
 1288;1;Large Venom Sac
 3782;0;Large War Club
@@ -4095,41 +4066,56 @@ GPS.ITENS_NOMES = [==[
 5480;1;Lean Venison
 1015;1;Lean Wolf Flank
 12209;1;Lean Wolf Steak
+255721;1;Leather Tourniquet
 15909;1;Left-Handed Blades
 15906;1;Left-Handed Brass Knuckles
 15907;1;Left-Handed Claw
 7097;1;Leg Meat
 11942;0;Legal Documents
 3899;0;Legends of the Gurubashi, Volume 3
+273924;4;Leggings of Conviction
+273948;4;Legguards of Glory
 9396;3;Legguards of the Vault
+251290;1;Legionite Bar
 4816;2;Legionnaire's Leggings
+273944;4;Legplates of Glory
 1315;4;Lei of Lilies
+250342;1;Lesser Arcane Elixir
 10998;2;Lesser Astral Essence
 1299;2;Lesser Belt of the Spire
+250331;1;Lesser Cleric's Elixir
 19297;2;Lesser Darkmoon Prize
+247239;1;Lesser Discolored Healing Potion
 16202;2;Lesser Eternal Essence
+249232;2;Lesser Eternal Wand
+250939;1;Lesser Frenzy Potion
 858;1;Lesser Healing Potion
 5511;1;Lesser Healthstone
 19006;1;Lesser Healthstone
 19007;1;Lesser Healthstone
 3823;1;Lesser Invisibility Potion
+250340;1;Lesser Mageblood Elixir
 10938;2;Lesser Magic Essence
 11287;2;Lesser Magic Wand
 20747;1;Lesser Mana Oil
 3385;1;Lesser Mana Potion
+250945;1;Lesser Mender's Potion
 1705;2;Lesser Moonstone
 11134;2;Lesser Mystic Essence
 11289;2;Lesser Mystic Wand
 11174;2;Lesser Nether Essence
+250933;1;Lesser Spellblasting Potion
 1300;2;Lesser Staff of the Spire
 4623;1;Lesser Stoneshield Potion
 20746;1;Lesser Wizard Oil
 5766;2;Lesser Wizard's Robe
 3777;1;Lethargy Root
 13362;0;Letter from the Front
+282712;1;Libram of Binding
 11733;2;Libram of Constitution
 23203;3;Libram of Fervor
 18333;2;Libram of Focus
+279248;4;Libram of Infusion
 18334;2;Libram of Protection
 18332;2;Libram of Rapidity
 11736;2;Libram of Resilience
@@ -4138,73 +4124,8 @@ GPS.ITENS_NOMES = [==[
 11737;2;Libram of Voracity
 21289;3;Libram: Blessing of Might VII
 21288;3;Libram: Blessing of Wisdom VI
-1139;1;Libram: Cleanse
-8912;1;Libram: Crusader Strike
-8914;1;Libram: Crusader Strike II
-8920;1;Libram: Crusader Strike III
-8931;1;Libram: Crusader Strike IV
-8944;1;Libram: Crusader Strike V
-1138;1;Libram: Divine Favor
-1136;1;Libram: Divine Favor II
-5683;1;Libram: Divine Shield II
-5672;1;Libram: Exorcism
-5673;1;Libram: Exorcism II
-5674;1;Libram: Exorcism III
-8929;1;Libram: Exorcism IV
-8939;1;Libram: Exorcism V
-8947;1;Libram: Exorcism VI
-8911;1;Libram: Fist of Justice
-8916;1;Libram: Fist of Justice II
-8921;1;Libram: Fist of Justice III
-8940;1;Libram: Fist of Justice IV
-1141;1;Libram: Holy Light II
-1151;1;Libram: Holy Light III
-1534;1;Libram: Holy Light IV
 21290;3;Libram: Holy Light IX
-4164;1;Libram: Holy Light V
-4165;1;Libram: Holy Light VI
-8933;1;Libram: Holy Light VII
-8941;1;Libram: Holy Light VIII
-8909;1;Libram: Holy Strike II
-8913;1;Libram: Holy Strike III
-8915;1;Libram: Holy Strike IV
-8919;1;Libram: Holy Strike V
-8922;1;Libram: Holy Strike VI
-8934;1;Libram: Holy Strike VII
-8943;1;Libram: Holy Strike VIII
-4167;1;Libram: Judgement
-8935;1;Libram: Judgement II
-8945;1;Libram: Judgement III
-8910;1;Libram: Lay on Hands
-8917;1;Libram: Lay on Hands II
-8937;1;Libram: Lay on Hands III
-1150;1;Libram: Purify
-5685;1;Libram: Redemption
-6133;1;Libram: Seal of Fury
-5658;1;Libram: Seal of Might
-1149;1;Libram: Seal of Might II
-5671;1;Libram: Seal of Might III
-4166;1;Libram: Seal of Protection
-5680;1;Libram: Seal of Protection II
-8918;1;Libram: Seal of Protection III
-5660;1;Libram: Seal of Righteousness
-5661;1;Libram: Seal of Righteousness II
-5662;1;Libram: Seal of Righteousness III
-8930;1;Libram: Seal of Righteousness IV
-8942;1;Libram: Seal of Righteousness V
-5678;1;Libram: Seal of Sacrifice
-5684;1;Libram: Seal of Salvation
-6132;1;Libram: Seal of Wisdom
-5667;1;Libram: Seal of Wisdom II
-5679;1;Libram: Seal of Wisdom III
-1536;1;Libram: Seal of Wrath
-5666;1;Libram: Seal of Wrath II
-8936;1;Libram: Seal of Wrath III
-5670;1;Libram: Seal of Wrath IV
-5676;1;Libram: Sense Undead
-5677;1;Libram: Turn Undead
-5682;1;Libram: Turn Undead II
-8938;1;Libram: Turn Undead III
+273125;1;Lich's Index Finger
 3671;0;Lifeless Skull
 4784;0;Lifeless Stone
 15996;1;Lifelike Mechanical Toad
@@ -4220,14 +4141,13 @@ GPS.ITENS_NOMES = [==[
 2400;1;Light Chain Leggings
 15807;1;Light Crossbow
 17056;1;Light Feather
-2500;1;Light Hammer
 783;1;Light Hide
-2301;1;Light Hide Soft Boots
 2780;0;Light Hunting Bow
 2318;1;Light Leather
 7281;1;Light Leather Bracers
 7282;2;Light Leather Pants
 7278;1;Light Leather Quiver
+277715;1;Light Leather Reagent Bag
 2110;1;Light Magesmith Robe
 2392;1;Light Mail Armor
 2393;1;Light Mail Belt
@@ -4260,6 +4180,7 @@ GPS.ITENS_NOMES = [==[
 2569;1;Linen Boots
 2570;1;Linen Cloak
 2589;1;Linen Cloth
+253664;1;Linen Reagent Bag
 1746;0;Linked Chain Belt
 1747;0;Linked Chain Boots
 1748;0;Linked Chain Bracers
@@ -4275,6 +4196,7 @@ GPS.ITENS_NOMES = [==[
 20008;1;Living Action Potion
 15059;3;Living Breastplate
 5608;2;Living Cowl
+252561;4;Living Crown
 12803;2;Living Essence
 15060;3;Living Leggings
 15061;3;Living Shoulders
@@ -4306,7 +4228,6 @@ GPS.ITENS_NOMES = [==[
 5116;1;Long Tail Feather
 5120;0;Long Tail Hair
 3780;0;Long-barreled Musket
-3028;1;Longbow
 4592;1;Longjaw Mud Snapper
 923;1;Longsword
 13048;3;Looming Gavel
@@ -4317,6 +4238,7 @@ GPS.ITENS_NOMES = [==[
 2645;0;Loose Chain Gloves
 2646;0;Loose Chain Pants
 2648;0;Loose Chain Vest
+260812;1;Loot-A-Rang
 13003;3;Lord Alexander's Battle Axe
 5028;2;Lord Sakrasis' Scepter
 10076;2;Lord's Armguards
@@ -4330,6 +4252,7 @@ GPS.ITENS_NOMES = [==[
 10084;2;Lord's Legguards
 10085;2;Lord's Pauldrons
 13135;3;Lordly Armguards
+282003;2;Lost Chieftain's Greatsword
 22261;1;Love Fool
 22279;1;Lovely Black Dress
 4372;2;Lovingly Crafted Boomstick
@@ -4362,16 +4285,18 @@ GPS.ITENS_NOMES = [==[
 15018;2;Lupine Vest
 852;1;Mace
 897;2;Madwolf Bracers
+3041;2;"Mage-Eye" Blunderbuss
 20007;1;Mageblood Potion
 12977;3;Magefist Gloves
 13007;3;Mageflame Cloak
+249430;1;Magenta Dye
 785;1;Mageroyal
 10050;1;Mageweave Bag
 8544;1;Mageweave Bandage
 4338;1;Mageweave Cloth
+254035;1;Mageweave Reagent Bag
 1399;1;Magic Candle
 2091;1;Magic Dust
-12440;1;Magic Knucklebone (DND)
 9036;1;Magic Resistance Potion
 2077;2;Magician Staff
 12998;3;Magician's Mantle
@@ -4401,28 +4326,47 @@ GPS.ITENS_NOMES = [==[
 6402;2;Mail Combat Leggings
 6404;2;Mail Combat Spaulders
 2526;1;Main Gauche
+241650;1;Major Discolored Healing Potion
+250943;1;Major Frenzy Potion
 13446;1;Major Healing Potion
 9421;1;Major Healthstone
 19012;1;Major Healthstone
 19013;1;Major Healthstone
 13444;1;Major Mana Potion
+250949;1;Major Mender's Potion
 18637;2;Major Recombobulator
 18253;1;Major Rejuvenation Potion
+250937;1;Major Spellblasting Potion
 20004;1;Major Troll's Blood Potion
+273128;1;Maker's Spark
 774;2;Malachite
 18700;3;Malefic Bracers
-9239;1;Mallet of Zul'Farrak
+274030;1;Malleable Essence of Nature
 3827;1;Mana Potion
+279267;4;Mana-infused Cord
+273907;4;Manaflare Boots
+273905;4;Manaflare Gloves
+273906;4;Manaflare Mantle
+273904;4;Manaflare Pants
 10570;3;Manslayer
-2264;3;Mantle of Thieves
+273922;4;Mantle of Conviction
 19050;3;Mantle of the Timbermaw
+2264;3;Mantle of Thieves
 21298;3;Manual of Battle Shout VII
 24102;3;Manual of Eviscerate IX
 21297;3;Manual of Heroic Strike IX
 21299;3;Manual of Revenge VI
+255724;1;Manual: Clever Poultice
+255723;1;Manual: Greater Healing Potion
 16112;1;Manual: Heavy Silk Bandage
+255726;1;Manual: Leather Tourniquet
 16113;1;Manual: Mageweave Bandage
+255729;1;Manual: Major Healing Potion
+255728;1;Manual: Potent Anti-Venom
 6454;2;Manual: Strong Anti-Venom
+255725;1;Manual: Superior Healing Potion
+255727;1;Manual: Superior Poultice
+255730;1;Manual: Surgical Tourniquet
 17034;1;Maple Seed
 12547;3;Mar Alom's Grip
 4826;2;Marauder Axe
@@ -4438,17 +4382,18 @@ GPS.ITENS_NOMES = [==[
 15567;2;Marauder's Tunic
 12002;2;Marble Circle
 12034;2;Marble Necklace
+248823;1;Marefoil
+287024;3;Mark of Captivity
 2262;3;Mark of Kern
-5004;2;Mark of the Kirin Tor
+286984;3;Mark of the Marsh
 5113;0;Mark of the Syndicate
 13302;1;Market Row Postbox Key
 18296;3;Marksman Bands
 12042;2;Marsh Chain
 12012;2;Marsh Ring
-2248;1;Martin Fury
-192;1;Martin Thunder
-3359;1;Martin Thunder3.1.2
+285103;2;Marsh Serpent's Scales
 3416;3;Martyr's Chain
+250600;4;Martyr's Legplates
 13006;3;Mass of McGowan
 15256;2;Massacre Sword
 15269;2;Massive Battle Axe
@@ -4466,7 +4411,6 @@ GPS.ITENS_NOMES = [==[
 10253;2;Master's Mantle
 10254;2;Master's Robe
 15942;2;Master's Rod
-20814;1;Master's Throwing Dagger
 10246;2;Master's Vest
 10270;2;Masterwork Boots
 10265;2;Masterwork Bracers
@@ -4481,6 +4425,7 @@ GPS.ITENS_NOMES = [==[
 12794;3;Masterwork Stormhammer
 16023;1;Masterwork Target Dummy
 18237;0;Mastiff Jawbone
+286616;2;Matriarch's Prowlers
 924;1;Maul
 12006;2;Meadow Ring
 1827;0;Meat Cleaver
@@ -4500,9 +4445,9 @@ GPS.ITENS_NOMES = [==[
 1205;1;Melon Juice
 3331;1;Melrache's Cape
 755;0;Melted Candle
+250946;1;Mender's Potion
 4567;2;Merc Sword
 15213;2;Mercenary Blade
-21832;1;Mercer's Hat
 12249;2;Merciless Axe
 15654;2;Merciless Belt
 15649;2;Merciless Bracers
@@ -4524,14 +4469,6 @@ GPS.ITENS_NOMES = [==[
 10158;2;Mercurial Guard
 10162;2;Mercurial Legguards
 10163;2;Mercurial Pauldrons
-3959;0;Mesh Armor
-3952;0;Mesh Belt
-3953;0;Mesh Boots
-3954;0;Mesh Bracers
-3955;0;Mesh Cloak
-3956;0;Mesh Gloves
-3958;0;Mesh Mantle
-3957;0;Mesh Pants
 6307;1;Message in a Bottle
 2443;1;Metal Buckler
 17189;1;Metal Buckler
@@ -4558,7 +4495,6 @@ GPS.ITENS_NOMES = [==[
 22765;1;Mildewed Letter
 15211;2;Militant Shortsword
 18675;1;Military Ranks of the Horde & Alliance
-2543;2;Militia Pants
 5237;1;Mind-numbing Poison
 6951;1;Mind-numbing Poison II
 9186;1;Mind-numbing Poison III
@@ -4568,16 +4504,22 @@ GPS.ITENS_NOMES = [==[
 9429;3;Miner's Hat of the Deep
 2901;1;Mining Pick
 7339;1;Miniscule Diamond Ring
+247754;1;Minor Arcane Elixir
+250330;1;Minor Cleric's Elixir
 19298;2;Minor Darkmoon Prize
+250938;1;Minor Frenzy Potion
 118;1;Minor Healing Potion
 5512;1;Minor Healthstone
 19004;1;Minor Healthstone
 19005;1;Minor Healthstone
+250339;1;Minor Mageblood Elixir
 3384;1;Minor Magic Resistance Potion
 20745;1;Minor Mana Oil
 2455;1;Minor Mana Potion
+250944;1;Minor Mender's Potion
 4381;2;Minor Recombobulator
 2456;1;Minor Rejuvenation Potion
+250932;1;Minor Spellblasting Potion
 20744;1;Minor Wizard Oil
 2782;0;Mishandled Recurve Bow
 7113;2;Mistscape Armor
@@ -4593,25 +4535,30 @@ GPS.ITENS_NOMES = [==[
 6429;2;Mistscape Wizard Hat
 10629;3;Mistwalker Boots
 3860;1;Mithril Bar
+285280;1;Mithril Blacksmith Hammer
 10508;2;Mithril Blunderbuss
 21228;1;Mithril Bound Trunk
 10561;1;Mithril Casing
+250609;2;Mithril Claws
+250610;2;Mithril Claymore
 7931;2;Mithril Coif
 10514;1;Mithril Frag Bomb
 10513;2;Mithril Gyro-Shot
 8364;1;Mithril Head Trout
 10510;2;Mithril Heavy-bore Rifle
 5758;2;Mithril Lockbox
-8506;2;Mithril Lotterybox
 10576;1;Mithril Mechanical Dragonling
 3858;1;Mithril Ore
-7924;2;Mithril Scale Bracers
-7925;2;Mithril Scale Gloves
-7920;2;Mithril Scale Pants
-7932;2;Mithril Scale Shoulders
+7924;2;Mithril Plate Bracers
+7925;2;Mithril Plate Gloves
+7920;2;Mithril Plate Pants
+7932;2;Mithril Plate Shoulders
 7967;2;Mithril Shield Spike
+250607;2;Mithril Shortsword
 7969;2;Mithril Spurs
+250611;2;Mithril Stiletto
 10559;1;Mithril Tube
+250608;2;Mithril Warhammer
 11415;1;Mixed Berries
 2823;2;Mo'grosh Can Opener
 2821;2;Mo'grosh Masher
@@ -4620,6 +4567,7 @@ GPS.ITENS_NOMES = [==[
 13099;3;Moccasins of the White Hare
 4542;1;Moist Cornbread
 18288;1;Molasses Firewater
+282702;2;Molok's Masher
 19163;4;Molten Belt
 16983;4;Molten Helm
 18506;3;Mongoose Boots
@@ -4632,12 +4580,14 @@ GPS.ITENS_NOMES = [==[
 4602;1;Moon Harvest Pumpkin
 1645;1;Moonberry Juice
 18632;1;Moonbrook Riot Taffy
+283545;2;Moonchaser's Headdress
 14342;1;Mooncloth
 14155;2;Mooncloth Bag
 15802;3;Mooncloth Boots
 14140;3;Mooncloth Circlet
 18409;3;Mooncloth Gloves
 14137;3;Mooncloth Leggings
+254133;1;Mooncloth Reagent Bag
 18486;3;Mooncloth Robe
 14139;3;Mooncloth Shoulders
 14138;3;Mooncloth Vest
@@ -4650,9 +4600,14 @@ GPS.ITENS_NOMES = [==[
 2532;1;Morning Star
 11040;1;Morrowgrain
 1206;2;Moss Agate
+284158;2;Mossflayer Warlord's Girdle
+284162;2;Mossflayer Witchdoctor's Robe
+247786;1;Mote of Magic
 13465;1;Mountain Silversage
 2898;1;Mountaineer Chestpiece
 13082;3;Mountainside Buckler
+279257;4;Mourning Handguards
+249873;1;Mrrggl Smrrthle
 4090;3;Mug O' Hurt
 3087;1;Mug of Shimmer Stout
 13073;3;Mugthol's Helm
@@ -4684,7 +4639,11 @@ GPS.ITENS_NOMES = [==[
 11419;0;Mysterious Unhatched Egg
 12037;1;Mystery Meat
 12214;1;Mystery Stew
+252452;1;Mystic Heavy Armor Kit
+252436;1;Mystic Medium Armor Kit
+252487;1;Mystic Rugged Armor Kit
 4832;2;Mystic Sarong
+252462;1;Mystic Thick Armor Kit
 14025;2;Mystic's Belt
 14366;2;Mystic's Bracelets
 14365;2;Mystic's Cape
@@ -4705,8 +4664,8 @@ GPS.ITENS_NOMES = [==[
 10177;2;Mystical Leggings
 10172;2;Mystical Mantle
 15938;2;Mystical Orb
-6216;1;Mystical Powder
 10178;2;Mystical Robe
+284850;2;Naga Caster's Staff
 7072;1;Naga Scale
 4449;2;Naraxis' Fang
 18229;0;Nat Pagle's Guide to Extreme Anglin'
@@ -4719,13 +4678,15 @@ GPS.ITENS_NOMES = [==[
 14110;1;Native Sandals
 14099;1;Native Sash
 14096;2;Native Vest
+287029;3;Nature Guardian's Legguards
 6052;1;Nature Protection Potion
-948;1;Nature Sword
+287038;3;Naturopathy Footpads
 1714;3;Necklace of Calisea
 5180;2;Necklace of Harmony
 2292;3;Necrology Robes
 2277;3;Necromancer Leggings
 13021;3;Needle Threader
+282703;2;Needletooth's Needletooth
 4477;2;Nefarious Buckler
 51;1;Neophyte's Boots
 52;0;Neophyte's Pants
@@ -4773,6 +4734,7 @@ GPS.ITENS_NOMES = [==[
 4828;2;Nightwind Belt
 2622;2;Nimar's Tribal Headdress
 7285;2;Nimble Leather Gloves
+260796;1;No Slip SAF-T Padding
 3019;2;Noble's Robe
 15214;2;Nobles Brand
 15156;2;Nocturnal Cap
@@ -4784,28 +4746,22 @@ GPS.ITENS_NOMES = [==[
 15158;2;Nocturnal Shoulder Pads
 15159;2;Nocturnal Tunic
 15160;2;Nocturnal Wristbands
+9752;1;Nomad Bands
+9753;2;Nomad Buckler
+9754;1;Nomad Cloak
+9755;1;Nomad Gloves
+9751;1;Nomad Sandals
+9750;1;Nomad Sash
+9756;2;Nomad Trousers
+9757;2;Nomad Tunic
 2078;2;Northern Shortsword
+18401;4;Nostro's Compendium of Dragon Slaying
 727;2;Notched Shortsword
 6124;0;Novice's Pants
+247789;1;Novice's Practice Wand
 6123;0;Novice's Robe
 6139;0;Novice's Robe
 18227;0;Nubless Pacifier
-58;1;OLDAcolyte's Belt
-141;1;OLDBrawler's Belt
-90;1;OLDDwarven Initiate's Belt
-92;1;OLDDwarven Initiate's Boots
-91;0;OLDDwarven Initiate's Pants
-93;1;OLDDwarven Initiate's Shirt
-46;1;OLDFootpad's Belt
-50;1;OLDInitiate's Belt
-137;1;OLDNeophyte's Belt
-54;1;OLDNovice's Belt
-152;1;OLDPrimitive Leather Belt
-41;1;OLDRecruit's Belt
-146;1;OLDRugged Trapper's Belt
-42;1;OLDSquire's Belt
-89;1;OLDThick Trapper's Shirt
-122;1;OLDThug Belt
 3193;2;Oak Mallet
 1831;0;Oaken War Staff
 12004;2;Obsidian Band
@@ -4813,8 +4769,10 @@ GPS.ITENS_NOMES = [==[
 13068;3;Obsidian Greaves
 22191;4;Obsidian Mail Tunic
 12035;2;Obsidian Pendant
-18732;1;Officer's Tabard
-18733;1;Officer's Tabard
+286572;2;Ogre Casting Cloak
+287008;3;Ogre Magi's Mantle
+282074;2;Ogre Sorcerer Belt
+18240;1;Ogre Tannin
 2226;2;Ogremage Staff
 1993;2;Ogremind Ring
 13117;3;Ogron's Sash
@@ -4825,15 +4783,12 @@ GPS.ITENS_NOMES = [==[
 6358;1;Oily Blackmouth
 732;1;Okra
 12032;2;Onyx Choker
-7548;2;Onyx Choker
 3417;3;Onyx Claymore
 12001;2;Onyx Ring
-7547;2;Onyx Ring
 5755;2;Onyx Shredder Plate
 15141;4;Onyxia Scale Breastplate
 15138;3;Onyxia Scale Cloak
-13472;4;Onyxia Scale Cloak
-13516;3;Onyxia's Cloak of C-Blockage
+285088;2;Ooze Dripping Robes
 20768;1;Oozing Bag
 11980;2;Opal Ring
 5207;2;Opaque Wand
@@ -4861,14 +4816,12 @@ GPS.ITENS_NOMES = [==[
 1815;0;Ornamental Mace
 2509;1;Ornate Blunderbuss
 10126;2;Ornate Bracers
-16664;2;Ornate Bracers
 10118;2;Ornate Breastplate
 4632;2;Ornate Bronze Lockbox
 2444;1;Ornate Buckler
 17190;1;Ornate Buckler
 10123;2;Ornate Circlet
 10120;2;Ornate Cloak
-3579;2;Ornate Copper Shoulders
 10121;2;Ornate Gauntlets
 10122;2;Ornate Girdle
 10119;2;Ornate Greaves
@@ -4878,13 +4831,14 @@ GPS.ITENS_NOMES = [==[
 7927;2;Ornate Mithril Gloves
 7937;2;Ornate Mithril Helm
 7926;2;Ornate Mithril Pants
-7928;2;Ornate Mithril Shoulder
+7928;2;Ornate Mithril Shoulders
 10125;2;Ornate Pauldrons
 10362;2;Ornate Shield
 5507;1;Ornate Spyglass
-20834;2;Ornate Spyglass XT
 18337;2;Orphic Bracers
 9488;3;Oscillating Power Hammer
+279253;4;Outlaw's Collar
+287010;3;Outrider's Gloves
 15500;2;Outrunner's Chestguard
 15501;2;Outrunner's Cloak
 15497;2;Outrunner's Cord
@@ -4916,22 +4870,6 @@ GPS.ITENS_NOMES = [==[
 1189;2;Overseer's Ring
 4796;2;Owl Bracers
 4822;2;Owl's Disk
-6210;1;PVP - Alliance Mine Deed
-6208;1;PVP - Alliance Tower Plans
-6209;1;PVP - Horde Mine Deed
-6207;1;PVP - Horde Tower Plans
-16035;1;PVP Cloth Helm Horde
-16037;1;PVP Cloth Legs Horde
-16036;1;PVP Cloth Robe Horde
-16038;1;PVP Cloth Shoulder Horde
-16030;1;PVP Plate Boots Alliance
-16027;1;PVP Plate Breastplate Alliance
-16034;1;PVP Plate Cloak Alliance
-16029;1;PVP Plate Gauntlets Alliance
-16026;1;PVP Plate Helm Alliance
-16028;1;PVP Plate Legplates Alliance
-16031;1;PVP Plate Shoulder Alliance
-16033;1;PVP Plate Wrist Alliance
 22293;1;Package of Cards
 2160;1;Padded Armor
 3591;1;Padded Belt
@@ -4954,6 +4892,7 @@ GPS.ITENS_NOMES = [==[
 15265;2;Painbringer
 12255;2;Pale Leggings
 5744;2;Pale Skinner
+273920;4;Pants of Conviction
 9431;3;Papal Fez
 10518;2;Parachute Cloak
 22287;1;Parcel of Cards
@@ -4992,9 +4931,15 @@ GPS.ITENS_NOMES = [==[
 15345;2;Pathfinder Shoulder Pads
 15346;2;Pathfinder Vest
 10318;1;Pattern: Admiral's Hat
+276986;1;Pattern: Azure Gustwoven Hood
+276987;1;Pattern: Azure Gustwoven Spaulders
 7085;2;Pattern: Azure Shoulders
 7089;1;Pattern: Azure Silk Cloak
 7114;1;Pattern: Azure Silk Gloves
+276990;1;Pattern: Azure Stormsewn Cowl
+276991;1;Pattern: Azure Stormsewn Epaulets
+276988;1;Pattern: Azure Windraveled Cover
+276989;1;Pattern: Azure Windraveled Drapes
 4301;3;Pattern: Barbaric Belt
 18949;1;Pattern: Barbaric Bracers
 4297;2;Pattern: Barbaric Gloves
@@ -5005,26 +4950,61 @@ GPS.ITENS_NOMES = [==[
 8387;2;Pattern: Big Voodoo Mask
 8389;2;Pattern: Big Voodoo Pants
 8386;2;Pattern: Big Voodoo Robe
+254044;1;Pattern: Black Cord
 15759;1;Pattern: Black Dragonscale Breastplate
+252939;1;Pattern: Black Dragonscale Helm
 15781;3;Pattern: Black Dragonscale Leggings
 15770;3;Pattern: Black Dragonscale Shoulders
+254102;1;Pattern: Black Gloves
+254028;1;Pattern: Black Handwraps
+254114;1;Pattern: Black Sandals
 5775;2;Pattern: Black Silk Pack
 10728;1;Pattern: Black Swashbuckler's Shirt
+254088;1;Pattern: Black Waistcord
 7289;1;Pattern: Black Whelp Cloak
+252761;1;Pattern: Black Whelp Slippers
 20576;1;Pattern: Black Whelp Tunic
 15751;1;Pattern: Blue Dragonscale Breastplate
+252938;1;Pattern: Blue Dragonscale Helm
 15763;3;Pattern: Blue Dragonscale Shoulders
 6272;1;Pattern: Blue Linen Robe
 6270;1;Pattern: Blue Linen Vest
 6274;1;Pattern: Blue Overalls
-7093;2;Pattern: Boots of Darkness
+252883;1;Pattern: Blue Suede Armor
+252886;1;Pattern: Blue Suede Belt
+252888;1;Pattern: Blue Suede Bracers
+252866;1;Pattern: Blue Suede Gloves
+252890;1;Pattern: Blue Suede Hat
+252878;1;Pattern: Blue Suede Pants
+252859;1;Pattern: Blue Suede Shoes
+252881;1;Pattern: Blue Suede Shoulders
+273995;1;Pattern: Boots of Conviction
 4352;2;Pattern: Boots of the Enchanter
 14510;3;Pattern: Bottomless Bag
+254140;1;Pattern: Bottomless Reagent Bag
+252771;1;Pattern: Brawler's Leather Armor
+252765;1;Pattern: Brawler's Leather Belt
+252786;1;Pattern: Brawler's Leather Boots
+252777;1;Pattern: Brawler's Leather Gloves
+252814;1;Pattern: Brawler's Leather Helm
+252798;1;Pattern: Brawler's Leather Hood
+252820;1;Pattern: Brawler's Leather Legguards
+252792;1;Pattern: Brawler's Leather Pants
+252805;1;Pattern: Brawler's Leather Tunic
 14627;1;Pattern: Bright Yellow Shirt
 14484;2;Pattern: Brightcloth Cloak
 14479;2;Pattern: Brightcloth Gloves
 14494;2;Pattern: Brightcloth Pants
 14478;2;Pattern: Brightcloth Robe
+274491;1;Pattern: Centaur Hoofwarmers
+252909;1;Pattern: Charged Scorpid Belt
+252936;1;Pattern: Charged Scorpid Boots
+252927;1;Pattern: Charged Scorpid Bracers
+252930;1;Pattern: Charged Scorpid Gauntlets
+252915;1;Pattern: Charged Scorpid Helm
+252934;1;Pattern: Charged Scorpid Leggings
+252917;1;Pattern: Charged Scorpid Shoulders
+252932;1;Pattern: Charged Scorpid Vest
 15737;2;Pattern: Chimeric Boots
 15729;1;Pattern: Chimeric Gloves
 15746;2;Pattern: Chimeric Leggings
@@ -5034,16 +5014,38 @@ GPS.ITENS_NOMES = [==[
 14476;2;Pattern: Cindercloth Gloves
 14490;2;Pattern: Cindercloth Pants
 14471;2;Pattern: Cindercloth Vest
+279319;1;Pattern: Cloak of Earth and Sky
+276978;1;Pattern: Cloudy Gustwoven Hood
+276979;1;Pattern: Cloudy Gustwoven Spaulders
+276982;1;Pattern: Cloudy Stormsewn Cowl
+276983;1;Pattern: Cloudy Stormsewn Epaulets
+276980;1;Pattern: Cloudy Windraveled Cover
+276981;1;Pattern: Cloudy Windraveled Drapes
 10316;2;Pattern: Colorful Kilt
 8384;3;Pattern: Comfortable Leather Hat
 21371;3;Pattern: Core Felcloth Bag
 7087;1;Pattern: Crimson Silk Cloak
 7088;1;Pattern: Crimson Silk Robe
 7084;2;Pattern: Crimson Silk Shoulders
+252762;1;Pattern: Dark Leather Boots
 7360;2;Pattern: Dark Leather Gloves
 4296;2;Pattern: Dark Leather Shoulders
 2409;2;Pattern: Dark Leather Tunic
 6401;1;Pattern: Dark Silk Shirt
+252892;1;Pattern: Dawn Armor
+252773;1;Pattern: Defender's Leather Armor
+252767;1;Pattern: Defender's Leather Belt
+252788;1;Pattern: Defender's Leather Boots
+252779;1;Pattern: Defender's Leather Gloves
+252816;1;Pattern: Defender's Leather Helm
+252800;1;Pattern: Defender's Leather Hood
+252822;1;Pattern: Defender's Leather Kilt
+252794;1;Pattern: Defender's Leather Pants
+252807;1;Pattern: Defender's Leather Tunic
+274011;1;Pattern: Demonheart Boots
+274009;1;Pattern: Demonheart Gloves
+274008;1;Pattern: Demonheart Leggings
+274010;1;Pattern: Demonheart Spaulders
 6476;2;Pattern: Deviate Scale Belt
 6474;1;Pattern: Deviate Scale Cloak
 6475;1;Pattern: Deviate Scale Gloves
@@ -5052,11 +5054,29 @@ GPS.ITENS_NOMES = [==[
 7452;3;Pattern: Dusky Boots
 7449;2;Pattern: Dusky Leather Leggings
 7362;1;Pattern: Earthen Leather Shoulders
+254000;1;Pattern: Earthen Leggings
 7086;2;Pattern: Earthen Silk Belt
+254020;1;Pattern: Earthen Silk Cuffs
+254018;1;Pattern: Earthen Silk Gloves
+254016;1;Pattern: Earthen Silk Hood
+254034;1;Pattern: Earthen Silk Shoulders
+254014;1;Pattern: Earthen Silk Slippers
+254094;1;Pattern: Earthenweave Boots
+254078;1;Pattern: Earthenweave Cord
+254138;1;Pattern: Earthenweave Crown
+254132;1;Pattern: Earthenweave Cuffs
+254076;1;Pattern: Earthenweave Gloves
+254126;1;Pattern: Earthenweave Leggings
+254120;1;Pattern: Earthenweave Mantle
+254122;1;Pattern: Earthenweave Vest
+279303;1;Pattern: Elderwild Pants
+279301;1;Pattern: Elderwild Waistcord
 22307;1;Pattern: Enchanted Mageweave Pouch
 22308;1;Pattern: Enchanted Runecloth Bag
 14630;1;Pattern: Enchanter's Cowl
-21369;1;Pattern: Felcloth Bag
+279304;1;Pattern: Eternity Pauldrons
+279318;1;Pattern: Fel Cape
+279320;1;Pattern: Felblood Soul Bag
 14492;2;Pattern: Felcloth Boots
 14496;2;Pattern: Felcloth Hood
 14483;1;Pattern: Felcloth Pants
@@ -5064,10 +5084,43 @@ GPS.ITENS_NOMES = [==[
 14508;2;Pattern: Felcloth Shoulders
 21722;2;Pattern: Festival Dress
 21723;2;Pattern: Festive Red Pant Suit
+254042;1;Pattern: Fiery Cord
+254100;1;Pattern: Fiery Gloves
+254026;1;Pattern: Fiery Handwraps
+254112;1;Pattern: Fiery Sandals
+254086;1;Pattern: Fiery Waistcord
+253980;1;Pattern: Filigreed Flame Circlet
+253906;1;Pattern: Filigreed Flame Gown
+253942;1;Pattern: Filigreed Flame Leggings
+253984;1;Pattern: Filigreed Pearly Circlet
+253910;1;Pattern: Filigreed Pearly Gown
+253946;1;Pattern: Filigreed Pearly Leggings
+253976;1;Pattern: Filigreed Pristine Circlet
+253902;1;Pattern: Filigreed Pristine Gown
+253938;1;Pattern: Filigreed Pristine Leggings
+253982;1;Pattern: Filigreed Shadow Circlet
+253908;1;Pattern: Filigreed Shadow Gown
+253944;1;Pattern: Filigreed Shadow Leggings
+253986;1;Pattern: Filigreed Shining Circlet
+253912;1;Pattern: Filigreed Shining Gown
+253948;1;Pattern: Filigreed Shining Leggings
+253978;1;Pattern: Filigreed Silky Circlet
+253904;1;Pattern: Filigreed Silky Gown
+253940;1;Pattern: Filigreed Silky Leggings
 2406;2;Pattern: Fine Leather Boots
 2408;2;Pattern: Fine Leather Gloves
 5972;2;Pattern: Fine Leather Pants
+253894;1;Pattern: Flame Boots
+253954;1;Pattern: Flame Circlet
+253918;1;Pattern: Flame Gloves
+253966;1;Pattern: Flame Gown
+253992;1;Pattern: Flame Leggings
+253930;1;Pattern: Flame Sash
 18265;3;Pattern: Flarecore Wraps
+252812;1;Pattern: Forceful Heavy Armor Kit
+252784;1;Pattern: Forceful Medium Armor Kit
+252942;1;Pattern: Forceful Rugged Armor Kit
+252834;1;Pattern: Forceful Thick Armor Kit
 15740;1;Pattern: Frostsaber Boots
 15761;2;Pattern: Frostsaber Gloves
 15747;2;Pattern: Frostsaber Leggings
@@ -5076,13 +5129,33 @@ GPS.ITENS_NOMES = [==[
 14489;2;Pattern: Frostweave Pants
 14467;2;Pattern: Frostweave Robe
 14466;2;Pattern: Frostweave Tunic
+254040;1;Pattern: Frothing Cord
+254098;1;Pattern: Frothing Gloves
+254024;1;Pattern: Frothing Handwraps
+254110;1;Pattern: Frothing Sandals
+254084;1;Pattern: Frothing Waistcord
 14635;1;Pattern: Gem-studded Leather Belt
 14473;2;Pattern: Ghostweave Belt
+254130;1;Pattern: Ghostweave Boots
+254074;1;Pattern: Ghostweave Cord
 14477;2;Pattern: Ghostweave Gloves
+254136;1;Pattern: Ghostweave Hood
+254128;1;Pattern: Ghostweave Mantle
 14495;2;Pattern: Ghostweave Pants
 14480;2;Pattern: Ghostweave Vest
+254038;1;Pattern: Gilded Cord
+254096;1;Pattern: Gilded Gloves
+254022;1;Pattern: Gilded Handwraps
+254108;1;Pattern: Gilded Sandals
+254082;1;Pattern: Gilded Waistcord
+273989;1;Pattern: Gloves of Conviction
 14511;4;Pattern: Gloves of Spell Mastery
 17722;2;Pattern: Gloves of the Greatfather
+254046;1;Pattern: Golden Cord
+254104;1;Pattern: Golden Gloves
+254030;1;Pattern: Golden Handwraps
+254116;1;Pattern: Golden Sandals
+254090;1;Pattern: Golden Waistcord
 2601;2;Pattern: Gray Woolen Robe
 6275;1;Pattern: Greater Adept's Robe
 15726;1;Pattern: Green Dragonscale Breastplate
@@ -5094,15 +5167,36 @@ GPS.ITENS_NOMES = [==[
 7450;2;Pattern: Green Whelp Armor
 7451;2;Pattern: Green Whelp Bracers
 4292;2;Pattern: Green Woolen Bag
-6273;1;Pattern: Green Woolen Robe
+273999;1;Pattern: Grimstitch Boots
+273997;1;Pattern: Grimstitch Gloves
+273996;1;Pattern: Grimstitch Pants
+273998;1;Pattern: Grimstitch Spaulders
+273963;1;Pattern: Grovekeeper Boots
+273965;1;Pattern: Grovekeeper Gauntlets
+273953;1;Pattern: Grovekeeper Grips
+273961;1;Pattern: Grovekeeper Handguards
+273956;1;Pattern: Grovekeeper Kilt
+273964;1;Pattern: Grovekeeper Leggings
+273960;1;Pattern: Grovekeeper Legguards
+273958;1;Pattern: Grovekeeper Mantle
+273957;1;Pattern: Grovekeeper Mitts
+273962;1;Pattern: Grovekeeper Pauldrons
+273959;1;Pattern: Grovekeeper Sandals
+273954;1;Pattern: Grovekeeper Shoulderpads
+273966;1;Pattern: Grovekeeper Spaulders
+273955;1;Pattern: Grovekeeper Stompers
+273967;1;Pattern: Grovekeeper Treads
+273952;1;Pattern: Grovekeeper Trousers
 4299;2;Pattern: Guardian Armor
 4298;3;Pattern: Guardian Belt
 5974;2;Pattern: Guardian Cloak
 4300;2;Pattern: Guardian Leather Bracers
+273993;1;Pattern: Handguards of Conviction
 7092;2;Pattern: Hands of Darkness
 7364;2;Pattern: Heavy Earthen Gloves
 18731;1;Pattern: Heavy Leather Ball
 15743;2;Pattern: Heavy Scorpid Belt
+252928;1;Pattern: Heavy Scorpid Boots
 15724;1;Pattern: Heavy Scorpid Bracers
 15738;2;Pattern: Heavy Scorpid Gauntlets
 15762;1;Pattern: Heavy Scorpid Helm
@@ -5110,18 +5204,47 @@ GPS.ITENS_NOMES = [==[
 15774;2;Pattern: Heavy Scorpid Shoulders
 15727;2;Pattern: Heavy Scorpid Vest
 4346;2;Pattern: Heavy Woolen Cloak
+12716;3;Pattern: Helm of the Great Chief
 7361;2;Pattern: Herbalist's Gloves
 18518;4;Pattern: Hide of the Wild
 4294;2;Pattern: Hillman's Belt
+252804;1;Pattern: Hillman's Leather Boots
 4293;2;Pattern: Hillman's Leather Vest
 4355;1;Pattern: Icy Cloak
+12728;4;Pattern: Invulnerable Mail
 15760;3;Pattern: Ironfeather Breastplate
+252895;1;Pattern: Ironfeather Leggings
 15735;1;Pattern: Ironfeather Shoulders
 5083;2;Pattern: Kodo Hide Bag
 10314;1;Pattern: Lavender Mageweave Shirt
+273992;1;Pattern: Leggings of Conviction
+277716;1;Pattern: Light Leather Reagent Bag
+253665;1;Pattern: Linen Reagent Bag
 15771;3;Pattern: Living Breastplate
+252891;1;Pattern: Living Crown
 15752;3;Pattern: Living Leggings
 15734;1;Pattern: Living Shoulders
+254036;1;Pattern: Mageweave Reagent Bag
+279316;1;Pattern: Mana-infused Cord
+273975;1;Pattern: Manaflare Boots
+273973;1;Pattern: Manaflare Gloves
+273974;1;Pattern: Manaflare Mantle
+273972;1;Pattern: Manaflare Pants
+273990;1;Pattern: Mantle of Conviction
+252832;1;Pattern: Mender's Leather Belt
+252864;1;Pattern: Mender's Leather Boots
+252857;1;Pattern: Mender's Leather Bracers
+252871;1;Pattern: Mender's Leather Gauntlets
+252842;1;Pattern: Mender's Leather Gloves
+252847;1;Pattern: Mender's Leather Shoes
+252852;1;Pattern: Mender's Leather Shoulders
+252876;1;Pattern: Mender's Leather Waistguard
+252925;1;Pattern: Mender's Mail Belt
+252899;1;Pattern: Mender's Mail Boots
+252907;1;Pattern: Mender's Mail Bracers
+252921;1;Pattern: Mender's Mail Gauntlets
+252913;1;Pattern: Mender's Mail Sabatons
+252903;1;Pattern: Mender's Mail Shoulders
 14526;1;Pattern: Mooncloth
 14499;2;Pattern: Mooncloth Bag
 14509;3;Pattern: Mooncloth Circlet
@@ -5129,20 +5252,68 @@ GPS.ITENS_NOMES = [==[
 18487;1;Pattern: Mooncloth Robe
 14507;3;Pattern: Mooncloth Shoulders
 14501;3;Pattern: Mooncloth Vest
+252764;1;Pattern: Moonglow Boots
 6710;2;Pattern: Moonglow Vest
+279306;1;Pattern: Mourning Handguards
 5786;1;Pattern: Murloc Scale Belt
 5789;2;Pattern: Murloc Scale Bracers
 5787;1;Pattern: Murloc Scale Breastplate
+252763;1;Pattern: Murloc Scale Shoes
+252811;1;Pattern: Mystic Heavy Armor Kit
+252783;1;Pattern: Mystic Medium Armor Kit
+252941;1;Pattern: Mystic Rugged Armor Kit
+252833;1;Pattern: Mystic Thick Armor Kit
+254066;1;Pattern: Netherflame Cuffs
+254054;1;Pattern: Netherflame Shoulders
+254064;1;Pattern: Netherfroth Cuffs
+254052;1;Pattern: Netherfroth Shoulders
+254062;1;Pattern: Nethergeld Cuffs
+254050;1;Pattern: Nethergeld Shoulders
+254072;1;Pattern: Netherlight Cuffs
+254060;1;Pattern: Netherlight Shoulders
+254068;1;Pattern: Netherpearl Cuffs
+254056;1;Pattern: Netherpearl Shoulders
+254070;1;Pattern: Nethershine Cuffs
+254058;1;Pattern: Nethershine Shoulders
 8388;2;Pattern: Nightscape Cloak
 8409;2;Pattern: Nightscape Shoulders
-15769;3;Pattern: Onyxia Scale Cloak
 10311;1;Pattern: Orange Martial Shirt
+279302;1;Pattern: Outlaw's Collar
+273988;1;Pattern: Pants of Conviction
+273994;1;Pattern: Pauldrons of Conviction
+253898;1;Pattern: Pearly Boots
+253958;1;Pattern: Pearly Circlet
+253922;1;Pattern: Pearly Gloves
+253970;1;Pattern: Pearly Gown
+253996;1;Pattern: Pearly Leggings
+253934;1;Pattern: Pearly Sash
 4348;2;Pattern: Phoenix Gloves
 4349;2;Pattern: Phoenix Pants
 7363;2;Pattern: Pilferer's Gloves
 10317;1;Pattern: Pink Mageweave Shirt
+253890;1;Pattern: Pristine Boots
+253950;1;Pattern: Pristine Circlet
+253914;1;Pattern: Pristine Gloves
+253962;1;Pattern: Pristine Gown
+253988;1;Pattern: Pristine Leggings
+253926;1;Pattern: Pristine Sash
+252940;1;Pattern: Pristine Scorpid Leggings
+252826;1;Pattern: Prowler's Leather Belt
+252860;1;Pattern: Prowler's Leather Boots
+252853;1;Pattern: Prowler's Leather Bracers
+252867;1;Pattern: Prowler's Leather Gauntlets
+252836;1;Pattern: Prowler's Leather Gloves
+252843;1;Pattern: Prowler's Leather Shoes
+252848;1;Pattern: Prowler's Leather Shoulders
+252872;1;Pattern: Prowler's Leather Waistguard
+254048;1;Pattern: Radiant Cord
+254106;1;Pattern: Radiant Gloves
+254032;1;Pattern: Radiant Handwraps
+254118;1;Pattern: Radiant Sandals
+254092;1;Pattern: Radiant Waistcord
 13288;2;Pattern: Raptor Hide Belt
 13287;2;Pattern: Raptor Hide Harness
+252937;1;Pattern: Red Dragonscale Leggings
 5771;1;Pattern: Red Linen Bag
 2598;2;Pattern: Red Linen Robe
 6271;2;Pattern: Red Linen Vest
@@ -5156,15 +5327,19 @@ GPS.ITENS_NOMES = [==[
 4345;2;Pattern: Red Woolen Boots
 4347;2;Pattern: Reinforced Woolen Shoulders
 4354;3;Pattern: Rich Purple Silk Shirt
+279317;1;Pattern: Rime-encrusted Boots
 14513;4;Pattern: Robe of the Archmage
 14514;4;Pattern: Robe of the Void
 5773;2;Pattern: Robes of Arcana
+279315;1;Pattern: Robes of Fiery Devastation
 7288;2;Pattern: Rugged Leather Pants
 14468;1;Pattern: Runecloth Bag
 14488;1;Pattern: Runecloth Boots
+254124;1;Pattern: Runecloth Cuffs
 14481;1;Pattern: Runecloth Gloves
 14498;2;Pattern: Runecloth Headband
 14491;2;Pattern: Runecloth Pants
+254080;1;Pattern: Runecloth Reagent Bag
 14469;1;Pattern: Runecloth Robe
 14504;2;Pattern: Runecloth Shoulders
 14470;2;Pattern: Runecloth Tunic
@@ -5178,28 +5353,135 @@ GPS.ITENS_NOMES = [==[
 15756;1;Pattern: Runic Leather Headband
 15765;2;Pattern: Runic Leather Pants
 15777;2;Pattern: Runic Leather Shoulders
+253896;1;Pattern: Shadow Boots
+253956;1;Pattern: Shadow Circlet
+253920;1;Pattern: Shadow Gloves
+253968;1;Pattern: Shadow Gown
 4351;2;Pattern: Shadow Hood
+253994;1;Pattern: Shadow Leggings
+253932;1;Pattern: Shadow Sash
 10463;2;Pattern: Shadoweave Mask
 18239;1;Pattern: Shadowskin Gloves
 18519;4;Pattern: Shifting Cloak
+253900;1;Pattern: Shining Boots
+253960;1;Pattern: Shining Circlet
+253924;1;Pattern: Shining Gloves
+253972;1;Pattern: Shining Gown
+253998;1;Pattern: Shining Leggings
+253936;1;Pattern: Shining Sash
+253974;1;Pattern: Silk Reagent Bag
+253892;1;Pattern: Silky Boots
+253952;1;Pattern: Silky Circlet
+253916;1;Pattern: Silky Gloves
+253964;1;Pattern: Silky Gown
+253990;1;Pattern: Silky Leggings
+253928;1;Pattern: Silky Sash
+252830;1;Pattern: Skirmisher's Leather Belt
+252840;1;Pattern: Skirmisher's Leather Gloves
+252924;1;Pattern: Skirmisher's Mail Belt
+252898;1;Pattern: Skirmisher's Mail Boots
+252906;1;Pattern: Skirmisher's Mail Bracers
+252920;1;Pattern: Skirmisher's Mail Gauntlets
+252912;1;Pattern: Skirmisher's Mail Sabatons
+252902;1;Pattern: Skirmisher's Mail Shoulders
+252827;1;Pattern: Skulker's Leather Belt
+252861;1;Pattern: Skulker's Leather Boots
+252854;1;Pattern: Skulker's Leather Bracers
+252868;1;Pattern: Skulker's Leather Gauntlets
+252837;1;Pattern: Skulker's Leather Gloves
+252844;1;Pattern: Skulker's Leather Shoes
+252849;1;Pattern: Skulker's Leather Shoulder
+252873;1;Pattern: Skulker's Leather Waistguard
+252831;1;Pattern: Skycaller's Leather Belt
+252863;1;Pattern: Skycaller's Leather Boots
+252856;1;Pattern: Skycaller's Leather Bracers
+252870;1;Pattern: Skycaller's Leather Gauntlets
+252841;1;Pattern: Skycaller's Leather Gloves
+252846;1;Pattern: Skycaller's Leather Shoes
+252851;1;Pattern: Skycaller's Leather Shoulders
+252875;1;Pattern: Skycaller's Leather Waistguard
+252923;1;Pattern: Skycaller's Mail Belt
+252897;1;Pattern: Skycaller's Mail Boots
+252905;1;Pattern: Skycaller's Mail Bracers
+252919;1;Pattern: Skycaller's Mail Gauntlets
+252911;1;Pattern: Skycaller's Mail Sabatons
+252901;1;Pattern: Skycaller's Mail Shoulders
 21358;1;Pattern: Soul Pouch
 4353;2;Pattern: Spider Belt
 4350;2;Pattern: Spider Silk Slippers
+276545;1;Pattern: Spiritcaller Boots
+274006;1;Pattern: Spiritcaller Epaulets
+274005;1;Pattern: Spiritcaller Gauntlets
+276543;1;Pattern: Spiritcaller Gloves
+274007;1;Pattern: Spiritcaller Greaves
+274001;1;Pattern: Spiritcaller Grips
+276542;1;Pattern: Spiritcaller Kilt
+274000;1;Pattern: Spiritcaller Leggings
+276544;1;Pattern: Spiritcaller Mantle
+274004;1;Pattern: Spiritcaller Pants
+274002;1;Pattern: Spiritcaller Spaulders
+274003;1;Pattern: Spiritcaller Treads
+252828;1;Pattern: Stalker's Leather Belt
+252838;1;Pattern: Stalker's Leather Gloves
+252922;1;Pattern: Stalker's Mail Belt
+252896;1;Pattern: Stalker's Mail Boots
+252904;1;Pattern: Stalker's Mail Bracers
+252918;1;Pattern: Stalker's Mail Gauntlets
+252910;1;Pattern: Stalker's Mail Sabatons
+252900;1;Pattern: Stalker's Mail Shoulders
 4356;2;Pattern: Star Belt
-10324;2;Pattern: Stormcloth Boots
-10304;2;Pattern: Stormcloth Gloves
-10319;2;Pattern: Stormcloth Headband
-10303;2;Pattern: Stormcloth Pants
-10322;2;Pattern: Stormcloth Shoulders
-10313;2;Pattern: Stormcloth Vest
+12703;3;Pattern: Storm Gauntlets
+254686;1;Pattern: Stormcloth Boots
+254682;1;Pattern: Stormcloth Gloves
+254684;1;Pattern: Stormcloth Headband
+254681;1;Pattern: Stormcloth Pants
+254685;1;Pattern: Stormcloth Shoulders
+252775;1;Pattern: Stormrider's Leather Armor
+252769;1;Pattern: Stormrider's Leather Belt
+252790;1;Pattern: Stormrider's Leather Boots
+252781;1;Pattern: Stormrider's Leather Gloves
+252818;1;Pattern: Stormrider's Leather Helm
+252802;1;Pattern: Stormrider's Leather Hood
+252824;1;Pattern: Stormrider's Leather Kilt
+252796;1;Pattern: Stormrider's Leather Pants
+252809;1;Pattern: Stormrider's Leather Tunic
 15753;3;Pattern: Stormshroud Armor
 21548;3;Pattern: Stormshroud Gloves
 15741;1;Pattern: Stormshroud Pants
 15764;3;Pattern: Stormshroud Shoulders
 6390;2;Pattern: Stylish Blue Shirt
 6391;2;Pattern: Stylish Green Shirt
+252929;1;Pattern: Supple Scorpid Belt
+252908;1;Pattern: Supple Scorpid Boots
+252916;1;Pattern: Supple Scorpid Bracers
+252931;1;Pattern: Supple Scorpid Helm
+252914;1;Pattern: Supple Scorpid Leggings
+252935;1;Pattern: Supple Scorpid Sabatons
+252926;1;Pattern: Supple Scorpid Shoulders
+252933;1;Pattern: Supple Scorpid Vest
+275584;1;Pattern: Swarmtender's Cord
+275585;1;Pattern: Swarmtender's Footpads
+275583;1;Pattern: Swarmtender's Gloves
 7453;2;Pattern: Swift Boots
 5788;2;Pattern: Thick Murloc Armor
+252893;1;Pattern: Timbermaw Tunic
+252877;1;Pattern: Tooled Leather Armor
+252858;1;Pattern: Tooled Leather Belt
+252865;1;Pattern: Tooled Leather Boots
+252885;1;Pattern: Tooled Leather Bracers
+252882;1;Pattern: Tooled Leather Crown
+252887;1;Pattern: Tooled Leather Epaulets
+252880;1;Pattern: Tooled Leather Gauntlets
+252889;1;Pattern: Tooled Leather Pants
+252774;1;Pattern: Totemic Leather Armor
+252768;1;Pattern: Totemic Leather Belt
+252789;1;Pattern: Totemic Leather Boots
+252780;1;Pattern: Totemic Leather Gloves
+252817;1;Pattern: Totemic Leather Helm
+252801;1;Pattern: Totemic Leather Hood
+252823;1;Pattern: Totemic Leather Leggings
+252795;1;Pattern: Totemic Leather Pants
+252808;1;Pattern: Totemic Leather Tunic
 8399;2;Pattern: Tough Scorpid Boots
 8397;2;Pattern: Tough Scorpid Bracers
 8395;2;Pattern: Tough Scorpid Breastplate
@@ -5207,30 +5489,75 @@ GPS.ITENS_NOMES = [==[
 8402;2;Pattern: Tough Scorpid Helm
 8401;2;Pattern: Tough Scorpid Leggings
 8400;2;Pattern: Tough Scorpid Shoulders
+279305;1;Pattern: Tranquil Wristguards
+252772;1;Pattern: Trapper's Leather Armor
+252766;1;Pattern: Trapper's Leather Belt
+252787;1;Pattern: Trapper's Leather Boots
+252778;1;Pattern: Trapper's Leather Gloves
+252815;1;Pattern: Trapper's Leather Helm
+252799;1;Pattern: Trapper's Leather Hood
+252821;1;Pattern: Trapper's Leather Legguards
+252793;1;Pattern: Trapper's Leather Pants
+252806;1;Pattern: Trapper's Leather Tunic
+273991;1;Pattern: Treads of Conviction
 7091;2;Pattern: Truefaith Gloves
 14512;4;Pattern: Truefaith Vestments
 8385;1;Pattern: Turtle Scale Gloves
 10326;1;Pattern: Tuxedo Jacket
 10323;1;Pattern: Tuxedo Pants
 10321;1;Pattern: Tuxedo Shirt
+275581;1;Pattern: Venomspew Cord
+275582;1;Pattern: Venomspew Footpads
+275580;1;Pattern: Venomspew Gloves
 15749;2;Pattern: Volcanic Breastplate
 15732;2;Pattern: Volcanic Leggings
 15775;2;Pattern: Volcanic Shoulders
 15742;1;Pattern: Warbear Harness
+252894;1;Pattern: Warbear Helm
 15754;1;Pattern: Warbear Woolies
+252829;1;Pattern: Warden's Leather Belt
+252862;1;Pattern: Warden's Leather Boots
+252855;1;Pattern: Warden's Leather Bracers
+252869;1;Pattern: Warden's Leather Gauntlets
+252839;1;Pattern: Warden's Leather Gloves
+252845;1;Pattern: Warden's Leather Shoes
+252850;1;Pattern: Warden's Leather Shoulders
+252874;1;Pattern: Warden's Leather Waistguard
 10301;2;Pattern: White Bandit Mask
 2407;2;Pattern: White Leather Jerkin
 10325;1;Pattern: White Wedding Dress
 15773;2;Pattern: Wicked Leather Armor
 15768;2;Pattern: Wicked Leather Belt
+252879;1;Pattern: Wicked Leather Boots
 15728;2;Pattern: Wicked Leather Bracers
 15725;1;Pattern: Wicked Leather Gauntlets
 15744;2;Pattern: Wicked Leather Headband
 15757;2;Pattern: Wicked Leather Pants
+252884;1;Pattern: Wicked Leather Shoulders
+279307;1;Pattern: Wild Leather Armor Kit
+273969;1;Pattern: Wildstalker's Gauntlets
+273971;1;Pattern: Wildstalker's Greaves
+273968;1;Pattern: Wildstalker's Legguards
+273970;1;Pattern: Wildstalker's Spaulders
+12691;2;Pattern: Wildthorn Mail
+252776;1;Pattern: Wisdom's Leather Armor
+252770;1;Pattern: Wisdom's Leather Belt
+252791;1;Pattern: Wisdom's Leather Boots
+252782;1;Pattern: Wisdom's Leather Gloves
+252819;1;Pattern: Wisdom's Leather Helm
+252803;1;Pattern: Wisdom's Leather Hood
+252825;1;Pattern: Wisdom's Leather Leggings
+252797;1;Pattern: Wisdom's Leather Pants
+252810;1;Pattern: Wisdom's Leather Tunic
 14485;2;Pattern: Wizardweave Leggings
 14500;2;Pattern: Wizardweave Robe
 14505;2;Pattern: Wizardweave Turban
+253668;1;Pattern: Woolen Reagent Bag
 2868;2;Patterned Bronze Bracers
+273926;4;Pauldrons of Conviction
+273950;4;Pauldrons of Glory
+287042;3;Pauldrons of the Stone Guardian
+249865;1;Peace Tea
 2447;1;Peacebloom
 5542;2;Pearl-clasped Cloak
 1406;2;Pearl-encrusted Spear
@@ -5247,7 +5574,6 @@ GPS.ITENS_NOMES = [==[
 15432;2;Peerless Shoulders
 8182;1;Pellet Rifle
 9425;3;Pendulum of Doom
-2481;1;Peon Sword
 15323;2;Percussion Shotgun
 6471;1;Perfect Deviate Scale
 21829;1;Perfume Bottle
@@ -5257,7 +5583,6 @@ GPS.ITENS_NOMES = [==[
 5347;1;Pestilent Wand
 13342;1;Pet Fish
 20030;0;Pet Rock
-13343;1;Pet Stone
 18343;2;Petrified Band
 1958;2;Petrified Shinbone
 9509;3;Petrolspill Leggings
@@ -5288,6 +5613,7 @@ GPS.ITENS_NOMES = [==[
 15561;2;Pillager's Leggings
 15562;2;Pillager's Pauldrons
 15563;2;Pillager's Shield
+263512;1;Pincer Bites
 10290;1;Pink Dye
 10055;1;Pink Mageweave Shirt
 6517;1;Pioneer Belt
@@ -5299,6 +5625,7 @@ GPS.ITENS_NOMES = [==[
 6269;2;Pioneer Trousers
 6268;2;Pioneer Tunic
 9276;1;Pirate's Footlocker
+249426;1;Pitchblende
 1485;0;Pitchfork
 5238;1;Pitchwood Wand
 2057;1;Pitted Defias Shortsword
@@ -5306,11 +5633,24 @@ GPS.ITENS_NOMES = [==[
 13466;1;Plaguebloom
 18736;3;Plaguehound Leggings
 8383;1;Plain Letter
+274976;1;Plain Ol' Paletusk
 2612;1;Plain Robe
 2039;3;Plains Ring
+251358;1;Plans: Acolyte's Boots
+251368;1;Plans: Acolyte's Chain Belt
+251353;1;Plans: Acolyte's Chain Helm
+251348;1;Plans: Acolyte's Chain Leggings
+251343;1;Plans: Acolyte's Chain Shirt
+251363;1;Plans: Acolyte's Gloves
+251383;1;Plans: Acolyte's Silvered Chain Helm
+251378;1;Plans: Acolyte's Silvered Chain Leggings
+251373;1;Plans: Acolyte's Silvered Chain Shirt
 12835;3;Plans: Annihilator
 12834;3;Plans: Arcanite Champion
 12838;3;Plans: Arcanite Reaper
+279314;1;Plans: Azerothium Legplates
+276984;1;Plans: Azure Skyforged Helm
+276985;1;Plans: Azure Skyforged Pauldrons
 7981;2;Plans: Barbaric Iron Boots
 7979;2;Plans: Barbaric Iron Breastplate
 7982;2;Plans: Barbaric Iron Gloves
@@ -5318,26 +5658,58 @@ GPS.ITENS_NOMES = [==[
 7978;2;Plans: Barbaric Iron Shoulders
 22220;3;Plans: Black Grasp of the Destroyer
 12825;2;Plans: Blazing Rapier
-12817;3;Plans: Bleakwood Hew
-12831;3;Plans: Blood Talon
+251444;1;Plans: Blessed Plate Belt
+251439;1;Plans: Blessed Plate Boots
+251442;1;Plans: Blessed Plate Bracers
+251446;1;Plans: Blessed Plate Chest
+251440;1;Plans: Blessed Plate Gauntlet
+251445;1;Plans: Blessed Plate Helm
+251443;1;Plans: Blessed Plate Leggings
+251438;1;Plans: Blessed Plate Pauldrons
 7992;2;Plans: Blue Glittering Axe
+251468;1;Plans: Bold Dirk
+251454;1;Plans: Brass Knuckles
+251453;1;Plans: Breastplate of Salvation
+251455;1;Plans: Bronze Dory
+251464;1;Plans: Charged Mithril Battleaxe
+276976;1;Plans: Cloudy Skyforged Helm
+276977;1;Plans: Cloudy Skyforged Pauldrons
+275601;1;Plans: Clutchlord's Grips
+275603;1;Plans: Clutchlord's Stompers
+275602;1;Plans: Clutchlord's Support
 3609;2;Plans: Copper Chain Vest
 12830;1;Plans: Corruption
+285289;1;Plans: Cracked Blacksmith Hammer
+251359;1;Plans: Crusader's Boots
+251369;1;Plans: Crusader's Chain Belt
+251354;1;Plans: Crusader's Chain Helm
+251349;1;Plans: Crusader's Chain Leggings
+251344;1;Plans: Crusader's Chain Shirt
+251364;1;Plans: Crusader's Gloves
+251384;1;Plans: Crusader's Silvered Chain Helm
+251379;1;Plans: Crusader's Silvered Chain Leggings
+251374;1;Plans: Crusader's Silvered Chain Shirt
 11612;3;Plans: Dark Iron Plate
 11610;3;Plans: Dark Iron Pulverizer
 11611;3;Plans: Dark Iron Sunderer
 20554;3;Plans: Darkrune Breastplate
 20553;3;Plans: Darkrune Gauntlets
 20555;3;Plans: Darkrune Helm
-12832;3;Plans: Darkspear
 12821;3;Plans: Dawn's Edge
 12698;3;Plans: Dawnbringer Shoulders
 7993;2;Plans: Dazzling Mithril Rapier
 2883;2;Plans: Deadly Bronze Poniard
+279312;1;Plans: Depleted Thorium Sabatons
 17706;2;Plans: Edge of Winter
 12824;2;Plans: Enchanted Battlehammer
+251447;1;Plans: Enriched Thorium Breastplate
+251449;1;Plans: Enriched Thorium Helm
+251448;1;Plans: Enriched Thorium Leggings
+279311;1;Plans: Evergreen Shield
+279309;1;Plans: Forest Defender's Axe
 3868;2;Plans: Frost Tiger Blade
 12836;3;Plans: Frostguard
+274013;1;Plans: Gauntlets of Glory
 3610;2;Plans: Gemmed Copper Gauntlets
 3867;2;Plans: Golden Iron Destroyer
 3875;3;Plans: Golden Scale Boots
@@ -5346,56 +5718,149 @@ GPS.ITENS_NOMES = [==[
 9367;2;Plans: Golden Scale Gauntlets
 3872;2;Plans: Golden Scale Leggings
 3871;3;Plans: Golden Scale Shoulders
+275598;1;Plans: Goregasher Grips
+275600;1;Plans: Goregasher Stompers
+275599;1;Plans: Goregasher Support
+274015;1;Plans: Greaves of Glory
 3611;2;Plans: Green Iron Boots
 3612;2;Plans: Green Iron Gauntlets
 3870;2;Plans: Green Iron Shoulders
+279310;1;Plans: Greenhammer
+251356;1;Plans: Guard's Boots
+251366;1;Plans: Guard's Chain Belt
+251351;1;Plans: Guard's Chain Helm
+251346;1;Plans: Guard's Chain Leggings
+251341;1;Plans: Guard's Chain Shirt
+251361;1;Plans: Guard's Gloves
+251381;1;Plans: Guard's Silvered Chain Helm
+251376;1;Plans: Guard's Silvered Chain Leggings
+251371;1;Plans: Guard's Silvered Chain Shirt
 12833;3;Plans: Hammer of the Titans
+274017;1;Plans: Handguards of Glory
+251386;1;Plans: Hard Gold Boots
+251387;1;Plans: Hard Gold Bracers
+251389;1;Plans: Hard Gold Coif
+251385;1;Plans: Hard Gold Cuirass
+251390;1;Plans: Hard Gold Gauntlet
+251388;1;Plans: Hard Gold Leggings
+251391;1;Plans: Hard Gold Pauldrons
 12162;1;Plans: Hardened Iron Shortsword
 12839;3;Plans: Heartseeker
 7990;2;Plans: Heavy Mithril Helm
 7975;2;Plans: Heavy Mithril Pants
-12716;3;Plans: Helm of the Great Chief
+279313;1;Plans: Heavy Thorium Gauntlets
+251441;1;Plans: Imperial Plate Gauntlets
 10713;1;Plans: Inlaid Mithril Cylinder
-12728;4;Plans: Invulnerable Mail
 5543;2;Plans: Iridescent Hammer
 6045;2;Plans: Iron Counterweight
+251456;1;Plans: Iron Fists
+251458;1;Plans: Iron Morningstar
 6044;2;Plans: Iron Shield Spike
 6735;2;Plans: Ironforge Breastplate
-6734;2;Plans: Ironforge Chain
-6736;2;Plans: Ironforge Gauntlets
+279308;1;Plans: Ironwood Blade
 3866;2;Plans: Jade Serpentblade
+251402;1;Plans: Justicar's Boots
+251422;1;Plans: Justicar's Gauntlet
+251407;1;Plans: Justicar's Gloves
+251432;1;Plans: Justicar's Pauldrons
+251417;1;Plans: Justicar's Sabatons
+251427;1;Plans: Justicar's Waistguard
+251437;1;Plans: Justicar's Wristguards
+273982;1;Plans: Justice Epaulets
+273977;1;Plans: Justice Gauntlets
+273981;1;Plans: Justice Gloves
+273979;1;Plans: Justice Greaves
+273985;1;Plans: Justice Handguards
+273976;1;Plans: Justice Leggings
+273984;1;Plans: Justice Legguards
+273980;1;Plans: Justice Legplates
+273986;1;Plans: Justice Pauldrons
+273987;1;Plans: Justice Sabatons
+273978;1;Plans: Justice Spaulders
+273983;1;Plans: Justice Treads
+274016;1;Plans: Legguards of Glory
+251471;1;Plans: Legionite Glaive
+274012;1;Plans: Legplates of Glory
 12717;4;Plans: Lionheart Helm
+251452;1;Plans: Martyr's Legplates
 12164;1;Plans: Massive Iron Axe
 12837;3;Plans: Masterwork Stormhammer
 3608;2;Plans: Mighty Iron Hammer
+251461;1;Plans: Mithril Claws
+251462;1;Plans: Mithril Claymore
+7991;3;Plans: Mithril Plate Shoulders
 7995;1;Plans: Mithril Scale Bracers
-7977;2;Plans: Mithril Scale Gloves
-7991;3;Plans: Mithril Scale Shoulders
 7976;3;Plans: Mithril Shield Spike
+251459;1;Plans: Mithril Shortsword
 7989;2;Plans: Mithril Spurs
+251463;1;Plans: Mithril Stiletto
+251460;1;Plans: Mithril Warhammer
 12163;1;Plans: Moonsteel Broadsword
+251398;1;Plans: Officer's Boots
+251418;1;Plans: Officer's Gauntlet
+251403;1;Plans: Officer's Gloves
+251428;1;Plans: Officer's Pauldrons
+251413;1;Plans: Officer's Sabatons
+251423;1;Plans: Officer's Waistguard
+251433;1;Plans: Officer's Wristguard
+274018;1;Plans: Pauldrons of Glory
 22390;4;Plans: Persuader
 3874;2;Plans: Polished Steel Boots
+251401;1;Plans: Prefect's Boots
+251421;1;Plans: Prefect's Gauntlet
+251406;1;Plans: Prefect's Gloves
+251431;1;Plans: Prefect's Pauldrons
+251416;1;Plans: Prefect's Sabatons
+251426;1;Plans: Prefect's Waistguard
+251436;1;Plans: Prefect's Wristguard
+251357;1;Plans: Protector's Boots
+251367;1;Plans: Protector's Chain Belt
+251352;1;Plans: Protector's Chain Helm
+251347;1;Plans: Protector's Chain Leggings
+251342;1;Plans: Protector's Chain Shirt
+251362;1;Plans: Protector's Gloves
+251382;1;Plans: Protector's Silvered Chain Helm
+251377;1;Plans: Protector's Silvered Chain Leggings
+251372;1;Plans: Protector's Silvered Chain Shirt
 12685;2;Plans: Radiant Belt
 12697;2;Plans: Radiant Boots
 12689;2;Plans: Radiant Breastplate
 12702;2;Plans: Radiant Circlet
 12695;2;Plans: Radiant Gloves
 12713;2;Plans: Radiant Leggings
-5577;2;Plans: Rough Bronze Bracers
-12826;2;Plans: Rune Edge
 2881;2;Plans: Runed Copper Breastplate
 8028;3;Plans: Runed Mithril Hammer
+274019;1;Plans: Sabatons of Glory
 22389;4;Plans: Sageblade
 12261;2;Plans: Searing Golden Blade
+251399;1;Plans: Sentinel's Boots
+251419;1;Plans: Sentinel's Gauntlet
+251404;1;Plans: Sentinel's Gloves
+251429;1;Plans: Sentinel's Pauldrons
+251414;1;Plans: Sentinel's Sabatons
+251424;1;Plans: Sentinel's Waistguard
+251434;1;Plans: Sentinel's Wristguard
 12827;2;Plans: Serenity
 3869;2;Plans: Shadow Crescent Axe
+251394;1;Plans: Shining Mithril Boots
+251392;1;Plans: Shining Mithril Breastplate
+251397;1;Plans: Shining Mithril Gauntlet
+251395;1;Plans: Shining Mithril Helm
+251396;1;Plans: Shining Mithril Pants
+251393;1;Plans: Shining Mithril Pauldrons
+274014;1;Plans: Shoulders of Glory
 5578;2;Plans: Silvered Bronze Breastplate
 10424;2;Plans: Silvered Bronze Leggings
 2882;2;Plans: Silvered Bronze Shoulders
 10858;1;Plans: Solid Iron Maul
+251451;1;Plans: Stalwart Helm
+251457;1;Plans: Steel Spear
 6046;2;Plans: Steel Weapon Chain
-12703;3;Plans: Storm Gauntlets
+251335;1;Plans: Sterling Silver Boots
+251339;1;Plans: Sterling Silver Breastplate
+251337;1;Plans: Sterling Silver Gauntlet
+251336;1;Plans: Sterling Silver Leggings
+251338;1;Plans: Sterling Silver Shoulders
 12720;4;Plans: Stronghold Gauntlets
 18592;4;Plans: Sulfuron Hammer
 22222;3;Plans: Thick Obsidian Breastplate
@@ -5403,17 +5868,32 @@ GPS.ITENS_NOMES = [==[
 12683;2;Plans: Thorium Belt
 12693;2;Plans: Thorium Boots
 12684;2;Plans: Thorium Bracers
-12816;2;Plans: Thorium Greatsword
+251466;1;Plans: Thorium Cestus
+251465;1;Plans: Thorium Greatmace
 12694;2;Plans: Thorium Helm
 12704;2;Plans: Thorium Leggings
+251467;1;Plans: Thorium Poleaxe
 12692;2;Plans: Thorium Shield Spike
 22388;4;Plans: Titanic Leggings
+251355;1;Plans: Veteran's Boots
+251365;1;Plans: Veteran's Chain Belt
+251350;1;Plans: Veteran's Chain Helm
+251345;1;Plans: Veteran's Chain Leggings
+251340;1;Plans: Veteran's Chain Shirt
+251360;1;Plans: Veteran's Gloves
+251380;1;Plans: Veteran's Silvered Chain Helm
+251375;1;Plans: Veteran's Silvered Chain Leggings
+251370;1;Plans: Veteran's Silvered Chain Shirt
 12828;2;Plans: Volcanic Hammer
+251400;1;Plans: Warder's Boots
+251420;1;Plans: Warder's Gauntlet
+251405;1;Plans: Warder's Gloves
+251430;1;Plans: Warder's Pauldrons
+251415;1;Plans: Warder's Sabatons
+251425;1;Plans: Warder's Waistguard
+251435;1;Plans: Warder's Wristguard
 12711;3;Plans: Whitesoul Helm
-12691;2;Plans: Wildthorn Mail
-3988;0;Plate Wall Shield
-13890;1;Plated Armorfish
-3991;0;Plated Buckler
+286152;1;Plated Armorfish
 13071;3;Plated Fist of Hakoo
 8094;1;Platemail Armor
 8088;1;Platemail Belt
@@ -5442,6 +5922,7 @@ GPS.ITENS_NOMES = [==[
 22121;1;Pledge of Loyalty: Undercity
 7096;0;Plucked Feather
 13932;1;Poached Sunscale Salmon
+269503;2;Poacher Boots
 5263;0;Pocket Lint
 770;0;Pointy Crocolisk Tooth
 1726;3;Poison-tipped Bone Spear
@@ -5464,6 +5945,7 @@ GPS.ITENS_NOMES = [==[
 2208;1;Poniard
 4403;1;Portable Bronze Mortar
 19277;4;Portals Deck
+255715;1;Potent Anti-Venom
 15170;2;Potent Armor
 15172;2;Potent Bands
 15178;2;Potent Belt
@@ -5473,10 +5955,15 @@ GPS.ITENS_NOMES = [==[
 15175;2;Potent Helmet
 15176;2;Potent Pants
 15177;2;Potent Shoulders
-1450;1;Potion of Fervor
+250955;1;Potion of Beast Slaying
+9224;1;Potion of Demon Slaying
+250954;1;Potion of Elemental Purging
+250327;1;Potion of Predatory Senses
+250950;1;Potion of Venomous Blood
 887;0;Pound of Flesh
 19440;1;Powerful Anti-Venom
 12804;1;Powerful Mojo
+255719;1;Powerful Poultice
 18594;1;Powerful Seaforium Charge
 8546;1;Powerful Smelling Salts
 6712;1;Practice Lock
@@ -5495,6 +5982,9 @@ GPS.ITENS_NOMES = [==[
 2100;4;Precisely Calibrated Boomstick
 9399;2;Precision Arrow
 8183;2;Precision Bow
+287043;3;Predaceous Band
+287044;3;Predator's Shroud
+250075;1;Prehistoric Pulled Raptor
 21213;2;Preserved Holly
 1997;2;Pressed Felt Robe
 14670;2;Pridelord Armor
@@ -5525,15 +6015,18 @@ GPS.ITENS_NOMES = [==[
 6135;0;Primitive Kilt
 154;1;Primitive Mantle
 6134;1;Primitive Mantle
-6128;0;Primitive Robe
 5367;0;Primitive Rock Tool
 12017;2;Prismatic Band
 4092;0;Prismatic Basilisk Scale
 12048;2;Prismatic Pendant
 5743;2;Prismstone Ring
 18335;3;Pristine Black Diamond
+249428;1;Pristine Hide
 12731;4;Pristine Hide of the Beast
+249427;1;Pristine Leather
 4588;0;Pristine Raptor Skull
+249429;1;Pristine Scale
+252606;4;Pristine Scorpid Leggings
 6179;2;Privateer's Cape
 12975;3;Prospector Axe
 14560;2;Prospector's Boots
@@ -5576,70 +6069,19 @@ GPS.ITENS_NOMES = [==[
 17307;1;Purple Ribboned Wrapping Paper
 21575;1;Purple Rocket Cluster
 3262;1;Putrid Wooden Hammer
-18599;1;QAEnchant 2H Weapon +25 Agility
-17887;1;QAEnchant 2H Weapon +9 Damage
-17895;1;QAEnchant Boots +5 Spirit
-17894;1;QAEnchant Boots +7 Agility
-17896;1;QAEnchant Boots +7 Stamina
-22587;1;QAEnchant Boots +8% Speed
-22037;1;QAEnchant Bracer +24 Healing
-22036;1;QAEnchant Bracer +4 Mana5
-17830;1;QAEnchant Bracer +7 Intellect
-17829;1;QAEnchant Bracer +9 Spirit
-17828;1;QAEnchant Bracer +9 Stamina
-17827;1;QAEnchant Bracer +9 Strength
-17882;1;QAEnchant Chest +100 Health
-17883;1;QAEnchant Chest +100 Mana
-22028;1;QAEnchant Chest +4 Stats
-22043;1;QAEnchant Cloak +1% Dodge
-22588;1;QAEnchant Cloak +10 Shadow Resistance
-22039;1;QAEnchant Cloak +15 Fire Resistance
-22040;1;QAEnchant Cloak +15 Nature Resistance
-22584;1;QAEnchant Cloak +3 Agility
-17884;1;QAEnchant Cloak +5 Resistances
-17885;1;QAEnchant Cloak +70 Armor
-22041;1;QAEnchant Cloak +8 Stealth
-22042;1;QAEnchant Cloak -2% Threat
-23725;1;QAEnchant Fiery Weapon
-17899;1;QAEnchant Gloves +1% Haste
-22033;1;QAEnchant Gloves +15 Agility
-22034;1;QAEnchant Gloves +2% Threat
-22030;1;QAEnchant Gloves +20 Fire Damage
-22029;1;QAEnchant Gloves +20 Frost Damage
-22031;1;QAEnchant Gloves +20 Shadow Damage
-22032;1;QAEnchant Gloves +30 Healing
-23727;1;QAEnchant Gloves +5 Fishing
-22586;1;QAEnchant Gloves +5 Herbalism
-22585;1;QAEnchant Gloves +5 Mining
-22035;1;QAEnchant Gloves +5 Skinning
-17898;1;QAEnchant Gloves +7 Agility
-17897;1;QAEnchant Gloves +7 Strength
-23728;1;QAEnchant Gloves Riding Skill
-22038;1;QAEnchant Shield +2% Block Chance
-17891;1;QAEnchant Shield +7 Stamina
-17892;1;QAEnchant Shield +8 Frost Resistance
-17893;1;QAEnchant Shield +9 Spirit
-22020;1;QAEnchant Weapon +15 Agility
-22022;1;QAEnchant Weapon +15 Strength
-22023;1;QAEnchant Weapon +20 Spirit
-22021;1;QAEnchant Weapon +22 Intellect
-17888;1;QAEnchant Weapon +5 Damage
-18666;1;QAEnchant Weapon Crusader
-18669;1;QAEnchant Weapon Healing Power
-18667;1;QAEnchant Weapon Icy Chill
-22025;1;QAEnchant Weapon Lifestealing
-18668;1;QAEnchant Weapon Spell Power
-22024;1;QAEnchant Weapon Unholy
-16104;1;QAEnchhelp Cloak +7 Fire Resistance
+6210;1;PVP - Alliance Mine Deed
+6208;1;PVP - Alliance Tower Plans
+6209;1;PVP - Horde Mine Deed
+6207;1;PVP - Horde Tower Plans
+287046;3;Pylon Poker
+249391;1;Pyrite
 854;1;Quarter Staff
 11965;2;Quartz Ring
-18342;3;Quel'dorai Guard
-18341;2;Quel'dorai Sash
+284282;3;Queen Guard's Royal Seal
+288927;4;Quick Strike Ring
 8217;2;Quickdraw Quiver
 12026;2;Quicksilver Pendant
 11991;2;Quicksilver Ring
-5008;2;Quicksilver Ring
-5255;2;Quilboar Tomahawk
 15295;2;Quillfire Bow
 10567;3;Quillshooter
 10583;3;Quillward Harness
@@ -5651,9 +6093,9 @@ GPS.ITENS_NOMES = [==[
 12417;2;Radiant Circlet
 12418;2;Radiant Gloves
 12420;2;Radiant Leggings
-4032;1;Radiant Relic Hammer
 21033;1;Radish Kimchi
 5433;0;Rag Doll
+284230;2;Rage Paw
 5631;1;Rage Potion
 15378;2;Rageclaw Belt
 15379;2;Rageclaw Boots
@@ -5666,14 +6108,16 @@ GPS.ITENS_NOMES = [==[
 15386;2;Rageclaw Shoulder Pads
 10626;3;Ragehammer
 1372;0;Ragged Cloak
+281599;2;Ragged Colors
+282048;2;Ragged Dark Iron Cuffs
 1369;0;Ragged Leather Belt
 1367;0;Ragged Leather Boots
 1370;0;Ragged Leather Bracers
 1368;0;Ragged Leather Gloves
 1366;0;Ragged Leather Pants
 1364;0;Ragged Leather Vest
+250073;1;Raging Raptor Ribs
 15210;2;Raider Shortsword
-2496;1;Raider Shortsword
 9788;2;Raider's Belt
 9784;2;Raider's Boots
 9785;2;Raider's Bracers
@@ -5703,6 +6147,7 @@ GPS.ITENS_NOMES = [==[
 7480;2;Ranger Gloves
 7479;2;Ranger Helm
 7478;2;Ranger Leggings
+284157;2;Ranger Lord's Longsword
 7482;2;Ranger Shoulders
 7477;2;Ranger Tunic
 7484;2;Ranger Wristguards
@@ -5712,10 +6157,11 @@ GPS.ITENS_NOMES = [==[
 4456;2;Raptor Hide Belt
 4455;2;Raptor Hide Harness
 5342;1;Raptor Punch
-1623;1;Raptor Skin Pouch
+250076;1;Raptor Rouladen
 2283;2;Rat Cloth Belt
 2284;2;Rat Cloth Cloak
 5111;2;Rathorian's Cape
+282009;2;Ravaged Leather Leggings
 14770;2;Ravager's Armguards
 14768;2;Ravager's Armor
 14771;2;Ravager's Cloak
@@ -5738,6 +6184,7 @@ GPS.ITENS_NOMES = [==[
 6289;1;Raw Longjaw Mud Snapper
 8365;1;Raw Mithril Head Trout
 13759;1;Raw Nightfin Snapper
+13890;1;Raw Plated Armorfish
 6361;1;Raw Rainbow Fin Albacore
 13758;1;Raw Redgill
 6362;1;Raw Rockscale Cod
@@ -5748,6 +6195,7 @@ GPS.ITENS_NOMES = [==[
 13756;1;Raw Summer Bass
 13760;1;Raw Sunscale Salmon
 13889;1;Raw Whitescale Salmon
+13755;1;Raw Winter Squid
 1795;0;Rawhide Belt
 1796;0;Rawhide Boots
 1797;0;Rawhide Bracers
@@ -5762,18 +6210,27 @@ GPS.ITENS_NOMES = [==[
 12990;3;Razor's Edge
 5829;0;Razor-sharp Beak
 17747;1;Razorlash Root
+282029;2;Reaver's Repeater
 13949;1;Recipe: Baked Salmon
 4609;1;Recipe: Barbecued Buzzard Wing
+250175;1;Recipe: Bat Hachee
+250182;1;Recipe: Bear Brisket
+250178;1;Recipe: Bear Bruscitti
 2889;1;Recipe: Beer Basted Boar Ribs
 3734;1;Recipe: Big Bear Steak
 3679;1;Recipe: Blood Sausage
+250188;1;Recipe: Breakfast Omelette
 6325;1;Recipe: Brilliant Smallfish
+274972;1;Recipe: Briny Seafood Stew
 6330;1;Recipe: Bristle Whisker Catfish
+249888;1;Recipe: Calcified Smoothie
 12232;1;Recipe: Carrion Surprise
+250995;1;Recipe: Caustic Smog Potion
 5528;1;Recipe: Clam Chowder
+250189;1;Recipe: Clam Linguine
+250368;1;Recipe: Cleric's Elixir
 2698;1;Recipe: Cooked Crab Claw
 13940;1;Recipe: Cooked Glossy Mightfish
-5641;1;Recipe: Cowardly Flight Potion
 12226;1;Recipe: Crispy Bat Wing
 5488;1;Recipe: Crispy Lizard Tail
 3681;1;Recipe: Crocolisk Gumbo
@@ -5782,39 +6239,61 @@ GPS.ITENS_NOMES = [==[
 5487;1;Recipe: Dig Rat Stew
 21025;4;Recipe: Dirge's Kickin' Chimaerok Chops
 4597;2;Recipe: Discolored Healing Potion
+250996;1;Recipe: Disorienting Smog Potion
 12239;1;Recipe: Dragonbreath Chili
+250997;1;Recipe: Dragonfire Potion
+9297;2;Recipe: Draught of Dream Vision
 17201;1;Recipe: Egg Nog
 13481;2;Recipe: Elixir of Brute Force
+250364;1;Recipe: Elixir of Cunning
 9300;1;Recipe: Elixir of Demonslaying
 3832;2;Recipe: Elixir of Detect Lesser Invisibility
-9297;2;Recipe: Elixir of Dream Vision
-3830;1;Recipe: Elixir of Fortitude
+250386;1;Recipe: Elixir of Ferocity
+250370;1;Recipe: Elixir of Fortitude
 17709;1;Recipe: Elixir of Frost Power
 6663;2;Recipe: Elixir of Giant Growth
 9298;2;Recipe: Elixir of Giants
+250371;1;Recipe: Elixir of Greater Fortitude
+250383;1;Recipe: Elixir of Greater Spirit
 21547;2;Recipe: Elixir of Holy Power
+250389;1;Recipe: Elixir of Intellect
 3396;1;Recipe: Elixir of Lesser Agility
+3830;1;Recipe: Elixir of Lesser Fortitude
+250388;1;Recipe: Elixir of Lesser Intellect
+250381;1;Recipe: Elixir of Lesser Spirit
 2553;2;Recipe: Elixir of Minor Agility
+250380;1;Recipe: Elixir of Minor Spirit
+250379;1;Recipe: Elixir of Nature Power
 6211;1;Recipe: Elixir of Ogre's Strength
 3394;1;Recipe: Elixir of Poison Resistance
+250374;1;Recipe: Elixir of Sages
 9301;2;Recipe: Elixir of Shadow Power
+250382;1;Recipe: Elixir of Spirit
+250385;1;Recipe: Elixir of Strength
 13478;1;Recipe: Elixir of Superior Defense
-2556;1;Recipe: Elixir of Tongues
+250387;1;Recipe: Elixir of the Grizzly
 13491;2;Recipe: Elixir of the Mongoose
+250373;1;Recipe: Elixir of the Owl
+250365;1;Recipe: Elixir of the Phalanx
 13479;2;Recipe: Elixir of the Sages
+250384;1;Recipe: Elixir of the Whale
+250372;1;Recipe: Elixir of Wicked Regeneration
 13941;1;Recipe: Filet of Redgill
 5485;1;Recipe: Fillet of Frenzy
 6055;1;Recipe: Fire Protection Potion
+250177;1;Recipe: Flank au Poivre
 13522;2;Recipe: Flask of Chromatic Resistance
 13520;2;Recipe: Flask of Distilled Wisdom
 13518;2;Recipe: Flask of Petrification
 13521;2;Recipe: Flask of Supreme Power
 13519;2;Recipe: Flask of the Titans
 5642;1;Recipe: Free Action Potion
+250984;1;Recipe: Frenzy Potion
 14634;2;Recipe: Frost Oil
 6056;1;Recipe: Frost Protection Potion
 9302;1;Recipe: Ghost Dye
 6039;1;Recipe: Giant Clam Scorcho
+250186;1;Recipe: Giant Scrambled Eggs
 9296;2;Recipe: Gift of Arthas
 17200;1;Recipe: Gingerbread Cookie
 10644;1;Recipe: Goblin Rocket Fuel
@@ -5823,81 +6302,126 @@ GPS.ITENS_NOMES = [==[
 5643;1;Recipe: Great Rage Potion
 13493;2;Recipe: Greater Arcane Elixir
 13497;2;Recipe: Greater Arcane Protection Potion
+250369;1;Recipe: Greater Cleric's Elixir
 13494;2;Recipe: Greater Fire Protection Potion
+250985;1;Recipe: Greater Frenzy Potion
 13495;2;Recipe: Greater Frost Protection Potion
-13500;2;Recipe: Greater Holy Protection Potion
+250377;1;Recipe: Greater Mageblood Elixir
 13496;2;Recipe: Greater Nature Protection Potion
 13499;2;Recipe: Greater Shadow Protection Potion
+250979;1;Recipe: Greater Spellblasting Potion
 13490;2;Recipe: Greater Stoneshield Potion
 13942;1;Recipe: Grilled Squid
 20075;1;Recipe: Heavy Crocolisk Stew
 12240;1;Recipe: Heavy Kodo Stew
-6891;1;Recipe: Herb Baked Egg
 6053;1;Recipe: Holy Protection Potion
 3735;1;Recipe: Hot Lion Chops
 13943;1;Recipe: Hot Smoked Bass
 12229;1;Recipe: Hot Wolf Ribs
-5657;1;Recipe: Instant Toxin
 9295;2;Recipe: Invisibility Potion
 12231;1;Recipe: Jungle Stew
 5482;1;Recipe: Kaldorei Spider Kabob
 5489;1;Recipe: Lean Venison
 12227;1;Recipe: Lean Wolf Steak
+250378;1;Recipe: Lesser Arcane Elixir
+250367;1;Recipe: Lesser Cleric's Elixir
+250983;1;Recipe: Lesser Frenzy Potion
+250376;1;Recipe: Lesser Mageblood Elixir
+250989;1;Recipe: Lesser Mender's Potion
+250977;1;Recipe: Lesser Spellblasting Potion
 4624;1;Recipe: Lesser Stoneshield Potion
 3395;2;Recipe: Limited Invulnerability Potion
 13947;1;Recipe: Lobster Stew
 6329;1;Recipe: Loch Frenzy Delight
 6328;1;Recipe: Longjaw Mud Snapper
 9293;2;Recipe: Magic Resistance Potion
+250987;1;Recipe: Major Frenzy Potion
 13480;1;Recipe: Major Healing Potion
+250993;1;Recipe: Major Mender's Potion
 18257;3;Recipe: Major Rejuvenation Potion
+250981;1;Recipe: Major Spellblasting Potion
+250990;1;Recipe: Mender's Potion
 13948;1;Recipe: Mightfish Steak
 13476;2;Recipe: Mighty Rage Potion
-3831;1;Recipe: Mighty Troll's Blood Potion
+250366;1;Recipe: Minor Cleric's Elixir
+250982;1;Recipe: Minor Frenzy Potion
+250375;1;Recipe: Minor Mageblood Elixir
 3393;1;Recipe: Minor Magic Resistance Potion
+250988;1;Recipe: Minor Mender's Potion
+250976;1;Recipe: Minor Spellblasting Potion
 17062;1;Recipe: Mithril Head Trout
 16110;1;Recipe: Monster Omelet
+249887;1;Recipe: Mrrggl Smrrthle
 3680;1;Recipe: Murloc Fin Soup
 12233;1;Recipe: Mystery Stew
 6057;1;Recipe: Nature Protection Potion
 13945;1;Recipe: Nightfin Soup
+249879;1;Recipe: Peace Tea
 9303;1;Recipe: Philosopher's Stone
+274977;1;Recipe: Plain Ol' Paletusk
+286153;1;Recipe: Plated Armorfish
 13946;1;Recipe: Poached Sunscale Salmon
+250998;1;Recipe: Potion of Elemental Purging
+250363;1;Recipe: Potion of Predatory Senses
+250994;1;Recipe: Potion of Venomous Blood
+250183;1;Recipe: Prehistoric Pulled Raptor
 13492;2;Recipe: Purification Potion
 5640;1;Recipe: Rage Potion
+250181;1;Recipe: Raging Raptor Ribs
 6368;1;Recipe: Rainbow Fin Albacore
+250184;1;Recipe: Raptor Rouladen
 2699;1;Recipe: Redridge Goulash
 12228;1;Recipe: Roast Raptor
 5484;1;Recipe: Roasted Kodo Meat
 6369;1;Recipe: Rockscale Cod
+249881;1;Recipe: Root Tea
+249880;1;Recipe: Royal Tea
+249884;1;Recipe: Sage's Tea
 21219;1;Recipe: Sagefish Delight
 6661;2;Recipe: Savory Deviate Delight
+250176;1;Recipe: Savory Turtle Stew
+251526;1;Recipe: Savory Whimsyfin Delight
 5483;1;Recipe: Scorpid Surprise
 2701;1;Recipe: Seasoned Wolf Kabob
 6068;1;Recipe: Shadow Oil
 6054;1;Recipe: Shadow Protection Potion
+249886;1;Recipe: Slimy Smoothie
 6326;1;Recipe: Slitherskin Mackerel
 6892;1;Recipe: Smoked Bear Meat
 21099;1;Recipe: Smoked Sagefish
 3737;1;Recipe: Soothing Turtle Bisque
+250978;1;Recipe: Spellblasting Potion
 16111;1;Recipe: Spiced Chili Crab
+249889;1;Recipe: Spicy Smoothie
 13939;1;Recipe: Spotted Yellowtail
 5486;1;Recipe: Strider Stew
 2700;1;Recipe: Succulent Pork Ribs
+249883;1;Recipe: Sunny Tea
+250986;1;Recipe: Superior Frenzy Potion
 13477;1;Recipe: Superior Mana Potion
+250992;1;Recipe: Superior Mender's Potion
+250980;1;Recipe: Superior Spellblasting Potion
 2555;2;Recipe: Swiftness Potion
+250180;1;Recipe: Swiftstrike Steak
 3736;1;Recipe: Tasty Lion Steak
+250187;1;Recipe: Tasty Raptor Bites
 18046;1;Recipe: Tender Wolf Steak
 7678;1;Recipe: Thistle Tea
 12958;1;Recipe: Transmute Arcanite
 13489;2;Recipe: Transmute Earth to Life
 9304;1;Recipe: Transmute Iron to Gold
+284871;1;Recipe: Transmute Legionite
 13488;2;Recipe: Transmute Life to Earth
 9305;1;Recipe: Transmute Mithril to Truesilver
 13486;2;Recipe: Transmute Undeath to Water
 13487;2;Recipe: Transmute Water to Undeath
+249882;1;Recipe: Triage Tea
+3831;1;Recipe: Troll's Blood Elixir
+250185;1;Recipe: Twice-Spiced Raptor Slice
 16767;1;Recipe: Undermine Clam Chowder
+249885;1;Recipe: Venomous Smoothie
 728;1;Recipe: Westfall Stew
+249890;1;Recipe: Wicked Smoothie
 9294;2;Recipe: Wildvine Potion
 40;1;Recruit's Boots
 6122;1;Recruit's Boots
@@ -5909,15 +6433,13 @@ GPS.ITENS_NOMES = [==[
 13824;0;Recurve Long Bow
 15414;1;Red Dragonscale
 15047;3;Red Dragonscale Breastplate
+252603;4;Red Dragonscale Leggings
 2604;1;Red Dye
 9318;1;Red Firework
 5740;1;Red Fireworks Rocket
 21305;1;Red Helper Box
 19224;1;Red Hot Wings
 2657;1;Red Leather Bag
-3533;1;Red Leather C03 Boots
-3535;1;Red Leather C03 Bracers
-3528;1;Red Leather C03 Breastplate
 5762;1;Red Linen Bag
 2572;2;Red Linen Robe
 2575;1;Red Linen Shirt
@@ -5928,7 +6450,6 @@ GPS.ITENS_NOMES = [==[
 10009;2;Red Mageweave Pants
 10029;2;Red Mageweave Shoulders
 10007;2;Red Mageweave Vest
-10006;2;Red Mageweave Vest
 11186;1;Red Power Crystal
 5043;1;Red Ribboned Gift
 5042;1;Red Ribboned Wrapping Paper
@@ -5950,7 +6471,6 @@ GPS.ITENS_NOMES = [==[
 1082;1;Redridge Goulash
 1219;2;Redridge Machete
 15409;1;Refined Deeprock Salt
-17967;3;Refined Scale of Onyxia
 3816;0;Reflective Heater
 9718;3;Reforged Blade of Heroes
 159;1;Refreshing Spring Water
@@ -5991,14 +6511,6 @@ GPS.ITENS_NOMES = [==[
 17192;1;Reinforced Targe
 4315;1;Reinforced Woolen Shoulders
 11078;1;Relic Coffer Key
-3002;1;Relic Horn of Justice
-3789;1;Relic Stone of Piety
-2923;1;Relic of Righteousness
-3005;1;Relic of Truth
-2919;1;Relic of the Ancients
-3004;1;Relic of the Dead
-3003;1;Relic of the Eye
-3791;1;Relic of the Light
 9869;2;Renegade Belt
 9864;2;Renegade Boots
 9865;2;Renegade Bracers
@@ -6032,6 +6544,7 @@ GPS.ITENS_NOMES = [==[
 14324;2;Resplendent Sarong
 14318;2;Resplendent Tunic
 9030;1;Restorative Potion
+287006;3;Resurged Axe
 2798;1;Rethban Ore
 9435;3;Reticulated Bone Gauntlets
 1687;0;Retractable Claw
@@ -6072,9 +6585,11 @@ GPS.ITENS_NOMES = [==[
 15111;2;Rigid Moccasins
 15116;2;Rigid Shoulders
 15118;2;Rigid Tunic
+279268;4;Rime-encrusted Boots
 12985;3;Ring of Defense
 1491;3;Ring of Precision
 1447;4;Ring of Saviors
+288931;4;Ring of Spell Power
 12056;2;Ring of the Heavens
 12052;2;Ring of the Moon
 1462;2;Ring of the Shadow
@@ -6086,6 +6601,8 @@ GPS.ITENS_NOMES = [==[
 4101;0;Ripped Note
 15794;0;Ripped Ogre Loincloth
 4460;0;Ripped Wing Webbing
+285093;2;Ripscaled Cuffs
+287002;3;Risen Sentry's Links
 14126;1;Ritual Amice
 14122;2;Ritual Bands
 14131;2;Ritual Belt
@@ -6106,11 +6623,12 @@ GPS.ITENS_NOMES = [==[
 5474;1;Roasted Kodo Meat
 8952;1;Roasted Quail
 2614;1;Robe of Apprenticeship
-14136;3;Robe of Winter Night
 1716;3;Robe of the Magi
+14136;3;Robe of Winter Night
 5770;2;Robes of Arcana
+279266;4;Robes of Fiery Devastation
 940;4;Robes of Insight
-20529;3;Robes of Servitude
+281666;2;Robes of the Blind Cultist
 1297;2;Robes of the Shadowcaster
 15121;2;Robust Boots
 15122;2;Robust Bracers
@@ -6133,21 +6651,27 @@ GPS.ITENS_NOMES = [==[
 2565;3;Rod of Molten Fire
 2281;2;Rodentia Flint Axe
 2282;1;Rodentia Shortsword
+281676;2;Rog'mar Trainee Shoulderpads
 24282;0;Rogue's Diary
 22174;1;Romantic Poem
 2534;1;Rondel
+249867;1;Root Tea
 10503;2;Rose Colored Goggles
+249424;1;Rosecap
+285101;2;Rot-Fused Greaves
+286978;3;Rotmender's Garb
+286979;3;Rotmender's Gloves
+286980;3;Rotmender's Sash
 11406;0;Rotting Bear Carcass
 2512;1;Rough Arrow
 4357;1;Rough Blasting Powder
 4362;2;Rough Boomstick
-2483;1;Rough Broad Axe
 6350;1;Rough Bronze Boots
-2867;2;Rough Bronze Bracers
 2866;1;Rough Bronze Cuirass
 2865;2;Rough Bronze Leggings
 3480;1;Rough Bronze Shoulders
 4360;1;Rough Copper Bomb
+277672;1;Rough Copper Chain Boots
 10421;1;Rough Copper Vest
 3401;0;Rough Crocolisk Scale
 4358;1;Rough Dynamite
@@ -6165,6 +6689,7 @@ GPS.ITENS_NOMES = [==[
 1515;0;Rough Wooden Staff
 2377;1;Round Buckler
 17185;1;Round Buckler
+286991;3;Roused Nature Footwraps
 9912;2;Royal Amice
 9909;2;Royal Bands
 9905;2;Royal Blouse
@@ -6179,12 +6704,12 @@ GPS.ITENS_NOMES = [==[
 9906;2;Royal Sash
 9914;2;Royal Scepter
 16999;3;Royal Seal of Alexis
+249866;1;Royal Tea
 9911;2;Royal Trousers
 5975;2;Ruffian Belt
 5753;2;Ruffled Chaplet
 4776;0;Ruffled Feather
 15564;1;Rugged Armor Kit
-5968;2;Rugged Boots
 8171;1;Rugged Hide
 8170;1;Rugged Leather
 7280;2;Rugged Leather Pants
@@ -6192,31 +6717,29 @@ GPS.ITENS_NOMES = [==[
 129;1;Rugged Trapper's Boots
 147;0;Rugged Trapper's Pants
 148;1;Rugged Trapper's Shirt
-3259;1;Ruined Bat Hide
-2890;1;Ruined Boar Pelt
-4756;1;Ruined Cat Pelt
 3175;0;Ruined Dragonhide
 6715;1;Ruined Jumper Cables
 18636;1;Ruined Jumper Cables XL
 2934;1;Ruined Leather Scraps
 4865;0;Ruined Pelt
-2887;1;Ruined Wolf Pelt
 21151;1;Rumsey Rum Black Label
 21114;1;Rumsey Rum Dark
 20709;1;Rumsey Rum Light
-15216;2;Rune Sword
-14341;1;Rune Thread
 17032;1;Rune of Portals
 17031;1;Rune of Teleportation
+15216;2;Rune Sword
+14341;1;Rune Thread
 14047;1;Runecloth
 14046;1;Runecloth Bag
 14529;1;Runecloth Bandage
 13856;2;Runecloth Belt
 13864;2;Runecloth Boots
 13860;2;Runecloth Cloak
+254123;2;Runecloth Cuffs
 13863;2;Runecloth Gloves
 13866;2;Runecloth Headband
 13865;2;Runecloth Pants
+254079;1;Runecloth Reagent Bag
 13858;2;Runecloth Robe
 13867;2;Runecloth Shoulders
 13857;2;Runecloth Tunic
@@ -6263,20 +6786,36 @@ GPS.ITENS_NOMES = [==[
 2391;1;Rusted Chain Gloves
 2388;1;Rusted Chain Leggings
 2386;1;Rusted Chain Vest
-2497;1;Rusted Claymore
 6457;0;Rusted Engineering Parts
+284067;2;Rusted Family Memento
+281598;2;Rusthowl's Worn Collar
 1416;0;Rusty Hatchet
 1514;0;Rusty Warhammer
 7758;3;Ruthless Shiv
+273951;4;Sabatons of Glory
 4830;2;Saber Leggings
 4580;0;Sabertooth Fang
 11938;1;Sack of Gems
 22283;1;Sack of Homemade Bread
 17029;1;Sacred Candle
 18745;3;Sacred Cloth Leggings
-2920;1;Sacred Relic
 3187;2;Sacrificial Kris
 2566;2;Sacrificial Robes
+260799;1;SAF-T Bell
+260805;1;SAF-T Bomb
+260797;1;SAF-T Bronze Bomb
+260804;1;SAF-T Casing
+260814;1;SAF-T Clever Dynamite
+260793;1;SAF-T Copper Bomb
+260810;1;SAF-T Disposable Parachute
+260792;1;SAF-T Dynamite
+260820;2;SAF-T Emergency Ripper: Everlook
+260798;1;SAF-T Jumbo Dynamite
+260828;2;SAF-T Nitro Boosts
+260784;1;SAF-T Tabs
+260830;1;SAF-T Teleport
+260813;1;SAF-T Tube
+279272;1;SAF-T Ultra Precision Scope
 6612;2;Sage's Boots
 6613;2;Sage's Bracers
 10288;2;Sage's Circlet
@@ -6288,6 +6827,7 @@ GPS.ITENS_NOMES = [==[
 6610;2;Sage's Robe
 6611;2;Sage's Sash
 15934;2;Sage's Stave
+249870;1;Sage's Tea
 22383;4;Sageblade
 21217;1;Sagefish Delight
 4289;1;Salt
@@ -6301,14 +6841,14 @@ GPS.ITENS_NOMES = [==[
 14902;2;Saltstone Shield
 14901;2;Saltstone Shoulder Pads
 14895;2;Saltstone Surcoat
-1164;1;Sam's Tome
+282005;2;Saltwater Shawl
+286612;2;Sand-Covered Silk Sash
 13111;3;Sandals of the Insurgent
+249432;1;Sandpaper
 20476;3;Sandstalker Bracers
 20478;3;Sandstalker Breastplate
 20477;3;Sandstalker Gauntlets
 20424;1;Sandworm Meat
-20423;1;Sandy Scorpid Claw
-9377;4;Sang'thraze
 14372;2;Sanguine Armor
 14373;2;Sanguine Belt
 14376;2;Sanguine Cape
@@ -6324,9 +6864,12 @@ GPS.ITENS_NOMES = [==[
 11976;2;Sardonyx Knuckle
 14553;4;Sash of Mercy
 18676;3;Sash of the Windreaver
+285276;1;Satchel of Bronze Bombs
 22295;1;Satchel of Cards
 22252;2;Satchel of Cenarius
+285275;1;Satchel of Copper Bombs
 15962;2;Satyr's Rod
+287036;3;Satyr's Touch
 1326;1;Sauteed Sunfish
 15233;2;Savage Axe
 11410;0;Savage Bear Claw
@@ -6336,6 +6879,10 @@ GPS.ITENS_NOMES = [==[
 12615;2;Savage Mail Tunic
 12008;2;Savannah Ring
 6657;1;Savory Deviate Delight
+250065;1;Savory Stag Sliders
+250068;1;Savory Turtle Stew
+251525;1;Savory Whimsyfin Delight
+282632;2;Scalding Staff
 15410;3;Scale of Onyxia
 9831;2;Scaled Cloak
 9827;2;Scaled Leather Belt
@@ -6347,6 +6894,9 @@ GPS.ITENS_NOMES = [==[
 9834;2;Scaled Leather Shoulders
 9835;2;Scaled Leather Tunic
 9830;2;Scaled Shield
+275617;3;Scalegut Belt
+275616;3;Scalegut Clenchers
+275618;3;Scalegut Treaders
 1853;1;Scalemail Belt
 287;1;Scalemail Boots
 1852;1;Scalemail Bracers
@@ -6356,6 +6906,7 @@ GPS.ITENS_NOMES = [==[
 5377;0;Scallop Shell
 4561;2;Scalping Tomahawk
 21761;1;Scarab Coffer Key
+268418;1;Scarce Herb Seeds
 4434;2;Scarecrow Trousers
 10329;2;Scarlet Belt
 10332;3;Scarlet Boots
@@ -6365,34 +6916,56 @@ GPS.ITENS_NOMES = [==[
 3260;1;Scarlet Initiate Robes
 5267;3;Scarlet Kris
 10333;2;Scarlet Wristguards
-17027;1;Scented Candle
 20447;1;Scepter of Beckoning: Fire
 20449;1;Scepter of Beckoning: Stone
 20448;1;Scepter of Beckoning: Thunder
 20450;1;Scepter of Beckoning: Water
+274049;1;Schematic: 9-60 Battery Pack
 13310;1;Schematic: Accurate Scope
 16055;2;Schematic: Arcane Bomb
 16054;2;Schematic: Arcanite Dragonling
+280326;1;Schematic: Bent Goggles
 18649;1;Schematic: Blue Firework
 10601;2;Schematic: Bright-Eye Goggles
 10603;2;Schematic: Catseye Ultra Goggles
+269901;1;Schematic: Centaur Banner Deployment Device
+280323;1;Schematic: Clanking Cord
 21737;2;Schematic: Cluster Launcher
+264217;1;Schematic: Compact Critter Carrier
 4415;3;Schematic: Craftsman's Monocle
 16049;2;Schematic: Dark Iron Bomb
 16048;2;Schematic: Dark Iron Rifle
 10602;1;Schematic: Deadly Scope
 10607;1;Schematic: Deepdive Helmet
 16050;1;Schematic: Delicate Arcanite Converter
+280328;1;Schematic: Dented Goggles
+264233;1;Schematic: Dimensional Transporter: Mt. Hyjal
 4413;2;Schematic: Discombobulator Ray
+264216;1;Schematic: Emergency Field Cloak
+264231;1;Schematic: EZ and SAF Field Transporter: Mt. Hyjal
+264212;1;Schematic: EZ-Thro Bronze Mortar
+264205;1;Schematic: EZ-Thro Copper Bomb XL
+264227;1;Schematic: EZ-Thro Dark Bomb
 6716;2;Schematic: EZ-Thro Dynamite
 18650;1;Schematic: EZ-Thro Dynamite II
-18235;1;Schematic: Field Repair Bot 74A
+264229;1;Schematic: EZ-Thro Field Transporter: Gadgetzan
+264211;1;Schematic: EZ-Thro Fireproof Fuse
+264213;1;Schematic: EZ-Thro Grenade
+264228;1;Schematic: EZ-Thro Mana Bomb
+264225;1;Schematic: EZ-Thro Shell
+264226;1;Schematic: EZ-Thro Thorium Grenade
+264218;1;Schematic: EZ-Thro Tru-Trigger
+264204;1;Schematic: EZ-Thro Wrap
 21738;2;Schematic: Firework Launcher
 4411;2;Schematic: Flame Deflector
 6672;2;Schematic: Flash Bomb
 16056;2;Schematic: Flawless Arcanite Rifle
+280325;1;Schematic: Floppy Goggles
+280322;1;Schematic: Gizmo Girdle
 18654;2;Schematic: Gnomish Alarm-O-Bot
+264221;1;Schematic: Gnomish Army Knife
 7742;1;Schematic: Gnomish Cloaking Device
+264234;1;Schematic: Gnomish Poultryizer
 7560;1;Schematic: Gnomish Universal Remote
 7561;1;Schematic: Goblin Jumper Cables
 18653;2;Schematic: Goblin Jumper Cables XL
@@ -6400,10 +6973,14 @@ GPS.ITENS_NOMES = [==[
 7192;2;Schematic: Goblin Rocket Boots
 18648;1;Schematic: Green Firework
 18652;1;Schematic: Gyrofreeze Ice Reflector
+277470;1;Schematic: Harvester Override Signalcaster
+269903;1;Schematic: Hoof-Shaped Foot Pedal
+279322;1;Schematic: Hyper Deluxe Sniper Rifle Mk XVII
 18657;2;Schematic: Hyper-Radiant Flame Reflector
 13308;1;Schematic: Ice Deflector
 4417;2;Schematic: Large Seaforium Charge
 16044;2;Schematic: Lifelike Mechanical Toad
+264222;1;Schematic: Loot-A-Rang
 13309;1;Schematic: Lovingly Crafted Boomstick
 18655;2;Schematic: Major Recombobulator
 16053;2;Schematic: Master Engineer's Goggles
@@ -6414,29 +6991,54 @@ GPS.ITENS_NOMES = [==[
 10604;2;Schematic: Mithril Heavy-bore Rifle
 10609;1;Schematic: Mithril Mechanical Dragonling
 4412;2;Schematic: Moonsight Rifle
+264206;1;Schematic: No Slip SAF-T Padding
 10606;2;Schematic: Parachute Cloak
 4414;2;Schematic: Portable Bronze Mortar
 18656;1;Schematic: Powerful Seaforium Charge
 18647;1;Schematic: Red Firework
+264209;1;Schematic: SAF-T Bell
+264215;1;Schematic: SAF-T Bomb
+264207;1;Schematic: SAF-T Bronze Bomb
+264214;1;Schematic: SAF-T Casing
+264224;1;Schematic: SAF-T Clever Dynamite
+264203;1;Schematic: SAF-T Copper Bomb
+264220;1;Schematic: SAF-T Disposable Parachute
+264202;1;Schematic: SAF-T Dynamite
+264230;1;Schematic: SAF-T Emergency Ripper: Everlook
+264208;1;Schematic: SAF-T Jumbo Dynamite
+264201;1;Schematic: SAF-T Tabs
+264223;1;Schematic: SAF-T Tube
+279321;1;Schematic: SAF-T Ultra Precision Scope
+285286;1;Schematic: Satchel of Bronze Bombs
+285285;1;Schematic: Satchel of Copper Bombs
+285288;1;Schematic: Satchel of Dark Iron Bombs
+285287;1;Schematic: Satchel of Iron Bombs
 4410;2;Schematic: Shadow Goggles
+264210;1;Schematic: Shafety Sheep
 4409;2;Schematic: Small Seaforium Charge
 10608;3;Schematic: Sniper Scope
 17720;2;Schematic: Snowmaster 9000
 10605;3;Schematic: Spellpower Goggles Xtreme
 16045;2;Schematic: Spellpower Goggles Xtreme Plus
+264237;1;Schematic: Stealthman 52
+280327;1;Schematic: Stuckbutton Goggles
 16041;1;Schematic: Thorium Grenade
 16043;2;Schematic: Thorium Rifle
 16051;2;Schematic: Thorium Shells
 16047;1;Schematic: Thorium Tube
 16042;1;Schematic: Thorium Widget
+264219;1;Schematic: Tru-Trigger Frag Bomb
 18651;1;Schematic: Truesilver Transformer
 18658;2;Schematic: Ultra-Flash Shadow Reflector
+264235;1;Schematic: Ultralight Goblin Glider
+264232;1;Schematic: Ultrasafe Rechargeable Battery
+284870;1;Schematic: Unsanctified Grenade
 16052;2;Schematic: Voice Amplification Modulator
+280321;1;Schematic: Whimsical Waistwrap
 18661;2;Schematic: World Enlarger
 2034;2;Scholarly Robes
 2027;1;Scimitar
 1469;2;Scimitar of Atun
-8243;1;Scooby Snack
 7190;0;Scorched Rocket Boots
 5213;2;Scorching Wand
 14655;2;Scorpashi Breastplate
@@ -6461,7 +7063,6 @@ GPS.ITENS_NOMES = [==[
 6588;1;Scouting Spaulders
 6587;2;Scouting Trousers
 6584;2;Scouting Tunic
-2128;1;Scratched Claymore
 5375;0;Scratching Stick
 3012;1;Scroll of Agility
 1477;1;Scroll of Agility II
@@ -6499,7 +7100,6 @@ GPS.ITENS_NOMES = [==[
 20532;1;Scroll: Create Signet of Beckoning
 20533;1;Scroll: Create Signet of Beckoning
 20535;1;Scroll: Create Signet of Beckoning
-2502;1;Scuffed Dagger
 20767;1;Scum Covered Bag
 5749;2;Scythe Axe
 3563;2;Seafarer's Pantaloons
@@ -6539,7 +7139,6 @@ GPS.ITENS_NOMES = [==[
 7445;2;Sentinel Shoulders
 7440;2;Sentinel Trousers
 22140;1;Sentinel's Card
-22751;4;Sentinel's Plate Legguards
 2059;3;Sentry Cloak
 15532;2;Sentry's Armsplints
 15526;2;Sentry's Cape
@@ -6573,6 +7172,7 @@ GPS.ITENS_NOMES = [==[
 8262;2;Serpentskin Leggings
 8263;2;Serpentskin Spaulders
 18223;0;Serrated Petal
+285100;2;Serrated Raptor Teeth
 19235;3;Seven of Beasts
 19274;3;Seven of Elementals
 19283;3;Seven of Portals
@@ -6589,10 +7189,11 @@ GPS.ITENS_NOMES = [==[
 20261;3;Shadow Panther Hide Belt
 20259;3;Shadow Panther Hide Gloves
 6048;1;Shadow Protection Potion
+282700;2;Shadow Scalper
 10285;1;Shadow Silk
-945;1;Shadow Sword
 5071;2;Shadow Wand
 2233;2;Shadow Weaver Leggings
+287016;3;Shadow-Seer Orb
 2163;4;Shadowblade
 7428;1;Shadowcat Hide
 16713;3;Shadowcraft Belt
@@ -6601,21 +7202,22 @@ GPS.ITENS_NOMES = [==[
 10031;2;Shadoweave Boots
 10023;2;Shadoweave Gloves
 10025;2;Shadoweave Mask
-10037;2;Shadoweave Mask
 10002;2;Shadoweave Pants
 10004;2;Shadoweave Robe
 10028;2;Shadoweave Shoulders
 1482;3;Shadowfang
 9422;3;Shadowforge Bushmaster
+282555;2;Shadowforge Shield
 11885;1;Shadowforge Torch
 1210;2;Shadowgem
 2175;2;Shadowhide Battle Axe
-20523;4;Shadowhide Leggings
 1457;2;Shadowhide Mace
 1458;2;Shadowhide Maul
 1459;2;Shadowhide Scalper
 1460;2;Shadowhide Two-handed Sword
 18238;3;Shadowskin Gloves
+260800;1;Shafety Sheep
+287037;3;Shaper's Robe
 2515;1;Sharp Arrow
 3301;0;Sharp Canine
 5635;1;Sharp Claw
@@ -6623,7 +7225,7 @@ GPS.ITENS_NOMES = [==[
 3135;1;Sharp Throwing Axe
 2138;0;Sharpened Letter Opener
 15325;2;Sharpshooter Harquebus
-12904;2;Shawn's Super Special Swami Hat
+286644;1;Shattered Atal'ai Spear
 22299;1;Sheaf of Cards
 5128;0;Shed Lizard Skin
 13115;3;Sheepshear Mantle
@@ -6644,6 +7246,13 @@ GPS.ITENS_NOMES = [==[
 7558;2;Shimmering Stave
 6568;2;Shimmering Trousers
 15257;2;Shin Blade
+282071;2;Shin Slicers
+250542;2;Shining Mithril Boots
+250540;2;Shining Mithril Breastplate
+250545;2;Shining Mithril Gauntlet
+250543;2;Shining Mithril Helm
+250544;2;Shining Mithril Pants
+250541;2;Shining Mithril Pauldrons
 2870;3;Shining Silver Breastplate
 16171;1;Shinsollo
 6529;1;Shiny Bauble
@@ -6666,6 +7275,7 @@ GPS.ITENS_NOMES = [==[
 1812;0;Short-handled Battle Axe
 2131;1;Shortsword
 754;3;Shortsword of Vengeance
+273946;4;Shoulders of Glory
 9378;3;Shovelphlange's Mining Axe
 16645;1;Shredder Operating Manual - Page 1
 16654;1;Shredder Operating Manual - Page 10
@@ -6687,12 +7297,16 @@ GPS.ITENS_NOMES = [==[
 20433;1;Signet of Beckoning: Thunder
 20436;1;Signet of Beckoning: Water
 20498;1;Silithid Chitin
+286570;2;Silithid Flesh Bindings
+286571;2;Silithid Hauberk
 21800;3;Silithid Husked Launcher
 5269;0;Silithid Ichor
 8224;2;Silithid Ripper
+284859;2;Silithid Sinew Crossbow
 6450;1;Silk Bandage
 4306;1;Silk Cloth
 7050;1;Silk Headband
+253973;1;Silk Reagent Bag
 3345;2;Silk Wizard Hat
 1929;2;Silk-threaded Trousers
 4291;1;Silken Thread
@@ -6734,7 +7348,6 @@ GPS.ITENS_NOMES = [==[
 2869;2;Silvered Bronze Breastplate
 3483;2;Silvered Bronze Gauntlets
 10423;2;Silvered Bronze Leggings
-10422;2;Silvered Bronze Pants
 3481;2;Silvered Bronze Shoulders
 765;1;Silverleaf
 10633;3;Silvershell Leggings
@@ -6748,15 +7361,16 @@ GPS.ITENS_NOMES = [==[
 9742;1;Simple Cord
 4565;1;Simple Dagger
 6786;1;Simple Dress
+10284;1;Simple Flour
 9746;1;Simple Gloves
 10047;1;Simple Kilt
 10046;1;Simple Linen Boots
 10045;1;Simple Linen Pants
+255716;1;Simple Poultice
 9748;2;Simple Robe
 9743;1;Simple Shoes
 3421;1;Simple Wildflowers
 4470;1;Simple Wood
-20737;1;Singed Corestone
 7734;3;Six Demon Bag
 19234;3;Six of Beasts
 19273;3;Six of Elementals
@@ -6768,6 +7382,7 @@ GPS.ITENS_NOMES = [==[
 13132;3;Skeletal Shoulders
 13089;3;Skibi's Pendant
 2596;1;Skin of Dwarven Stout
+287000;3;Skin-Flayed Footguards
 7005;1;Skinning Knife
 5045;1;Skull Gift
 2066;1;Skull Hatchet
@@ -6780,7 +7395,9 @@ GPS.ITENS_NOMES = [==[
 1624;2;Skullsplitter Helm
 12984;3;Skycaller
 20133;4;Skyfury Gauntlets
+287070;3;Skypierce Javelin
 13020;3;Skystriker Bow
+263509;1;Skywall Souffle
 1976;3;Slaghammer
 6180;2;Slarkskin
 1461;2;Slayer's Battle Axe
@@ -6798,11 +7415,13 @@ GPS.ITENS_NOMES = [==[
 4861;2;Sleek Feathered Tunic
 18231;0;Sleeveless T-Shirt
 820;2;Slicer Blade
+284218;2;Slime-Coated Gloves
 10632;3;Slimescale Bracers
 20766;1;Slimy Bag
 4875;0;Slimy Bone
 3676;0;Slimy Ichor
 5784;1;Slimy Murloc Scale
+249872;1;Slimy Smoothie
 787;1;Slitherskin Mackerel
 5756;3;Sliverblade
 2102;1;Small Ammo Pouch
@@ -6826,7 +7445,6 @@ GPS.ITENS_NOMES = [==[
 5572;1;Small Green Pouch
 21559;1;Small Green Rocket
 816;2;Small Hand Blade
-2484;1;Small Knife
 7279;1;Small Leather Ammo Pouch
 4813;0;Small Leather Collar
 6354;1;Small Locked Chest
@@ -6852,7 +7470,6 @@ GPS.ITENS_NOMES = [==[
 1167;1;Small Targe
 17186;1;Small Targe
 2947;1;Small Throwing Knife
-2498;1;Small Tomahawk
 1475;1;Small Venom Sac
 21561;1;Small White Rocket
 2055;1;Small Wooden Hammer
@@ -6861,7 +7478,6 @@ GPS.ITENS_NOMES = [==[
 6890;1;Smoked Bear Meat
 20452;1;Smoked Desert Dumplings
 21072;1;Smoked Sagefish
-2410;1;Smoky Torch
 3076;2;Smoldering Boots
 3074;2;Smoldering Gloves
 3073;2;Smoldering Pants
@@ -6884,12 +7500,14 @@ GPS.ITENS_NOMES = [==[
 6446;1;Snakeskin Bag
 1476;0;Snapped Spider Limb
 4538;1;Snapvine Watermelon
+285043;2;Snarling Fang
 3430;2;Sniper Rifle
 10548;1;Sniper Scope
-17716;1;SnowMaster 9000
 17202;1;Snowball
 21309;1;Snowman Kit
+17716;1;SnowMaster 9000
 2114;1;Snowy Robe
+250066;1;Soaring Pamplona
 4601;1;Soft Banana Bread
 4582;1;Soft Bushy Tail
 5468;1;Soft Frenzy Flesh
@@ -6928,13 +7546,12 @@ GPS.ITENS_NOMES = [==[
 9875;2;Sorcerer Sash
 9876;2;Sorcerer Slippers
 9882;2;Sorcerer Sphere
-3788;1;Soul Crystal Relic
 11083;1;Soul Dust
-20475;1;Soul Gem
 21340;2;Soul Pouch
 10630;3;Soulcatcher Halo
 19774;2;Souldarite
 1607;3;Soulkeeper
+9359;3;Southsea Lamp
 3703;1;Southshore Stout
 15575;2;Sparkleshell Belt
 15577;2;Sparkleshell Bracers
@@ -6949,7 +7566,9 @@ GPS.ITENS_NOMES = [==[
 15583;2;Sparkleshell Shoulder Pads
 11940;0;Sparkly Necklace
 9430;3;Spaulders of a Lost Age
+287022;3;Spaulders of Containment
 13116;3;Spaulders of the Unseen
+287031;3;Spearfisher's Waders
 11109;1;Special Chicken Feed
 4556;0;Speckled Shell Fragment
 12047;2;Spectral Necklace
@@ -6963,6 +7582,7 @@ GPS.ITENS_NOMES = [==[
 2970;2;Spellbinder Pants
 6528;2;Spellbinder Robe
 2969;2;Spellbinder Vest
+250934;1;Spellblasting Potion
 1664;2;Spellforce Rod
 10502;2;Spellpower Goggles Xtreme
 15999;2;Spellpower Goggles Xtreme Plus
@@ -6970,8 +7590,8 @@ GPS.ITENS_NOMES = [==[
 19304;1;Spiced Beef Jerky
 12216;1;Spiced Chili Crab
 2680;1;Spiced Wolf Meat
-12211;1;Spiced Wolf Ribs
 17408;1;Spicy Beefstick
+249875;1;Spicy Smoothie
 4328;2;Spider Belt
 3174;1;Spider Ichor
 4428;0;Spider Palp
@@ -6996,25 +7616,30 @@ GPS.ITENS_NOMES = [==[
 11391;0;Spined Bat Wing
 8957;1;Spinefin Halibut
 11970;2;Spinel Ring
-2664;2;Spinner Fang
 12532;3;Spire of the Stoneshaper
 9406;3;Spirewind Fetter
 4792;2;Spirit Cloak
-2922;1;Spirit Relic
+276541;4;Spiritcaller Boots
+273938;4;Spiritcaller Epaulets
+273937;4;Spiritcaller Gauntlets
+276539;4;Spiritcaller Gloves
+273939;4;Spiritcaller Greaves
+273933;4;Spiritcaller Grips
+276538;4;Spiritcaller Kilt
+273932;4;Spiritcaller Leggings
+276540;4;Spiritcaller Mantle
+273936;4;Spiritcaller Pants
+273934;4;Spiritcaller Spaulders
+273935;4;Spiritcaller Treads
 1613;2;Spiritchaser Staff
 20481;3;Spitfire Bracers
 20479;3;Spitfire Breastplate
 20480;3;Spitfire Gauntlets
-2485;1;Splintered Board
 7098;0;Splintered Tusk
 4020;0;Splintering Battle Axe
 15231;2;Splitting Hatchet
 4606;1;Spongy Morel
 6887;1;Spotted Yellowtail
-13847;1;Spring/Summer Afternoon
-13848;1;Spring/Summer Evening
-13846;1;Spring/Summer Morning
-13849;1;Spring/Summer Night
 5205;1;Sprouted Frond
 4879;0;Squashed Rabbit Carcass
 4951;1;Squealer's Belt
@@ -7037,18 +7662,15 @@ GPS.ITENS_NOMES = [==[
 3415;3;Staff of the Friar
 2549;3;Staff of the Shade
 5471;1;Stag Meat
-6142;1;Stalker's Harness
-6141;0;Stalker's Pants
-6143;1;Stalker's Shoes
 4831;2;Stalking Pants
 934;3;Stalvan's Reaper
+250599;4;Stalwart Helm
 1818;0;Standard Claymore
 4263;1;Standard Issue Shield
 4406;1;Standard Scope
 4329;2;Star Belt
 7910;2;Star Ruby
 11291;1;Star Wood
-4642;2;Star of Xil'yeh
 12055;2;Stardust Band
 13063;3;Starfaller
 12988;3;Starsight Tunic
@@ -7061,29 +7683,30 @@ GPS.ITENS_NOMES = [==[
 15598;2;Steadfast Girdle
 15595;2;Steadfast Gloves
 15596;2;Steadfast Legplates
+279247;4;Steadfast Libram
 15597;2;Steadfast Shoulders
 15589;2;Steadfast Stompers
 10625;3;Stealthblade
+260827;1;Stealthman 52
 22728;1;Steam Tonk Controller
 16170;1;Steamed Mandu
+250071;1;Steaming Stag Steak
 17403;1;Steamwheedle Fizzy Spirits
 5123;0;Steel Arrowhead
 3859;1;Steel Bar
 7963;2;Steel Breastplate
 4637;2;Steel Lockbox
 7922;1;Steel Plate Helm
+250605;1;Steel Spear
 6041;1;Steel Weapon Chain
 6315;2;Steelarrow Crossbow
 7761;3;Steelclaw Reaver
 6360;2;Steelscale Crushfish
-4015;0;Sterling Chain Armor
-4008;0;Sterling Chain Belt
-4009;0;Sterling Chain Boots
-4010;0;Sterling Chain Bracers
-4011;0;Sterling Chain Cloak
-4012;0;Sterling Chain Gloves
-4013;0;Sterling Chain Pants
-4014;0;Sterling Chain Shoulderpads
+250483;1;Sterling Silver Boots
+250487;1;Sterling Silver Breastplate
+250485;1;Sterling Silver Gauntlet
+250484;1;Sterling Silver Leggings
+250486;1;Sterling Silver Shoulders
 7100;0;Sticky Ichor
 5602;0;Sticky Spider Webbing
 2785;0;Stiff Recurve Bow
@@ -7109,6 +7732,7 @@ GPS.ITENS_NOMES = [==[
 14413;2;Stonecloth Robe
 14407;2;Stonecloth Vest
 3197;2;Stonecutter Claymore
+282020;2;Stonegaze Wand
 13072;3;Stonegrip Gauntlets
 1930;2;Stonemason Cloak
 1934;2;Stonemason Trousers
@@ -7126,6 +7750,7 @@ GPS.ITENS_NOMES = [==[
 9384;3;Stonevault Shiv
 12632;3;Storm Gauntlets
 12978;3;Stormbringer Belt
+250617;3;Stormcarver
 10039;2;Stormcloth Boots
 10011;2;Stormcloth Gloves
 10032;2;Stormcloth Headband
@@ -7139,7 +7764,6 @@ GPS.ITENS_NOMES = [==[
 15058;3;Stormshroud Shoulders
 1707;1;Stormwind Brie
 22131;1;Stormwind Gift Collection
-7188;2;Stormwind Guard Shield
 22143;1;Stormwind Guard's Card
 22285;1;Stormwind Pledge Collection
 2665;1;Stormwind Seasoning Herbs
@@ -7148,16 +7772,10 @@ GPS.ITENS_NOMES = [==[
 10940;1;Strange Dust
 3820;1;Stranglekelp
 17035;1;Stranglethorn Seed
-3984;0;Strapped Armor
-3977;0;Strapped Belt
-3978;0;Strapped Boots
-3979;0;Strapped Bracers
-3980;0;Strapped Cloak
-3981;0;Strapped Gloves
-3982;0;Strapped Pants
-3983;0;Strapped Shoulderpads
+249274;1;Stranglevine
 18742;3;Stratholme Militia Shoulderguard
 4837;2;Strength of Will
+287007;3;Stretched Footpads
 5469;1;Strider Meat
 5477;1;Strider Stew
 729;1;Stringy Vulture Meat
@@ -7178,10 +7796,11 @@ GPS.ITENS_NOMES = [==[
 3890;1;Studded Hat
 6524;1;Studded Leather Harness
 2465;1;Studded Pants
+284843;2;Sturdy Bearhide Legguards
 20583;2;Sturdy Female Dwarf Mask
 20584;2;Sturdy Female Gnome Mask
 20585;2;Sturdy Female Human Mask
-20586;2;Sturdy Female Nightelf Mask
+20586;2;Sturdy Female Night Elf Mask
 20587;2;Sturdy Female Orc Mask
 20588;2;Sturdy Female Tauren Mask
 20589;2;Sturdy Female Troll Mask
@@ -7193,7 +7812,7 @@ GPS.ITENS_NOMES = [==[
 20591;2;Sturdy Male Dwarf Mask
 20592;2;Sturdy Male Gnome Mask
 20593;2;Sturdy Male Human Mask
-20594;2;Sturdy Male Nightelf Mask
+20594;2;Sturdy Male Night Elf Mask
 20595;2;Sturdy Male Orc Mask
 20596;2;Sturdy Male Tauren Mask
 20597;2;Sturdy Male Troll Mask
@@ -7206,12 +7825,15 @@ GPS.ITENS_NOMES = [==[
 6385;1;Stylish Green Shirt
 4330;1;Stylish Red Shirt
 2685;1;Succulent Pork Ribs
+286993;3;Suffused Bindings
+249410;1;Sulfuric Acid
 17193;4;Sulfuron Hammer
 17203;4;Sulfuron Ingot
 23224;1;Summer Gift Package
 5245;2;Summoner's Wand
 5819;3;Sunblaze Coif
 8838;1;Sungrass
+249869;1;Sunny Tea
 14847;2;Sunscale Belt
 14844;2;Sunscale Chestguard
 14846;2;Sunscale Gauntlets
@@ -7228,12 +7850,25 @@ GPS.ITENS_NOMES = [==[
 9803;2;Superior Bracers
 9804;2;Superior Buckler
 9805;2;Superior Cloak
+247242;1;Superior Discolored Healing Potion
+250942;1;Superior Frenzy Potion
 9806;2;Superior Gloves
 3928;1;Superior Healing Potion
 9808;2;Superior Leggings
 13443;1;Superior Mana Potion
+250948;1;Superior Mender's Potion
+255718;1;Superior Poultice
 9807;2;Superior Shoulders
+250936;1;Superior Spellblasting Potion
 9809;2;Superior Tunic
+252595;2;Supple Scorpid Belt
+252574;2;Supple Scorpid Boots
+252582;2;Supple Scorpid Bracers
+252597;2;Supple Scorpid Helm
+252580;2;Supple Scorpid Leggings
+252601;2;Supple Scorpid Sabatons
+252592;2;Supple Scorpid Shoulders
+252599;2;Supple Scorpid Vest
 1215;2;Support Girdle
 15436;2;Supreme Bracers
 15442;2;Supreme Breastplate
@@ -7244,11 +7879,17 @@ GPS.ITENS_NOMES = [==[
 15434;2;Supreme Sash
 15435;2;Supreme Shoes
 15441;2;Supreme Shoulders
+287015;3;Supreme Smasher
+255722;1;Surgical Tourniquet
+281896;2;Surveyor's Gloves
 13105;3;Sutarn's Ring
 12045;2;Swamp Pendant
 12015;2;Swamp Ring
 1992;3;Swampchill Fetish
 2276;3;Swampwalker Boots
+275608;3;Swarmtender's Cord
+275609;3;Swarmtender's Footpads
+275607;3;Swarmtender's Gloves
 10190;2;Swashbuckler's Belt
 10183;2;Swashbuckler's Boots
 10184;2;Swashbuckler's Bracers
@@ -7259,18 +7900,25 @@ GPS.ITENS_NOMES = [==[
 10188;2;Swashbuckler's Leggings
 10189;2;Swashbuckler's Shoulderpads
 1708;1;Sweet Nectar
+267341;1;Sweetpaw Jam
 7391;2;Swift Boots
 18508;3;Swift Flight Bracers
+274387;1;Swiftfeather Arrow
 1400;1;Swiftfeather Token
 2459;1;Swiftness Potion
+274388;1;Swiftstrike Shot
+250072;1;Swiftstrike Steak
 2452;1;Swiftthistle
 13038;3;Swiftwind
 6372;1;Swim Speed Potion
+255645;1;Swollen Venom Sac
 13032;3;Sword of Corruption
 1727;3;Sword of Decay
-6622;3;Sword of Zeal
+287005;3;Sword of Dismemberment
+286977;3;Sword of the Fallen
 13042;3;Sword of the Magistrate
 2035;2;Sword of the Night Sky
+6622;3;Sword of Zeal
 4793;2;Sylvan Cloak
 22757;3;Sylvan Crown
 11308;2;Sylvan Shortbow
@@ -7278,7 +7926,6 @@ GPS.ITENS_NOMES = [==[
 22756;3;Sylvan Vest
 17033;1;Symbol of Divinity
 21177;1;Symbol of Kings
-22130;1;Symbol of Love
 14827;2;Symbolic Belt
 14821;2;Symbolic Breastplate
 14825;2;Symbolic Crest
@@ -7290,202 +7937,10 @@ GPS.ITENS_NOMES = [==[
 14832;2;Symbolic Vambraces
 16039;3;Ta'Kierthan Songblade
 1196;1;Tabar
-1032;1;Tablet of Agitating Totem
-5702;1;Tablet of Agitating Totem II
-4171;1;Tablet of Agitating Totem III
-4181;1;Tablet of Agitating Totem IV
-4170;1;Tablet of Astral Recall
-1035;1;Tablet of Call Spirit
-1603;1;Tablet of Call Spirit II
-9183;1;Tablet of Chain Heal
-9133;1;Tablet of Chain Heal II
-9157;1;Tablet of Chain Heal III
-4189;1;Tablet of Chain Lightning
-9102;1;Tablet of Chain Lightning II
-9140;1;Tablet of Chain Lightning III
-9167;1;Tablet of Chain Lightning IV
-9062;1;Tablet of Cure Disease
-9096;1;Tablet of Disease Cleansing Totem
-9039;1;Tablet of Earth Shock
-9044;1;Tablet of Earth Shock II
-9051;1;Tablet of Earth Shock III
-9069;1;Tablet of Earth Shock IV
-9095;1;Tablet of Earth Shock V
-9142;1;Tablet of Earth Shock VI
-9177;1;Tablet of Earth Shock VII
-9041;1;Tablet of Earthbind Totem
-4168;1;Tablet of Ensnaring Totem
-5714;1;Tablet of Ensnaring Totem II
-5708;1;Tablet of Ethereal Form
-4180;1;Tablet of Ethereal Form II
-5707;1;Tablet of Far Sight
-9049;1;Tablet of Fire Nova Totem
-9065;1;Tablet of Fire Nova Totem II
-9085;1;Tablet of Fire Nova Totem III
-9128;1;Tablet of Fire Nova Totem IV
-9152;1;Tablet of Fire Nova Totem V
-4186;1;Tablet of Fire Resistance
-9075;1;Tablet of Fire Resistance Totem
-9127;1;Tablet of Fire Resistance Totem II
-9170;1;Tablet of Fire Resistance Totem III
-9047;1;Tablet of Flame Shock
-9054;1;Tablet of Flame Shock II
-9074;1;Tablet of Flame Shock III
-9184;1;Tablet of Flame Shock IV
-9151;1;Tablet of Flame Shock V
 23320;3;Tablet of Flame Shock VI
-9072;1;Tablet of Flametongue Totem
-9126;1;Tablet of Flametongue Totem II
-9165;1;Tablet of Flametongue Totem III
-9059;1;Tablet of Flametongue Weapon
-9064;1;Tablet of Flametongue Weapon II
-9094;1;Tablet of Flametongue Weapon III
-9148;1;Tablet of Flametongue Weapon IV
-9066;1;Tablet of Frost Resistance Totem
-9185;1;Tablet of Frost Resistance Totem II
-9158;1;Tablet of Frost Resistance Totem III
-9058;1;Tablet of Frost Shock
-9089;1;Tablet of Frost Shock II
-9135;1;Tablet of Frost Shock III
-9174;1;Tablet of Frost Shock IV
-9057;1;Tablet of Frostbrand Weapon
-9090;1;Tablet of Frostbrand Weapon II
-9139;1;Tablet of Frostbrand Weapon III
-5699;1;Tablet of Ghost Wolf
-5711;1;Tablet of Ghost Wolf II
-9125;1;Tablet of Grace of Air Totem
-9164;1;Tablet of Grace of Air Totem II
 21293;3;Tablet of Grace of Air Totem III
-9078;1;Tablet of Grounding Totem
-4185;1;Tablet of Group Astral Recall
-9081;1;Tablet of Healing Stream Totem II
-9103;1;Tablet of Healing Stream Totem III
-9147;1;Tablet of Healing Stream Totem IV
-9181;1;Tablet of Healing Stream Totem V
-5697;1;Tablet of Healing Totem
-5700;1;Tablet of Healing Totem II
-5705;1;Tablet of Healing Totem III
-5710;1;Tablet of Healing Totem IV
-4183;1;Tablet of Healing Totem V
-9040;1;Tablet of Healing Wave II
-9050;1;Tablet of Healing Wave III
-9056;1;Tablet of Healing Wave IV
-9168;1;Tablet of Healing Wave IX
-9070;1;Tablet of Healing Wave V
-9086;1;Tablet of Healing Wave VI
-9105;1;Tablet of Healing Wave VII
-9143;1;Tablet of Healing Wave VIII
 21291;3;Tablet of Healing Wave X
-4188;1;Tablet of Invisibility Totem
-1037;1;Tablet of Lightning Bolt II
-1058;1;Tablet of Lightning Bolt III
-3129;1;Tablet of Lightning Bolt IV
-4178;1;Tablet of Lightning Bolt V
-9123;1;Tablet of Lightning Bolt VI
-9145;1;Tablet of Lightning Bolt VII
-9169;1;Tablet of Lightning Bolt VIII
-5698;1;Tablet of Lightning Shield
-1048;1;Tablet of Lightning Shield II
-1591;1;Tablet of Lightning Shield III
-4175;1;Tablet of Lightning Shield IV
-9100;1;Tablet of Lightning Shield V
-9137;1;Tablet of Lightning Shield VI
-9162;1;Tablet of Lightning Shield VII
-9079;1;Tablet of Lightning Shock
-9124;1;Tablet of Lightning Shock II
-9159;1;Tablet of Lightning Shock III
-1597;1;Tablet of Lightning Storm
-1619;1;Tablet of Lightning Storm II
-5715;1;Tablet of Lightning Storm III
-9076;1;Tablet of Magma Totem
-9097;1;Tablet of Magma Totem II
-9138;1;Tablet of Magma Totem III
-9171;1;Tablet of Magma Totem IV
-9071;1;Tablet of Mana Font Totem
-9093;1;Tablet of Mana Font Totem II
-9136;1;Tablet of Mana Font Totem III
-9166;1;Tablet of Mana Font Totem IV
-3133;1;Tablet of Mana Totem
-1031;1;Tablet of Molten Blast
-1053;1;Tablet of Molten Blast II
-1588;1;Tablet of Molten Blast III
-3132;1;Tablet of Molten Blast IV
-4184;1;Tablet of Molten Blast V
-9132;1;Tablet of Molten Blast VI
-9156;1;Tablet of Molten Blast VII
-4177;1;Tablet of Nature Resistance
-9080;1;Tablet of Nature Resistance Totem
-9130;1;Tablet of Nature Resistance Totem II
-9178;1;Tablet of Nature Resistance Totem III
-1036;1;Tablet of Nullify Disease
-1063;1;Tablet of Nullify Disease II
-1033;1;Tablet of Nullify Poison
-1061;1;Tablet of Nullify Poison II
-9063;1;Tablet of Poison Cleansing Totem
-1049;1;Tablet of Purge
-9087;1;Tablet of Purge II
-9048;1;Tablet of Rebirth
-1038;1;Tablet of Restoration II
-1057;1;Tablet of Restoration III
-3130;1;Tablet of Restoration IV
-4179;1;Tablet of Restoration V
-5716;1;Tablet of Restoration VI
-9037;1;Tablet of Rockbiter Weapon
-9053;1;Tablet of Rockbiter Weapon II
-9082;1;Tablet of Rockbiter Weapon III
-9129;1;Tablet of Rockbiter Weapon IV
-9175;1;Tablet of Rockbiter Weapon V
-9188;1;Tablet of Searing Totem II
-9083;1;Tablet of Searing Totem III
-9104;1;Tablet of Searing Totem IV
-9146;1;Tablet of Searing Totem V
-9182;1;Tablet of Searing Totem VI
-5701;1;Tablet of Sentry Totem
-9092;1;Tablet of Sentry Totem
-1029;1;Tablet of Serpent Totem
-3125;1;Tablet of Serpent Totem II
-5706;1;Tablet of Serpent Totem III
-5712;1;Tablet of Serpent Totem IV
-4187;1;Tablet of Serpent Totem V
-5696;1;Tablet of Shock
-3126;1;Tablet of Shock II
-3127;1;Tablet of Shock III
-4173;1;Tablet of Shock IV
-4174;1;Tablet of Shock V
-1052;1;Tablet of Spirit Armor II
-1589;1;Tablet of Spirit Armor III
-9043;1;Tablet of Stoneclaw Totem
-9055;1;Tablet of Stoneclaw Totem II
-9077;1;Tablet of Stoneclaw Totem III
-9099;1;Tablet of Stoneclaw Totem IV
-9141;1;Tablet of Stoneclaw Totem V
-9176;1;Tablet of Stoneclaw Totem VI
-9052;1;Tablet of Stoneskin Totem II
-9068;1;Tablet of Stoneskin Totem III
-9091;1;Tablet of Stoneskin Totem IV
-9131;1;Tablet of Stoneskin Totem V
-9161;1;Tablet of Stoneskin Totem VI
-9046;1;Tablet of Strength of Earth Totem
-9067;1;Tablet of Strength of Earth Totem II
-9098;1;Tablet of Strength of Earth Totem III
-9150;1;Tablet of Strength of Earth Totem IV
 21292;3;Tablet of Strength of Earth Totem V
-5713;1;Tablet of Thunderbolt
-5703;1;Tablet of Thunderclap
-4172;1;Tablet of Thunderclap II
-1034;1;Tablet of Undying Strength
-4176;1;Tablet of Undying Strength II
-1030;1;Tablet of Unyielding Will
-4169;1;Tablet of Unyielding Will II
-4182;1;Tablet of Unyielding Will III
-5704;1;Tablet of Water Breathing
-5709;1;Tablet of Water Walking
-9084;1;Tablet of Windfury Totem
-9134;1;Tablet of Windfury Totem II
-9180;1;Tablet of Windfury Totem III
-9073;1;Tablet of Windfury Weapon
-9101;1;Tablet of Windfury Weapon II
-9160;1;Tablet of Windfury Weapon III
 8225;3;Tainted Pierce
 5029;2;Talisman of the Naga Lord
 4454;3;Talon of Vultros
@@ -7511,12 +7966,15 @@ GPS.ITENS_NOMES = [==[
 2379;1;Tarnished Chain Vest
 9333;0;Tarnished Silver Necklace
 3728;1;Tasty Lion Steak
+250079;1;Tasty Raptor Bites
 3595;1;Tattered Cloth Belt
 195;1;Tattered Cloth Boots
 3596;1;Tattered Cloth Bracers
 711;1;Tattered Cloth Gloves
 194;1;Tattered Cloth Pants
 193;1;Tattered Cloth Vest
+287039;3;Tattered Explorer's Cuffs
+286994;3;Tattered Kirin Tor Cloak
 18698;3;Tattered Leather Hood
 3778;0;Taut Compound Bow
 18233;0;Tear Stained Handkerchief
@@ -7539,7 +7997,6 @@ GPS.ITENS_NOMES = [==[
 3667;1;Tender Crocolisk Meat
 12208;1;Tender Wolf Meat
 18045;1;Tender Wolf Steak
-13214;0;TestBoots - Puffed Mail Green
 12020;2;Thallium Choker
 11986;2;Thallium Hoop
 15275;2;Thaumaturgist Staff
@@ -7571,7 +8028,7 @@ GPS.ITENS_NOMES = [==[
 7954;3;The Shatterer
 9391;3;The Shoveler
 13138;3;The Silencer
-2056;0;The Velvet Hammer
+286540;3;The Skyblade
 8006;3;The Ziggler
 8173;1;Thick Armor Kit
 3964;0;Thick Cloak
@@ -7594,6 +8051,7 @@ GPS.ITENS_NOMES = [==[
 3966;0;Thick Leather Pants
 3967;0;Thick Leather Shoulderpads
 3968;0;Thick Leather Tunic
+272941;1;Thick Logs
 5782;2;Thick Murloc Armor
 5785;1;Thick Murloc Scale
 22196;4;Thick Obsidian Breastplate
@@ -7613,6 +8071,7 @@ GPS.ITENS_NOMES = [==[
 3489;2;Thick War Axe
 8368;1;Thick Wolfhide
 5524;1;Thick-shelled Clam
+286985;3;Thicket Bindings
 5135;0;Thin Black Claw
 2121;1;Thin Cloth Armor
 3599;1;Thin Cloth Belt
@@ -7645,14 +8104,12 @@ GPS.ITENS_NOMES = [==[
 18042;2;Thorium Headed Arrow
 12410;2;Thorium Helm
 12414;2;Thorium Leggings
-12413;2;Thorium Leggings
 5759;2;Thorium Lockbox
 10620;1;Thorium Ore
+250615;3;Thorium Poleaxe
 15995;2;Thorium Rifle
 15997;2;Thorium Shells
 12645;2;Thorium Shield Spike
-12407;2;Thorium Shoulders
-12767;2;Thorium Stiletto
 16000;1;Thorium Tube
 15994;1;Thorium Widget
 6681;1;Thornspike
@@ -7665,7 +8122,6 @@ GPS.ITENS_NOMES = [==[
 19260;3;Three of Warlords
 2608;0;Threshadon Ambergris
 5516;0;Threshadon Fang
-4959;1;Throwing Tomahawk
 121;1;Thug Boots
 6138;1;Thug Boots
 120;0;Thug Pants
@@ -7685,8 +8141,10 @@ GPS.ITENS_NOMES = [==[
 818;2;Tigerseye
 13108;3;Tigerstrike Mantle
 20708;1;Tightly Sealed Trunk
-7228;1;Tigule and Foror's Strawberry Ice Cream
+7228;1;Tigule's Strawberry Ice Cream
 19049;3;Timbermaw Brawlers
+252484;4;Timbermaw Tunic
+287041;3;Time-Forgotten Bindings
 3576;1;Tin Bar
 2771;1;Tin Ore
 5517;1;Tiny Bronze Key
@@ -7700,172 +8158,32 @@ GPS.ITENS_NOMES = [==[
 21267;1;Toasting Goblet
 2490;1;Tomahawk
 5529;0;Tomb Dust
-2929;1;Tomb Rot
-8807;1;Tome of Amplify Magic
-8821;1;Tome of Amplify Magic II
-8855;1;Tome of Amplify Magic III
-8882;1;Tome of Amplify Magic IV
 18600;3;Tome of Arcane Brilliance
-8804;1;Tome of Arcane Explosion
-8812;1;Tome of Arcane Explosion II
-8822;1;Tome of Arcane Explosion III
-8898;1;Tome of Arcane Explosion IV
-8837;1;Tome of Arcane Explosion V
-8880;1;Tome of Arcane Explosion VI
-8802;1;Tome of Arcane Intellect
-3091;1;Tome of Arcane Intellect II
-3102;1;Tome of Arcane Intellect III
-8852;1;Tome of Arcane Intellect IV
-8883;1;Tome of Arcane Intellect V
-4159;1;Tome of Arcane Missiles
-1559;1;Tome of Arcane Missiles II
-4153;1;Tome of Arcane Missiles III
-8826;1;Tome of Arcane Missiles IV
-8849;1;Tome of Arcane Missiles V
-8862;1;Tome of Arcane Missiles VI
-8885;1;Tome of Arcane Missiles VII
 21280;3;Tome of Arcane Missiles VIII
-5647;1;Tome of Blink
-4162;1;Tome of Blink II
-5649;1;Tome of Blizzard
-3100;1;Tome of Blizzard II
-8832;1;Tome of Blizzard III
-8857;1;Tome of Blizzard IV
-8872;1;Tome of Blizzard V
-8895;1;Tome of Blizzard VI
-975;1;Tome of Chains of Ice
-1004;1;Tome of Chains of Ice II
-8815;1;Tome of Cone of Cold
-8829;1;Tome of Cone of Cold II
-8854;1;Tome of Cone of Cold III
-8866;1;Tome of Cone of Cold IV
-8888;1;Tome of Cone of Cold V
-4141;1;Tome of Conjure Food
-4143;1;Tome of Conjure Food II
-4147;1;Tome of Conjure Food III
-4152;1;Tome of Conjure Food IV
-8853;1;Tome of Conjure Food V
-8871;1;Tome of Conjure Food VI
 22897;1;Tome of Conjure Food VII
-4145;1;Tome of Conjure Mana Gem
-8840;1;Tome of Conjure Mana Gem II
-8861;1;Tome of Conjure Mana Gem III
-8889;1;Tome of Conjure Mana Gem IV
-5644;1;Tome of Conjure Water
-3097;1;Tome of Conjure Water II
-5650;1;Tome of Conjure Water III
-4150;1;Tome of Conjure Water IV
-8850;1;Tome of Conjure Water V
-8868;1;Tome of Conjure Water VI
-8892;1;Tome of Conjure Water VII
-4148;1;Tome of Counterspell
-4157;1;Tome of Dampen Magic
-8813;1;Tome of Dampen Magic II
-8834;1;Tome of Dampen Magic III
-8863;1;Tome of Dampen Magic IV
-8894;1;Tome of Dampen Magic V
-8805;1;Tome of Detect Magic
-3096;1;Tome of Feather Fall
-968;1;Tome of Fire Blast
-3094;1;Tome of Fire Blast II
-3095;1;Tome of Fire Blast III
-8823;1;Tome of Fire Blast IV
-8841;1;Tome of Fire Blast V
-8859;1;Tome of Fire Blast VI
-8878;1;Tome of Fire Blast VII
-1574;1;Tome of Fire Ward
-8820;1;Tome of Fire Ward II
-8843;1;Tome of Fire Ward III
-8869;1;Tome of Fire Ward IV
-8897;1;Tome of Fire Ward V
-8803;1;Tome of Fireball
-973;1;Tome of Fireball II
-992;1;Tome of Fireball III
-4161;1;Tome of Fireball IV
-8860;1;Tome of Fireball IX
-8814;1;Tome of Fireball V
-8824;1;Tome of Fireball VI
-8835;1;Tome of Fireball VII
-8851;1;Tome of Fireball VIII
-8877;1;Tome of Fireball X
-8890;1;Tome of Fireball XI
 21279;3;Tome of Fireball XII
-3089;1;Tome of Flamestrike
-3093;1;Tome of Flamestrike II
-3092;1;Tome of Flamestrike III
-8848;1;Tome of Flamestrike IV
-8864;1;Tome of Flamestrike V
-8886;1;Tome of Flamestrike VI
-974;1;Tome of Frost Armor II
-5648;1;Tome of Frost Armor III
-989;1;Tome of Frost Nova
-1571;1;Tome of Frost Nova II
-3101;1;Tome of Frost Nova III
-8879;1;Tome of Frost Nova IV
-966;1;Tome of Frost Shield
-980;1;Tome of Frost Shield II
-4149;1;Tome of Frost Shield III
-967;1;Tome of Frost Ward
-8876;1;Tome of Frost Ward II
-8825;1;Tome of Frost Ward III
-8875;1;Tome of Frost Ward IV
 22890;3;Tome of Frost Ward V
-3090;1;Tome of Frostbolt
-986;1;Tome of Frostbolt II
-1554;1;Tome of Frostbolt III
-4151;1;Tome of Frostbolt IV
-8867;1;Tome of Frostbolt IX
-8816;1;Tome of Frostbolt V
-8828;1;Tome of Frostbolt VI
-8842;1;Tome of Frostbolt VII
-8856;1;Tome of Frostbolt VIII
-8884;1;Tome of Frostbolt X
 21214;3;Tome of Frostbolt XI
-8870;1;Tome of Greater Invisibility
-994;1;Tome of Ice Armor
-3099;1;Tome of Ice Armor II
-8865;1;Tome of Ice Armor III
-8891;1;Tome of Ice Armor IV
-4160;1;Tome of Invisibility
-985;1;Tome of Khadgar's Unlocking
-1567;1;Tome of Khadgar's Unlocking II
-4158;1;Tome of Khadgar's Unlocking III
-8881;1;Tome of Khadgar's Unlocking IV
-1002;1;Tome of Lesser Invisibility
-8808;1;Tome of Mana Shield
-8818;1;Tome of Mana Shield II
-8833;1;Tome of Mana Shield III
-8858;1;Tome of Mana Shield IV
-8873;1;Tome of Mana Shield V
-8896;1;Tome of Mana Shield VI
-4144;3;Tome of Polymorph: Cow
-4142;3;Tome of Polymorph: Pig
-4146;1;Tome of Polymorph: Sheep
 22739;3;Tome of Polymorph: Turtle
-976;1;Tome of Remove Curse
-8806;1;Tome of Remove Lesser Curse
-8811;1;Tome of Scorch
-8819;1;Tome of Scorch II
-8830;1;Tome of Scorch III
-8899;1;Tome of Scorch IV
-8847;1;Tome of Scorch V
-8874;1;Tome of Scorch VI
-8887;1;Tome of Scorch VII
-8809;1;Tome of Sleep
-8810;1;Tome of Sleep II
-8844;1;Tome of Sleep III
-8893;1;Tome of Sleep IV
-3098;1;Tome of Slow
-4154;1;Tome of Slow II
-1568;1;Tome of Water Elemental
-4155;1;Tome of Water Elemental II
+252552;2;Tooled Leather Armor
+252544;2;Tooled Leather Belt
+252545;2;Tooled Leather Boots
+252557;2;Tooled Leather Bracers
+252555;2;Tooled Leather Crown
+252558;2;Tooled Leather Epaulets
+252553;2;Tooled Leather Gauntlets
+252560;2;Tooled Leather Pants
 11975;2;Topaz Ring
+248820;1;Torbernite
 13004;3;Torch of Austen
-2932;1;Torment Vine
+279246;4;Torch of Light
+287028;3;Tormented Cuffs
 11407;0;Torn Bear Pelt
 5136;0;Torn Furry Ear
 4102;0;Torn Note
 23199;3;Totem of the Maelstrom
+279249;4;Totem of Urgency
+287004;3;Touch of the Depths
 1806;0;Tough Cloak
 1080;1;Tough Condor Meat
 4540;1;Tough Hunk of Bread
@@ -7901,11 +8219,10 @@ GPS.ITENS_NOMES = [==[
 9925;2;Tracker's Wristguards
 8178;2;Training Sword
 21277;1;Tranquil Mechanical Yeti
+279256;4;Tranquil Wristguards
 6127;1;Trapper's Boots
 6126;0;Trapper's Pants
-6131;0;Trapper's Pants
 127;1;Trapper's Shirt
-6130;1;Trapper's Shirt
 4500;2;Traveler's Backpack
 8293;2;Traveler's Belt
 8294;2;Traveler's Boots
@@ -7916,8 +8233,11 @@ GPS.ITENS_NOMES = [==[
 8296;2;Traveler's Jerkin
 8300;2;Traveler's Leggings
 8301;2;Traveler's Spaulders
+273923;4;Treads of Conviction
+284161;2;Treads of Rotting Flesh
 1486;3;Tree Bark Jacket
 11026;1;Tree Frog Box
+249868;1;Triage Tea
 4675;1;Tribal Belt
 3284;1;Tribal Boots
 3285;1;Tribal Bracers
@@ -7960,6 +8280,7 @@ GPS.ITENS_NOMES = [==[
 9382;2;Tromping Miner's Boots
 20016;0;Trophy Raptor Skull
 4464;2;Trouncing Boots
+260809;1;Tru-Trigger Frag Bomb
 7049;2;Truefaith Gloves
 4087;2;Trueshot Bow
 6037;2;Truesilver Bar
@@ -7975,11 +8296,6 @@ GPS.ITENS_NOMES = [==[
 12039;2;Tundra Necklace
 12009;2;Tundra Ring
 756;2;Tunnel Pick
-18963;1;Turtle Egg (Albino)
-18965;1;Turtle Egg (Hawksbill)
-18966;1;Turtle Egg (Leatherback)
-18964;1;Turtle Egg (Loggerhead)
-18967;1;Turtle Egg (Olive)
 3712;1;Turtle Meat
 8167;1;Turtle Scale
 8198;2;Turtle Scale Bracers
@@ -7987,13 +8303,12 @@ GPS.ITENS_NOMES = [==[
 8187;2;Turtle Scale Gloves
 8191;2;Turtle Scale Helm
 8185;2;Turtle Scale Leggings
+282010;2;Tusk of Grunter
 15252;2;Tusker Sword
 10036;1;Tuxedo Jacket
 10035;1;Tuxedo Pants
 10034;1;Tuxedo Shirt
-6174;0;Twain Random Sword
-7170;0;Twain Random Sword FOO
-4728;1;Twain's Shoulder
+250077;1;Twice-Spiced Raptor Slice
 13047;3;Twig of the World Tree
 7429;2;Twilight Armor
 7438;2;Twilight Belt
@@ -8006,6 +8321,7 @@ GPS.ITENS_NOMES = [==[
 20422;1;Twilight Cultist Medallion of Station
 20451;1;Twilight Cultist Ring of Lordship
 20407;2;Twilight Cultist Robe
+287009;3;Twilight Enforcer's Legs
 7433;2;Twilight Gloves
 7435;2;Twilight Mantle
 7556;2;Twilight Orb
@@ -8022,13 +8338,15 @@ GPS.ITENS_NOMES = [==[
 3951;0;Twill Vest
 15268;2;Twin-bladed Axe
 890;3;Twisted Chanter's Staff
+249144;2;Twisted Nether Wand
 2011;3;Twisted Sabre
+282014;2;Twisted Shadow Staff
+285095;2;Twitching Eye
 19230;3;Two of Beasts
 19269;3;Two of Elementals
 19278;3;Two of Portals
 19259;3;Two of Warlords
 2489;1;Two-handed Sword
-14083;1;Tyrande's Staff
 14834;2;Tyrant's Armguards
 14838;2;Tyrant's Belt
 14835;2;Tyrant's Chestpiece
@@ -8039,22 +8357,31 @@ GPS.ITENS_NOMES = [==[
 14840;2;Tyrant's Legplates
 14842;2;Tyrant's Shield
 18639;3;Ultra-Flash Shadow Reflector
+260825;1;Ultralight Goblin Glider
+260822;1;Ultrasafe Rechargeable Battery
 18986;2;Ultrasafe Transporter: Gadgetzan
 13029;3;Umbral Crystal
 5216;2;Umbral Wand
-12763;1;Un'Goro Etherfruit
 11018;1;Un'Goro Soil
 1816;0;Unbalanced Axe
+282097;2;Unbreakable Golem Grips
 18298;3;Unbridled Leggings
+268416;1;Uncommon Herb Seeds
 5052;1;Unconscious Dig Rat
+273130;1;Undeath Engine
 22134;1;Undercity Gift Collection
 22300;1;Undercity Pledge Collection
 16766;1;Undermine Clam Chowder
-8543;1;Underwater Mushroom Cap
 1980;4;Underworld Band
 9428;3;Unearthed Bands
+286982;3;Unearthed Barrier
+274517;2;Unerring Purpose
 6183;1;Unlit Poor Torch
+284154;2;Unmovable Sabatons
+284869;1;Unsanctified Grenade
 10560;1;Unstable Trigger
+268417;1;Unusual Herb Seeds
+282026;2;Unyielding Battle Signet
 9443;1;Used Monster Sample
 11302;3;Uther's Strength
 22059;1;Valentine's Day Card
@@ -8069,7 +8396,6 @@ GPS.ITENS_NOMES = [==[
 8282;2;Valorous Shield
 8273;2;Valorous Wristguards
 16819;4;Vambraces of Prophecy
-7187;2;VanCleef's Boots
 11989;2;Vanadium Loop
 12024;2;Vanadium Talisman
 14854;2;Vanguard Breastplate
@@ -8083,6 +8409,7 @@ GPS.ITENS_NOMES = [==[
 14861;2;Vanguard Vambraces
 776;3;Vendetta
 899;2;Venom Web Fang
+249871;1;Venomous Smoothie
 14439;2;Venomshroud Armguards
 14446;2;Venomshroud Belt
 14438;2;Venomshroud Boots
@@ -8094,10 +8421,11 @@ GPS.ITENS_NOMES = [==[
 15966;2;Venomshroud Orb
 14445;2;Venomshroud Silk Robes
 14437;2;Venomshroud Vest
+275605;3;Venomspew Cord
+275606;3;Venomspew Footpads
+275604;3;Venomspew Gloves
 11992;2;Vermilion Band
-7466;2;Vermilion Band
 12027;2;Vermilion Necklace
-7467;2;Vermilion Necklace
 16167;1;Versicolor Treat
 2977;2;Veteran Armor
 2979;1;Veteran Boots
@@ -8107,7 +8435,7 @@ GPS.ITENS_NOMES = [==[
 2980;2;Veteran Gloves
 2978;2;Veteran Leggings
 3651;2;Veteran Shield
-12729;1;Viagra
+284228;2;Vial of Vile Liquid
 5117;1;Vibrant Plume
 5181;2;Vibrant Silk Cape
 9485;3;Vibroblade
@@ -8118,8 +8446,11 @@ GPS.ITENS_NOMES = [==[
 3327;1;Vile Fin Oracle Staff
 11603;3;Vilerend Slicer
 5767;1;Violet Robes
+286988;3;Violet Sorcerer's Leggings
+286987;3;Violet Sorcerer's Sandals
+286989;3;Violet Sorcerer's Wraps
 11982;2;Viridian Band
-6589;2;Viridian Band
+249431;1;Viridian Dye
 13045;3;Viscous Hammer
 11137;1;Vision Dust
 14214;2;Vital Boots
@@ -8143,10 +8474,11 @@ GPS.ITENS_NOMES = [==[
 1996;2;Voodoo Band
 15245;2;Vorpal Dagger
 3399;0;Vulture Talon
+281600;2;Wail of Death
 4660;2;Walking Boots
 2495;1;Walking Stick
-1202;1;Wall Shield
 1979;4;Wall of the Dead
+1202;1;Wall Shield
 13065;3;Wand of Allistarj
 18338;3;Wand of Arcane Potency
 5214;2;Wand of Eventide
@@ -8181,6 +8513,7 @@ GPS.ITENS_NOMES = [==[
 15486;2;War Torn Shield
 15487;2;War Torn Tunic
 15064;3;Warbear Harness
+252485;4;Warbear Helm
 15419;1;Warbear Leather
 15065;3;Warbear Woolies
 14941;2;Warbringer's Armsplints
@@ -8237,11 +8570,9 @@ GPS.ITENS_NOMES = [==[
 1509;0;Warped Leather Vest
 2967;1;Warrior's Boots
 3214;1;Warrior's Bracers
-3648;1;Warrior's Buckler
 4658;1;Warrior's Cloak
 4659;1;Warrior's Girdle
 2968;1;Warrior's Gloves
-7550;2;Warrior's Honor
 2966;2;Warrior's Pants
 1438;1;Warrior's Shield
 2965;2;Warrior's Tunic
@@ -8272,17 +8603,47 @@ GPS.ITENS_NOMES = [==[
 14184;2;Watcher's Robes
 15973;2;Watcher's Star
 7727;3;Watchman Pauldrons
-5265;1;Watered-down Beer
 6352;1;Waterlogged Crate
+287001;3;Waterlogged Shoulderpads
 21113;1;Watertight Trunk
 6195;2;Wax-polished Armor
+248549;1;Waylaid Crate
+248685;1;Waylaid Crate: Apprentice Curiosities
+248702;1;Waylaid Crate: Apprentice Fabrics
+248682;1;Waylaid Crate: Apprentice Herbs
+248703;1;Waylaid Crate: Apprentice Ingots
+248683;1;Waylaid Crate: Apprentice Ore
+248704;1;Waylaid Crate: Apprentice Parts
+248684;1;Waylaid Crate: Apprentice Textiles
+248699;1;Waylaid Crate: Artisan Curiosities
+248711;1;Waylaid Crate: Artisan Fabrics
+248712;1;Waylaid Crate: Artisan Ingots
+248697;1;Waylaid Crate: Artisan Ore
+248713;1;Waylaid Crate: Artisan Parts
+248698;1;Waylaid Crate: Artisan Textiles
+248695;1;Waylaid Crate: Earthly Artisan Herbs
+248690;1;Waylaid Crate: Earthly Expert Herbs
+248694;1;Waylaid Crate: Expert Curiosities
+248708;1;Waylaid Crate: Expert Fabrics
+248709;1;Waylaid Crate: Expert Ingots
+248692;1;Waylaid Crate: Expert Ore
+248710;1;Waylaid Crate: Expert Parts
+248693;1;Waylaid Crate: Expert Textiles
+248696;1;Waylaid Crate: Flowering Artisan Herbs
+248691;1;Waylaid Crate: Flowering Expert Herbs
+248689;1;Waylaid Crate: Journeyman Curiosities
+248705;1;Waylaid Crate: Journeyman Fabrics
+248686;1;Waylaid Crate: Journeyman Herbs
+248706;1;Waylaid Crate: Journeyman Ingots
+248687;1;Waylaid Crate: Journeyman Ore
+248707;1;Waylaid Crate: Journeyman Parts
+248688;1;Waylaid Crate: Journeyman Textiles
 2880;1;Weak Flux
 3382;1;Weak Troll's Blood Potion
 6148;1;Web-covered Boots
 3261;1;Webbed Cloak
 3263;1;Webbed Pants
 5751;2;Webwing Cloak
-6837;1;Wedding Dress
 8493;1;Weegli's Barrel
 20693;2;Weighted Cloak
 1926;2;Weighted Sap
@@ -8293,16 +8654,16 @@ GPS.ITENS_NOMES = [==[
 3008;1;Wendigo Fur Cloak
 733;1;Westfall Stew
 4018;0;Whetted Claymore
+280306;1;Whimsical Waistwrap
+251524;1;Whimsyfin
 3037;2;Whipwood Recurve Bow
 4375;1;Whirring Bronze Gizmo
 4781;2;Whispering Vest
 10008;2;White Bandit Mask
 5574;1;White Leather Bag
-3547;1;White Leather D03 Breastplate
 2311;1;White Leather Jerkin
 6241;2;White Linen Robe
 2576;1;White Linen Shirt
-3527;1;White Night Elf Breastplate
 21577;1;White Rocket Cluster
 8625;1;White Sparkler
 12205;1;White Spider Meat
@@ -8325,22 +8686,23 @@ GPS.ITENS_NOMES = [==[
 15542;2;Wicked Chain Shoulder Pads
 15539;2;Wicked Chain Waistband
 8146;1;Wicked Claw
-3222;2;Wicked Dagger
 15085;2;Wicked Leather Armor
-15089;2;Wicked Leather Armor
 15088;2;Wicked Leather Belt
+252479;2;Wicked Leather Boots
 15084;2;Wicked Leather Bracers
 15083;2;Wicked Leather Gauntlets
 15086;2;Wicked Leather Headband
 15087;2;Wicked Leather Pants
+252556;2;Wicked Leather Shoulders
 7943;2;Wicked Mithril Blade
+249876;1;Wicked Smoothie
 920;2;Wicked Spiked Mace
 15327;1;Wicked Throwing Dagger
-3106;1;Wicked Throwing Dagger
 15217;2;Widow Blade
 4091;3;Widowmaker
 17021;1;Wild Berries
 3771;1;Wild Hog Shank
+279258;1;Wild Leather Armor Kit
 8213;2;Wild Leather Boots
 8215;2;Wild Leather Cloak
 8214;2;Wild Leather Helmet
@@ -8348,12 +8710,16 @@ GPS.ITENS_NOMES = [==[
 8210;2;Wild Leather Shoulders
 8211;2;Wild Leather Vest
 16169;1;Wild Ricecake
-17024;1;Wild Root
 3355;1;Wild Steelbloom
 17026;1;Wild Thornroot
+284105;2;Wildhammer Soldier's Spaulders
 16716;3;Wildheart Belt
 16714;3;Wildheart Bracers
 16717;3;Wildheart Gloves
+273901;4;Wildstalker's Gauntlets
+273903;4;Wildstalker's Greaves
+273900;4;Wildstalker's Legguards
+273902;4;Wildstalker's Spaulders
 12624;3;Wildthorn Mail
 8153;1;Wildvine
 9144;1;Wildvine Potion
@@ -8379,22 +8745,24 @@ GPS.ITENS_NOMES = [==[
 14433;2;Windchaser Woolies
 14427;2;Windchaser Wraps
 13130;3;Windrunner Legguards
+284866;2;Windserpent Scaled Cloak
 7757;3;Windweaver Staff
 13121;3;Wing of the Whelpling
 13112;3;Winged Helm
 22324;1;Winter Kimchi
-13755;1;Winter Squid
 10623;3;Winter's Bite
 12820;1;Winterfall Firewater
+284266;2;Wintersaber Hide Lined Gloves
 3819;1;Wintersbite
-9359;3;Wirt's Third Leg
 19047;3;Wisdom of the Timbermaw
 4786;2;Wise Man's Belt
 3322;1;Wispy Cloak
 9482;3;Witch Doctor's Cane
 13051;3;Witchfury
 1484;3;Witching Stave
+284063;2;Witherbark Hatecleaver
 1411;0;Withered Staff
+284046;2;Witherheart's Stabber
 20750;1;Wizard Oil
 4827;2;Wizard's Belt
 15280;2;Wizard's Hand
@@ -8424,13 +8792,14 @@ GPS.ITENS_NOMES = [==[
 1820;0;Wooden Maul
 2215;0;Wooden Shield
 4399;1;Wooden Stock
-2501;1;Wooden Warhammer
 1945;2;Woodworking Gloves
 3530;1;Wool Bandage
 2592;1;Wool Cloth
 4240;1;Woolen Bag
 2583;2;Woolen Boots
 2584;1;Woolen Cape
+253667;1;Woolen Reagent Bag
+255720;1;Woolen Tourniquet
 23055;1;Word of Thawing
 3148;0;Work Shirt
 18660;2;World Enlarger
@@ -8459,11 +8828,9 @@ GPS.ITENS_NOMES = [==[
 1737;0;Worn Mail Vest
 9398;2;Worn Running Boots
 18225;0;Worn Running Shoes
-5070;1;Worn Shadow Wand
 2504;1;Worn Shortbow
 25;1;Worn Shortsword
 6447;1;Worn Turtle Shell Shield
-876;0;Worn Wooden Buckler
 2362;0;Worn Wooden Shield
 10918;1;Wound Poison
 10920;1;Wound Poison II
@@ -8492,20 +8859,14 @@ GPS.ITENS_NOMES = [==[
 23093;3;Wristwraps of Undead Slaying
 13066;3;Wyrmslayer Spaulders
 5752;2;Wyvern Tailspike
+282631;2;Xorothian Footwraps
 4341;1;Yellow Dye
 11188;1;Yellow Power Crystal
 21578;1;Yellow Rocket Cluster
 9315;1;Yellow Rose Firework
 17965;2;Yellow Sack of Gems
+285047;2;Yeti Hide Stompers
 13012;3;Yorgen Bracers
-5036;3;ZZZZZ
-5032;2;ZZZZZ sword
-5033;2;ZZZZZ sword 2
-5034;2;ZZZZZ sword 3
-5035;2;ZZZZZ sword 4
-5037;2;ZZZZZ sword 5
-5039;2;ZZZZZ sword 6
-5031;3;ZZZZZZZZ
 13033;3;Zealot Blade
 18677;2;Zephyr Cloak
 7974;1;Zesty Clam Meat
@@ -8513,10 +8874,6 @@ GPS.ITENS_NOMES = [==[
 20258;3;Zulian Ceremonial Staff
 19921;3;Zulian Hacker
 2529;1;Zweihander
-13294;1;dsds
-11182;1;gfdgdf
-6244;1;ggggfg
-11183;1;xdds
 ]==]
 
 -- Itens que viraram "vinculados ao pegar" nos hotfixes do Forever (nov-dez/2026):
