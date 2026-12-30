@@ -574,6 +574,12 @@ function GPS:IrParaProximoPonto()
         if (self.indicePonto or 0) == 0 or GetTime() - (self.ultimoMeLeve or 0) > 30 then self.indicePonto = 0 end
         self.ultimoMeLeve = GetTime()
     end
+    -- coletando e já na zona: segue a rota do mapinha, ponto por ponto
+    if etapa and etapa.tipo == "coletar" and self.chaveAtual then
+        local aqui = self:PosicaoJogador()
+        local nos = aqui and self:NosNoMapa(self.chaveAtual, etapa, aqui) or {}
+        if nos[1] and nos[1].fixo then return self:ProximoDaRota(aqui) end
+    end
     if #pontos == 0 then
         return self:Print("esta missão não tem local no mapa.")
     end
@@ -1739,8 +1745,8 @@ function GPS:CriarConfig()
 
     -- Mapa
     Secao(c, "Mapa", y); y = y + 20
-    add(Caixinha(c, "Pontinhos no mapa-múndi",
-        "Mostra no mapa-múndi os pontos de coleta e os treinadores da etapa atual do GPS.", y,
+    add(Caixinha(c, "Treinadores no mapa-múndi",
+        "Mostra no mapa-múndi os treinadores quando a etapa é treinar. Os pontos de coleta ficam só no mapinha do guia.", y,
         function() return not GPSProfissaoDB.semPinos end,
         function(v) GPSProfissaoDB.semPinos = not v; GPS:AtualizarPinos() end)); y = y + 30
 
@@ -1841,9 +1847,11 @@ local ICONE_TIPO = {
     craftar = "Interface\\Icons\\Trade_BlackSmithing",
     treinar = "Interface\\Icons\\INV_Misc_Book_11",
 }
-local COR_PONTO = { 0.45, 0.75, 1 }       -- ponto do mapa do jogo
-local COR_APRENDIDO = { 0.35, 1, 0.45 }   -- ponto que você (ou a guilda) já coletou
-local COR_OUTRO = { 0.75, 0.75, 0.75 }    -- outro minério/erva que você já coletou nesta zona
+local COR_PONTO = { 0.45, 0.80, 1 }
+local COR_MINERIO = { [2770] = { 1, 0.58, 0.26 }, [2771] = { 0.86, 0.92, 1 }, [2772] = { 0.45, 0.80, 1 },
+    [3858] = { 0.40, 1, 0.85 }, [10620] = { 0.65, 1, 0.35 }, [11370] = { 1, 0.35, 0.30 } }
+local COR_DESTINO = { 1, 0.86, 0.15 }
+local ZOOM_MAX = 4
 
 local function PrecoUnit(id)
     local v = GPS.PrecoDeCompra and GPS:PrecoDeCompra(id)
@@ -1876,9 +1884,56 @@ end
 ----------------------------------------------------------------------
 -- Mapa: a arte da zona (os mesmos pedaços do mapa-múndi) + pontos + você
 ----------------------------------------------------------------------
+-- Um pedaço de imagem do mapa, no tamanho do mapinha
+local function Pedaco(m, x, y, larg, alt, arquivo, camada)
+    m.usados = m.usados + 1
+    local t = m.tiles[m.usados]
+    if not t then
+        t = m.arte:CreateTexture(nil, "BACKGROUND")
+        m.tiles[m.usados] = t
+    end
+    t:SetDrawLayer("BACKGROUND", camada)
+    t:ClearAllPoints()
+    t:SetSize(larg, alt)
+    t:SetPoint("TOPLEFT", m.arte, "TOPLEFT", x, -y)
+    t:SetTexture(arquivo, nil, nil, "TRILINEAR") -- reduzido sem serrilhar
+    t:Show()
+    return t
+end
+
+local function TamanhoArquivo(px) local s = 16; while s < px do s = s * 2 end return s end
+
+-- Os pedaços detalhados da zona (florestas, cidades, lagos), mesmo os que você ainda não explorou.
+-- Técnica do "Remove Fog" do One for All (GPL-3.0), aqui no tamanho do mapinha.
+local function DesenharDetalhes(m, mapa, c, ex, ey)
+    local arte = C_Map.GetMapArtID and C_Map.GetMapArtID(mapa)
+    local texto = arte and GPS.MAPA_DETALHE and GPS.MAPA_DETALHE[arte]
+    if not texto then return end
+    local TW, TH = c.tileWidth, c.tileHeight
+    for parte in texto:gmatch("[^;]+") do
+        local w, h, x, y, ids = parte:match("^(%d+),(%d+),(%d+),(%d+),(.+)$")
+        w, h, x, y = tonumber(w), tonumber(h), tonumber(x), tonumber(y)
+        if w and w > 0 and h > 0 then
+            local colunas, linhas = math.ceil(w / TW), math.ceil(h / TH)
+            local n = 0
+            for id in ids:gmatch("%d+") do
+                local col, lin = n % colunas, math.floor(n / colunas)
+                n = n + 1
+                if lin < linhas then
+                    local pw = col == colunas - 1 and (w - col * TW) or TW
+                    local ph = lin == linhas - 1 and (h - lin * TH) or TH
+                    local t = Pedaco(m, (x + col * TW) * ex, (y + lin * TH) * ey, pw * ex, ph * ey, tonumber(id), 1)
+                    t:SetTexCoord(0, pw / (pw == TW and TW or TamanhoArquivo(pw)), 0, ph / (ph == TH and TH or TamanhoArquivo(ph)))
+                end
+            end
+        end
+    end
+end
+
 local function DesenharArte(m, mapa)
     if m.mapaArte == mapa then return true end
     for _, t in ipairs(m.tiles) do t:Hide() end
+    m.usados = 0
     if not (C_Map and C_Map.GetMapArtLayers and C_Map.GetMapArtLayerTextures) then return false end
     local ok, camadas = pcall(C_Map.GetMapArtLayers, mapa)
     local c = ok and camadas and camadas[1]
@@ -1888,70 +1943,181 @@ local function DesenharArte(m, mapa)
     local ex, ey = MAPA_L / c.layerWidth, MAPA_A / c.layerHeight
     local colunas = math.ceil(c.layerWidth / c.tileWidth)
     for i, arquivo in ipairs(texturas) do
-        local t = m.tiles[i]
-        if not t then
-            t = m.arte:CreateTexture(nil, "BACKGROUND")
-            m.tiles[i] = t
-        end
         local col, lin = (i - 1) % colunas, math.floor((i - 1) / colunas)
-        t:ClearAllPoints()
-        t:SetSize(c.tileWidth * ex, c.tileHeight * ey)
-        t:SetPoint("TOPLEFT", m.arte, "TOPLEFT", col * c.tileWidth * ex, -lin * c.tileHeight * ey)
-        t:SetTexture(arquivo)
-        t:Show()
+        Pedaco(m, col * c.tileWidth * ex, lin * c.tileHeight * ey, c.tileWidth * ex, c.tileHeight * ey, arquivo, 0):SetTexCoord(0, 1, 0, 1)
     end
+    pcall(DesenharDetalhes, m, mapa, c, ex, ey)
     m.mapaArte = mapa
     return true
+end
+
+-- Zoom e posição: tudo fica dentro de m.mundo; ele cresce e anda, a moldura não
+local function Encaixar(m)
+    local z = m.zoom
+    m.ox = math.min(0, math.max(MAPA_L - MAPA_L * z, m.ox))
+    m.oy = math.min(0, math.max(MAPA_A - MAPA_A * z, m.oy))
+    m.mundo:SetScale(z)
+    m.mundo:ClearAllPoints()
+    m.mundo:SetPoint("TOPLEFT", m, "TOPLEFT", m.ox / z, -m.oy / z)
+end
+
+-- Cursor dentro do mapinha (em pixels dele, a partir do canto de cima à esquerda)
+local function Cursor(m)
+    local x, y = GetCursorPosition()
+    local e = m:GetEffectiveScale()
+    return x / e - m:GetLeft(), m:GetTop() - y / e
+end
+
+-- Pontos e rota. Só redesenha quando muda a etapa, a zona, o zoom ou o destino.
+local LONGE = 0.17 -- saltos maiores que isto (fração da altura) não ganham linha: atravessariam o mapa
+local function DesenharPontos(m)
+    local nos, z = m.nos or {}, m.zoom
+    local r = GPS.rotaAtual
+    local destino = r and r.nos == nos and r.i or 0
+    if m.desNos == nos and m.desZoom == z and m.desDestino == destino then return end
+    m.desNos, m.desZoom, m.desDestino = nos, z, destino
+    local nl, rota = 0, #nos > 2 and nos[1].fixo and m.camada.CreateLine
+    local tam = (#nos > 150 and 4.5 or 7) + (z > 1.4 and 1 or 0) -- zona cheia: pontos menores
+    for i, no in ipairs(nos) do
+        local p = m.pontos[i]
+        if not p then
+            p = { sombra = m.camada:CreateTexture(nil, "ARTWORK"), cor = m.camada:CreateTexture(nil, "OVERLAY") }
+            p.sombra:SetTexture(PONTO_COLETA)
+            p.sombra:SetVertexColor(0, 0, 0, 0.9)
+            p.cor:SetTexture(PONTO_COLETA)
+            m.pontos[i] = p
+        end
+        local eh = i == destino
+        local cor = eh and COR_DESTINO or COR_MINERIO[no.item] or COR_PONTO
+        local t = eh and 12 or tam
+        for _, k in ipairs({ "sombra", "cor" }) do
+            local tx = p[k]
+            tx:ClearAllPoints()
+            tx:SetPoint("CENTER", m.camada, "TOPLEFT", no.x * MAPA_L, -no.y * MAPA_A)
+            local l = (k == "sombra" and t + 2 or t) / z
+            tx:SetDrawLayer((eh or k == "cor") and "OVERLAY" or "ARTWORK", eh and (k == "cor" and 6 or 5) or 0) -- o destino fica por cima
+            tx:SetSize(l, l)
+            tx:Show()
+        end
+        p.cor:SetVertexColor(cor[1], cor[2], cor[3])
+        local prox = nos[i % #nos + 1]
+        if rota and no.fixo and prox.fixo and math.sqrt(((prox.x - no.x) * 1.5) ^ 2 + (prox.y - no.y) ^ 2) <= LONGE then
+            nl = nl + 1
+            local l = m.linhas[nl]
+            if not l then
+                l = m.camada:CreateLine(nil, "BORDER")
+                l:SetColorTexture(1, 0.90, 0.55, 0.55)
+                m.linhas[nl] = l
+            end
+            l:SetThickness(1.6 / z)
+            l:SetStartPoint("TOPLEFT", m.camada, no.x * MAPA_L, -no.y * MAPA_A)
+            l:SetEndPoint("TOPLEFT", m.camada, prox.x * MAPA_L, -prox.y * MAPA_A)
+            l:Show()
+        end
+    end
+    for k = #nos + 1, #m.pontos do m.pontos[k].sombra:Hide(); m.pontos[k].cor:Hide() end
+    for k = nl + 1, #m.linhas do m.linhas[k]:Hide() end
+    m.voce:SetSize(22 / z, 22 / z)
+end
+
+local function PontoNoCursor(m)
+    local cx, cy = Cursor(m)
+    local melhor, menor = nil, 12 * 12
+    for i, no in ipairs(m.nos or {}) do
+        local d = (no.x * MAPA_L * m.zoom + m.ox - cx) ^ 2 + (no.y * MAPA_A * m.zoom + m.oy - cy) ^ 2
+        if d < menor then melhor, menor = i, d end
+    end
+    return melhor
 end
 
 local function CriarMapa(pai)
     local m = CreateFrame("Button", nil, pai)
     m:SetSize(MAPA_L, MAPA_A)
     if m.SetClipsChildren then m:SetClipsChildren(true) end
-    m.arte = CreateFrame("Frame", nil, m)
+    m.zoom, m.ox, m.oy, m.usados = 1, 0, 0, 0
+    m.tiles, m.pontos, m.linhas = {}, {}, {}
+    m.mundo = CreateFrame("Frame", nil, m)
+    m.mundo:SetSize(MAPA_L, MAPA_A)
+    m.arte = CreateFrame("Frame", nil, m.mundo)
     m.arte:SetAllPoints()
-    m.tiles, m.pontos = {}, {}
-    -- véu escuro por cima da arte: os pontos aparecem melhor
-    m.veu = m.arte:CreateTexture(nil, "BORDER")
-    m.veu:SetAllPoints()
-    m.veu:SetColorTexture(0, 0, 0, 0.18)
-    local borda = Caixa(m, { 0, 0, 0, 0 }, { 0.80, 0.66, 0.30, 0.95 }, nil, nil, 12)
-    borda:SetPoint("TOPLEFT", -2, 2)
-    borda:SetPoint("BOTTOMRIGHT", 2, -2)
-    borda:SetFrameLevel(m:GetFrameLevel() + 5)
-    m.camada = CreateFrame("Frame", nil, m)
+    m.camada = CreateFrame("Frame", nil, m.mundo)
     m.camada:SetAllPoints()
     m.camada:SetFrameLevel(m:GetFrameLevel() + 3)
+    -- véu leve: os pontos aparecem melhor sem esconder o desenho
+    m.veu = m.arte:CreateTexture(nil, "ARTWORK")
+    m.veu:SetAllPoints()
+    m.veu:SetColorTexture(0, 0, 0, 0.10)
     m.voce = m.camada:CreateTexture(nil, "OVERLAY", nil, 7)
     m.voce:SetTexture("Interface\\Minimap\\MinimapArrow")
     m.voce:SetSize(22, 22)
     m.voce:Hide()
+    -- moldura por fora do recorte
+    local borda = Caixa(pai, { 0, 0, 0, 0 }, { 0.80, 0.66, 0.30, 0.95 }, nil, nil, 12)
+    borda:SetPoint("TOPLEFT", m, "TOPLEFT", -3, 3)
+    borda:SetPoint("BOTTOMRIGHT", m, "BOTTOMRIGHT", 3, -3)
+    borda:SetFrameLevel(m:GetFrameLevel() + 6)
+    if borda.EnableMouse then borda:EnableMouse(false) end
     m.semMapa = Texto(m, "GameFontDisable", MAPA_L - 40)
     m.semMapa:SetPoint("CENTER")
     m.semMapa:SetJustifyH("CENTER")
+    Encaixar(m)
+
+    m:EnableMouseWheel(true)
+    m:SetScript("OnMouseWheel", function(s, d)
+        local antes = s.zoom
+        local z = math.max(1, math.min(ZOOM_MAX, antes * (d > 0 and 1.25 or 0.8)))
+        if z < 1.05 then z = 1 end
+        if z == antes then return end
+        -- o lugar embaixo do mouse fica parado
+        local cx, cy = Cursor(s)
+        s.ox, s.oy = cx - (cx - s.ox) * z / antes, cy - (cy - s.oy) * z / antes
+        s.zoom = z
+        Encaixar(s)
+        DesenharPontos(s)
+    end)
+    m:SetScript("OnMouseDown", function(s, b)
+        if b ~= "LeftButton" then return end
+        local x, y = Cursor(s)
+        s.puxa = { x = x, y = y, ox = s.ox, oy = s.oy }
+    end)
+    m:SetScript("OnMouseUp", function(s, b)
+        local p = s.puxa
+        s.puxa = nil
+        if b ~= "LeftButton" or not p or p.andou or not s.mapa then return end
+        local i = PontoNoCursor(s)
+        if i then GPS:MarcarPontoDaRota(s.mapa, s.nos, i) end
+    end)
+    m:SetScript("OnHide", function(s) s.puxa = nil end)
     m:SetScript("OnEnter", function(s)
         GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
         GameTooltip:SetText(s.nomeZona or "Mapa")
         GameTooltip:AddLine(string.format("%d pontos de coleta desta etapa", s.n or 0), 1, 1, 1)
-        if (s.aprendidos or 0) > 0 then
-            GameTooltip:AddLine(string.format("%d que você (ou a guilda) já coletou", s.aprendidos), COR_APRENDIDO[1], COR_APRENDIDO[2], COR_APRENDIDO[3])
-        end
-        GameTooltip:AddLine("Clique: me leve lá (marca o ponto mais perto)", 0.4, 0.73, 1)
+        GameTooltip:AddLine("Clique num ponto: marca o destino nele", 0.4, 0.73, 1)
+        GameTooltip:AddLine("Roda do mouse: zoom. Arraste: mover.", 0.4, 0.73, 1)
         GameTooltip:Show()
     end)
     m:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    m:SetScript("OnClick", function() GPS:IrParaProximoPonto() end)
-    -- só a setinha anda (2x por segundo) e só com o mapa na tela
+    -- só a setinha anda (2x por segundo) e só com o mapa na tela; arrastando, acompanha o mouse
     local acc = 0
     m:SetScript("OnUpdate", function(s, dt)
         acc = acc + dt
-        if acc < 0.5 then return end
-        acc = 0
+        if not s.puxa and acc < 0.5 then return end
         pcall(function()
+            local p = s.puxa
+            if p then
+                local x, y = Cursor(s)
+                if p.andou or math.abs(x - p.x) + math.abs(y - p.y) > 4 then
+                    p.andou = true
+                    s.ox, s.oy = p.ox + x - p.x, p.oy + y - p.y
+                    Encaixar(s)
+                end
+            end
+            if acc < 0.5 then return end
+            acc = 0
             local x, y = GPS:JogadorNoMapa(s.mapa)
             if x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
                 s.voce:ClearAllPoints()
-                s.voce:SetPoint("CENTER", s, "TOPLEFT", x * MAPA_L, -y * MAPA_A)
+                s.voce:SetPoint("CENTER", s.camada, "TOPLEFT", x * MAPA_L, -y * MAPA_A)
                 local face = GetPlayerFacing and GetPlayerFacing()
                 if face and not (issecretvalue and issecretvalue(face)) then s.voce:SetRotation(face) end
                 s.voce:Show()
@@ -1959,22 +2125,9 @@ local function CriarMapa(pai)
                 s.voce:Hide()
             end
         end)
+        if acc >= 0.5 then acc = 0 end
     end)
     return m
-end
-
-local function Ponto(m, i, x, y, cor, tam)
-    local p = m.pontos[i]
-    if not p then
-        p = m.camada:CreateTexture(nil, "OVERLAY")
-        p:SetTexture(PONTO_COLETA)
-        m.pontos[i] = p
-    end
-    p:ClearAllPoints()
-    p:SetSize(tam, tam)
-    p:SetPoint("CENTER", m, "TOPLEFT", x * MAPA_L, -y * MAPA_A)
-    p:SetVertexColor(cor[1], cor[2], cor[3])
-    p:Show()
 end
 
 ----------------------------------------------------------------------
@@ -2018,14 +2171,15 @@ local function CriarColuna2(f)
     c.mapa:SetPoint("TOPLEFT", 10, -36)
     -- legenda embaixo do mapa
     c.legenda = SemQuebra(Texto(c.mapaCartao, "GameFontHighlightSmall", MAPA_L))
-    c.legenda:SetPoint("TOPLEFT", c.mapa, "BOTTOMLEFT", 0, -8)
-    local function Bola(cor) return string.format("|T%s:10:10:0:0:64:64:0:64:0:64:%d:%d:%d|t", PONTO_COLETA,
-        cor[1] * 255, cor[2] * 255, cor[3] * 255) end
-    c.legenda:SetText(Bola(COR_PONTO) .. " do jogo   " .. Bola(COR_APRENDIDO) .. " certo (já coletado)   "
-        .. Bola(COR_OUTRO) .. " outro material   |TInterface\\Minimap\\MinimapArrow:12|t você")
+    c.legenda:SetPoint("TOPLEFT", c.mapa, "BOTTOMLEFT", 2, -10)
+    c.legenda:SetWidth(MAPA_L - 126)
+    c.legenda:SetText("|cffaaaaaaRoda: zoom  •  arraste: mover  •  clique num ponto|r")
+    c.proximo = Botao(c.mapaCartao, "Próximo ponto", 120, 22)
+    c.proximo:SetPoint("TOPRIGHT", c.mapa, "BOTTOMRIGHT", 0, -5)
+    c.proximo:SetScript("OnClick", function() if c.mapa.mapa then GPS:ProximoDaRota(c.mapa.mapa) end end)
     -- Tabela de zonas: clique numa para ver o mapa dela
     c.tZonas = Caixa(c.mapaCartao, { 0, 0, 0, 0.35 }, { 1, 1, 1, 0.08 }, nil, nil, 8)
-    c.tZonas:SetPoint("TOPLEFT", c.legenda, "BOTTOMLEFT", 0, -8)
+    c.tZonas:SetPoint("TOPLEFT", c.mapa, "BOTTOMLEFT", 0, -34)
     c.tZonas:SetSize(MAPA_L, 20)
     local function Cab(txt, x, w, just)
         local t = Texto(c.tZonas, "GameFontNormalSmall", w)
@@ -2035,14 +2189,12 @@ local function CriarColuna2(f)
         return t
     end
     Cab("Zona (clique para ver o mapa)", 8, MAPA_L - 150)
-    c.cabCertos = Cab("Certos", MAPA_L - 150, 66, "RIGHT")
     Cab("Pontos", MAPA_L - 78, 70, "RIGHT")
     c.tZonas:EnableMouse(true)
     c.tZonas:SetScript("OnEnter", function(s)
         GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
         GameTooltip:SetText("Zonas desta etapa")
-        GameTooltip:AddLine("Certos: pontos onde você ou alguém da guilda já coletou este material. Ele nasce ali com certeza.", 0.35, 1, 0.45, true)
-        GameTooltip:AddLine("Pontos: todos os pontos do mapa do jogo (em alguns o jogo sorteia qual minério/erva nasce).", 0.45, 0.75, 1, true)
+        GameTooltip:AddLine("Pontos: lugares onde este material nasce no WoW Forever. São fixos.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     c.tZonas:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -2061,11 +2213,8 @@ local function CriarColuna2(f)
         b.marca:SetColorTexture(1, 0.82, 0, 0.9)
         b.marca:SetSize(2, 19)
         b.marca:SetPoint("LEFT")
-        b.nome = SemQuebra(Texto(b, "GameFontHighlightSmall", MAPA_L - 160))
+        b.nome = SemQuebra(Texto(b, "GameFontHighlightSmall", MAPA_L - 96))
         b.nome:SetPoint("LEFT", 8, 0)
-        b.certos = Texto(b, "GameFontHighlightSmall", 66)
-        b.certos:SetPoint("LEFT", MAPA_L - 150, 0)
-        b.certos:SetJustifyH("RIGHT")
         b.n = Texto(b, "GameFontHighlightSmall", 70)
         b.n:SetPoint("LEFT", MAPA_L - 78, 0)
         b.n:SetJustifyH("RIGHT")
@@ -2115,33 +2264,24 @@ local function CriarColuna2(f)
     return c
 end
 
--- Zonas da etapa: as do guia + as em que você (ou a guilda) já coletou o material.
--- Para cada uma: total de pontos e quantos são "certos" (já coletados). Guardado até mudar a
--- etapa ou entrar um ponto novo (não recalcula a cada redesenho: nada de travadinha).
+-- Zonas da etapa, da que tem mais pontos para a que tem menos. Os pontos são fixos: calcula uma vez por etapa.
 local cacheZonas = {}
 local function ZonasDaEtapa(chave, etapa)
-    local chaveCache = tostring(etapa) .. ":" .. (GPS.novosPontos or 0)
-    if cacheZonas.k == chaveCache then return cacheZonas.lista end
-    local mapas, querido = {}, {}
-    for _, it in ipairs(etapa.itens or {}) do querido[it.id] = true end
-    for mapa in pairs(GPS:ContarNosPorMapa(chave, etapa)) do mapas[mapa] = true end
-    for mapa, nos in pairs(GPSProfissaoDB.nos[chave] or {}) do
-        for _, no in ipairs(nos) do if querido[no.item] then mapas[mapa] = true break end end
-    end
+    if cacheZonas.k == etapa then return cacheZonas.lista end
     local lista = {}
-    for mapa in pairs(mapas) do
-        local n, certos = 0, 0
-        for _, no in ipairs(GPS:NosNoMapa(chave, etapa, mapa)) do
-            n = n + 1
-            if no.aprendido then certos = certos + 1 end
+    local faccao = UnitFactionGroup("player")
+    local vistas = {}
+    for _, grupo in ipairs({ "todos", faccao }) do
+        for _, p in ipairs(etapa.onde and etapa.onde[grupo] or {}) do
+            if not vistas[p.mapa] then
+                vistas[p.mapa] = true
+                local n = #GPS:NosNoMapa(chave, etapa, p.mapa)
+                if n > 0 then lista[#lista + 1] = { mapa = p.mapa, n = n } end
+            end
         end
-        if n > 0 then lista[#lista + 1] = { mapa = mapa, n = n, certos = certos } end
     end
-    table.sort(lista, function(a, b)
-        if a.n ~= b.n then return a.n > b.n end
-        return a.certos > b.certos
-    end)
-    cacheZonas.k, cacheZonas.lista = chaveCache, lista
+    table.sort(lista, function(a, b) return a.n > b.n end)
+    cacheZonas.k, cacheZonas.lista = etapa, lista
     return lista
 end
 
@@ -2157,39 +2297,22 @@ local function DesenharMapa(self, c, chave, etapa)
         alvo = alvo or (zonas[1] and zonas[1].mapa)
     end
     local m = c.mapa
-    m.mapa, m.n, m.aprendidos = alvo, 0, 0
-    local certos = 0
-    for _, z in ipairs(zonas) do if z.mapa == alvo then m.n, certos = z.n, z.certos end end
+    if m.mapa ~= alvo then m.zoom, m.ox, m.oy = 1, 0, 0; Encaixar(m) end -- zona nova: mapa inteiro
+    m.mapa = alvo
     m.nomeZona = alvo and self:NomeZona(alvo)
-    local itens = {}
-    for _, it in ipairs(etapa.itens or {}) do itens[#itens + 1] = GetItemInfo(it.id) or it.nome end
     c.mapaCartao.titulo:SetText("Mapa: |cffffffff" .. (m.nomeZona or "?") .. "|r")
-    c.mapaCartao.direita:SetText(m.n > 0 and string.format("|cff59ff73%d certos|r  •  %d pontos", certos, m.n) or "")
-
-    local i = 0
     if alvo and DesenharArte(m, alvo) then
         m.semMapa:SetText("")
-        -- outros minérios/ervas que você já coletou nesta zona (cinza, embaixo)
-        local querido = {}
-        for _, it in ipairs(etapa.itens or {}) do querido[it.id] = true end
-        for _, no in ipairs((GPSProfissaoDB.nos[chave] or {})[alvo] or {}) do
-            if not querido[no.item] and i < 500 then
-                i = i + 1
-                Ponto(m, i, no.x, no.y, COR_OUTRO, 5)
-            end
-        end
-        for _, no in ipairs(self:NosNoMapa(chave, etapa, alvo)) do
-            if i >= 500 then break end
-            i = i + 1
-            if no.aprendido then m.aprendidos = m.aprendidos + 1 end
-            Ponto(m, i, no.x, no.y, no.aprendido and COR_APRENDIDO or COR_PONTO, no.aprendido and 7 or 6)
-        end
+        m.nos = self:NosNoMapa(chave, etapa, alvo)
     else
-        m.mapaArte = nil
+        m.mapaArte, m.nos = nil, nil
         for _, t in ipairs(m.tiles) do t:Hide() end
         m.semMapa:SetText(alvo and "O jogo não deixou desenhar este mapa." or "Ainda não conheço pontos desta etapa.")
     end
-    for k = i + 1, #m.pontos do m.pontos[k]:Hide() end
+    m.n = #(m.nos or {})
+    DesenharPontos(m)
+    c.mapaCartao.direita:SetText(m.n > 0 and (m.n .. " pontos") or "")
+    c.proximo:SetShown(m.n > 0)
 
     local maior = zonas[1] and zonas[1].n or 1
     for k, b in ipairs(c.zonas) do
@@ -2199,9 +2322,8 @@ local function DesenharMapa(self, c, chave, etapa)
             local sel = z.mapa == alvo
             b.nome:SetText((sel and "|cffffd100" or "|cffdddddd") .. self:NomeZona(z.mapa) .. "|r"
                 .. (z.mapa == aqui and "  |cff66bbff(você)|r" or ""))
-            b.certos:SetText(z.certos > 0 and ("|cff59ff73" .. z.certos .. "|r") or "|cff666666-|r")
             b.n:SetText((sel and "|cffffffff" or "|cffaaaaaa") .. z.n .. "|r")
-            b.barra:SetWidth(math.max(2, (MAPA_L - 160) * z.n / maior))
+            b.barra:SetWidth(math.max(2, (MAPA_L - 96) * z.n / maior))
             if sel then b.barra:SetColorTexture(1, 0.82, 0, 0.20) else b.barra:SetColorTexture(0.45, 0.75, 1, 0.10) end
             b.marca:SetShown(sel)
             b:Show()
@@ -2324,18 +2446,4 @@ function GPS:DesenharColuna2(f, def, idx, info, y)
         c.matsCartao:Hide()
     end
     return y
-end
-
--- Coletou um ponto novo: redesenha o mapa do GPS na hora (chamado pelo Coleta.lua)
-local avisados = {}
-function GPS:NovoPontoColetado(itemID)
-    if not avisados[itemID] then
-        avisados[itemID] = true
-        self:Print(string.format("ponto de %s salvo no mapa (fica |cff59ff73verde|r no GPS e no mapa-múndi).",
-            select(2, GetItemInfo(itemID)) or GetItemInfo(itemID) or "coleta"))
-    end
-    if self.rastreador and self.rastreador:IsVisible() then
-        C_Timer.After(0.3, function() GPS:AtualizarInterface() end)
-    end
-    if self.AtualizarPinos then self:AtualizarPinos() end
 end

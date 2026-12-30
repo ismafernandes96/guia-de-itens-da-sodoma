@@ -71,7 +71,6 @@ function GPS:LOOT_READY()
             if not origem or tostring(origem):find("^GameObject") then
                 if self:RegistrarNo(chave, id, mapa, x, y) then
                     self:CompartilharNo(id, mapa, x, y)
-                    if self.NovoPontoColetado then pcall(self.NovoPontoColetado, self, id) end
                 end
                 gravou[id] = true
             end
@@ -183,7 +182,7 @@ function GPS:PontosDaEtapa(chave, etapa)
         if mapaAtual then
             local sorteados = {}
             for _, no in ipairs(self:NosNoMapa(chave, etapa, mapaAtual)) do
-                local cands = (not no.aprendido and self.CandidatosDoPonto) and self:CandidatosDoPonto(mapaAtual, no.item, no.x, no.y) or { no.item }
+                local cands = (not no.fixo and self.CandidatosDoPonto) and self:CandidatosDoPonto(mapaAtual, no.item, no.x, no.y) or { no.item }
                 if #cands > 1 then
                     table.insert(sorteados, { mapa = mapaAtual, x = no.x, y = no.y,
                         nome = self:NomeItem({ id = no.item }) .. " (ponto sorteado: pode ser outro minério/erva)" })
@@ -194,7 +193,8 @@ function GPS:PontosDaEtapa(chave, etapa)
             -- primeiro os lugares confirmados (você ou a guilda viram este item nascer ali),
             -- depois os pontos certos (só desse item), depois os sorteados
             local confirmados = {}
-            for _, item in ipairs(etapa.itens or {}) do
+            local temFixo = res[1] and self:NosNoMapa(chave, etapa, mapaAtual)[1].fixo -- lista fixa: é ela que está no mapinha
+            for _, item in ipairs(not temFixo and etapa.itens or {}) do
                 for _, p in ipairs(self.Nascimentos and self:Nascimentos(item.id, mapaAtual) or {}) do
                     table.insert(confirmados, { mapa = mapaAtual, x = p.x, y = p.y,
                         nome = self:NomeItem({ id = item.id }) .. " (nasce aqui: confirmado)" })
@@ -218,7 +218,7 @@ function GPS:PontosDaEtapa(chave, etapa)
                     px, py = px or 0.5, py or 0.5
                     local melhor, menor
                     -- lugares confirmados ("nasce aqui") têm preferência
-                    for _, item in ipairs(etapa.itens or {}) do
+                    for _, item in ipairs(not (nos[1] and nos[1].fixo) and etapa.itens or {}) do
                         for _, c in ipairs(self.Nascimentos and self:Nascimentos(item.id, p.mapa) or {}) do
                             local d = (c.x - px) ^ 2 + (c.y - py) ^ 2
                             if not menor or d < menor then melhor, menor = { x = c.x, y = c.y, item = item.id }, d end

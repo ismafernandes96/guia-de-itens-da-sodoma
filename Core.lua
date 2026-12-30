@@ -5,7 +5,7 @@
 local ADDON, GPS = ...
 
 -- A mensagem é minha? No Forever o nome que os outros recebem pode vir com sobrenome
--- ("Dala Pino") enquanto UnitName devolve só "Dala": compara as duas formas.
+-- ("Nome Sobrenome") enquanto UnitName devolve só "Nome": compara as duas formas.
 -- Ícone e nome de um item mesmo antes de o jogo carregar o item (nada de "?" na tela):
 -- o ícone vem do próprio cliente; o nome, da última vez que foi visto ou da lista embutida.
 function GPS:IconeItem(id)
@@ -44,7 +44,7 @@ function GPS:SouEu(remetente)
         if cheio and curto == cheio then return true end
     end
     if self.meuNomeRede and curto == self.meuNomeRede then return true end
-    -- "Dala Pino" começa com "Dala " (nome + sobrenome)
+    -- "Nome Sobrenome" começa com "Nome " (nome + sobrenome)
     return curto:sub(1, #eu + 1) == eu .. " "
 end
 
@@ -187,12 +187,12 @@ function GPS:CraftsRestantes(etapa, info)
 end
 
 -- Não abre o mapa sozinho: abrir o mapa por código "contamina" os marcadores da Blizzard
--- e o jogo bloqueia o addon quando você clica para tirar o destino. Só avisa e atualiza os pontinhos.
+-- e o jogo bloqueia o addon quando você clica para tirar o destino. Só avisa.
 function GPS:AbrirMapa(mapa)
     if WorldMapFrame and WorldMapFrame:IsShown() then
         if self.AtualizarPinos then self:AtualizarPinos() end
     else
-        self:Print("aperte |cffffd100M|r para ver o destino e os pontinhos no mapa.")
+        self:Print("aperte |cffffd100M|r para ver o destino no mapa.")
     end
 end
 
@@ -222,7 +222,7 @@ local function MarcarDestinoBlizzard(mapa, x, y)
     return pcall(PorDestino, mapa, x, y)
 end
 
--- Marca o destino (waypoint) e abre o mapa na zona, onde aparecem os pontinhos
+-- Marca o destino (waypoint) e avisa para abrir o mapa
 function GPS:MarcarNoMapa(ponto, semAbrirMapa)
     local zona = self:NomeZona(ponto.mapa)
     local rotulo = ponto.nome and (ponto.nome .. " - " .. zona) or zona
@@ -494,7 +494,7 @@ SlashCmdList.GPSPROFISSAO = function(msg)
             or "compartilhamento de pontos ligado (guilda e grupo).")
     elseif msg == "pinos" then
         GPSProfissaoDB.semPinos = not GPSProfissaoDB.semPinos
-        GPS:Print(GPSProfissaoDB.semPinos and "pontinhos no mapa desligados." or "pontinhos no mapa ligados.")
+        GPS:Print(GPSProfissaoDB.semPinos and "treinadores no mapa desligados." or "treinadores no mapa ligados.")
         GPS:AtualizarPinos()
     elseif msg == "pontos" then
         for _, chave in ipairs(GPS.ordem) do
@@ -526,7 +526,7 @@ SlashCmdList.GPSPROFISSAO = function(msg)
         print("  /gps vender - o que vale mais vender hoje")
         print("  /gps scan - escaneia a Casa de Leilões (com ela aberta)")
         print("  /gps pontos - quantos locais o addon já conhece")
-        print("  /gps pinos - liga/desliga os pontinhos no mapa")
+        print("  /gps pinos - liga/desliga os treinadores no mapa-múndi")
         print("  /gps compartilhar - liga/desliga a troca de pontos com guilda e grupo")
         print("  /gps item estanho - abre o Guia de Itens da Sodoma já pesquisando")
         print("  /gps config - tamanho, cores, temas e avisos")

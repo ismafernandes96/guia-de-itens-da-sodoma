@@ -471,8 +471,10 @@ function GPS:FinalizarScan(anuncios, variacoes)
             local lista, soMeus = DosOutros(anuncios[id])
             local justo, menor, total = PrecoJusto(lista)
             local c20 = CustoDeCompra(lista, 20)
+            local c100 = total > 20 and CustoDeCompra(lista, 100) or nil -- comprar muito sai mais caro
             GPSProfissaoDB.precos[id] = { min = justo, t = agora, b = menor ~= justo and menor or nil,
-                q = total, c = (c20 and c20 ~= justo) and c20 or nil, meu = soMeus or nil }
+                q = total, c = (c20 and c20 ~= justo) and c20 or nil,
+                d = (c100 and c100 ~= c20) and c100 or nil, meu = soMeus or nil }
             if not soMeus then self:RegistrarHistorico(id, justo, agora, hora) end
             n = n + 1
             k = k + 1

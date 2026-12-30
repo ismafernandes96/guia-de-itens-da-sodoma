@@ -134,7 +134,7 @@ GPS:RegistrarProfissao({
         {
             tipo = "coletar", de = 275, ate = 300,
             titulo = "Minere Veio Rico de Tório",
-            itens = { { id = TORIO, nome = "Minério de Tório" } },
+            itens = { { id = TORIO, nome = "Minério de Tório", nos = "10620r" } },
             dica = "Veios ricos dão mais minério por coleta. "
                 .. "|cffffd100Heavy Thorium Vein|r (novo do Forever) só existe em Mount Hyjal e pede skill 300: "
                 .. "não serve para upar.",

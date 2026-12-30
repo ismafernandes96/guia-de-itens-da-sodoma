@@ -38,19 +38,31 @@ local LIGAS = {
 GPS.FUNDIR = FUNDIR
 GPS.LIGAS = LIGAS
 
+-- Quanto deste item vai em 1 unidade do reagente (nil = não entra). Bronze: 1 cobre + 1 estanho fazem 2 barras.
+local RENDE = { [2841] = 2 }
 local function Alimenta(itemID, reagente)
-    if itemID == reagente then return true end
+    if itemID == reagente then return 1 end
     local barra = FUNDIR[itemID] or itemID
-    if barra == reagente then return true end
+    if barra == reagente then return 1 end
     for _, liga in ipairs(LIGAS[barra] or {}) do
-        if liga == reagente then return true end
+        if liga == reagente then return 1 / (RENDE[liga] or 1) end
     end
-    return false
+end
+
+-- O que você já tem pronto mais adiante e economiza este item (barras prontas para o minério, bronze para o cobre)
+-- pedeLiga[liga] = quantas a rota ainda pede: liga sobrando não economiza nada
+local function JaPronto(itemID, pedeLiga)
+    local barra, n = FUNDIR[itemID], 0
+    if barra then n = GPS:Quantidade(barra) end
+    for _, liga in ipairs(LIGAS[barra or itemID] or {}) do
+        n = n + math.min(GPS:Quantidade(liga), pedeLiga[liga] or 0) / (RENDE[liga] or 1)
+    end
+    return math.floor(n)
 end
 
 -- Onde as suas rotas ainda vão usar este item (da missão atual em diante)
 function GPS:UsoNasRotas(itemID)
-    local usos = {}
+    local usos, pedeLiga = {}, {}
     if not self.Escolhidas then return usos end
     local skills = self:LerSkills()
     for _, chave in ipairs(self:Escolhidas()) do
@@ -72,19 +84,31 @@ function GPS:UsoNasRotas(itemID)
                 if e.tipo == "craftar" then
                     local crafts = (i == idx) and self:CraftsRestantes(e, info) or (e.qtd or 0)
                     for _, r in ipairs(e.reagentes or {}) do
-                        if Alimenta(itemID, r.id) and crafts > 0 then
-                            total = total + r.qtd * crafts
+                        local parte = crafts > 0 and Alimenta(itemID, r.id)
+                        if parte then
+                            total = total + r.qtd * crafts * parte
+                            pedeLiga[r.id] = (pedeLiga[r.id] or 0) + r.qtd * crafts
                             primeira = primeira or e
                         end
                     end
                 end
             end
+            total = math.ceil(total)
             if total > 0 then
                 table.insert(usos, { def = def, etapa = primeira, precisa = total })
             end
         end
     end
-    return usos
+    -- desconta uma vez só o que já está fundido
+    local pronto = #usos > 0 and JaPronto(itemID, pedeLiga) or 0
+    for i = 1, #usos do
+        if pronto <= 0 then break end
+        local t = math.min(pronto, usos[i].precisa)
+        usos[i].precisa, pronto = usos[i].precisa - t, pronto - t
+    end
+    local coberto = #usos > 0 -- a rota usa, mas o que você já fundiu dá conta
+    for i = #usos, 1, -1 do if usos[i].precisa <= 0 then table.remove(usos, i) end end
+    return usos, coberto and #usos == 0
 end
 
 -- Só dá conselho para itens de profissão (materiais, receitas e o que as rotas usam)
@@ -119,14 +143,15 @@ function GPS:Conselho(itemID)
     venda = venda or 0
     local tem = GPS:Quantidade(itemID)
 
-    local usos = self:UsoNasRotas(itemID)
+    local usos, coberto = self:UsoNasRotas(itemID)
     if #usos > 0 then
         local u = usos[1]
         local fundir = FUNDIR[itemID] and " depois de fundir" or ""
         local pronto = tem >= u.precisa
         return {
             tipo = "guardar", titulo = "GUARDE", cor = { 0.30, 0.95, 0.40 },
-            curto = "usado em " .. u.def.nome,
+            curto = tem > u.precisa and #usos == 1 and string.format("guarde %d para %s, pode vender %d", u.precisa, u.def.nome, tem - u.precisa)
+                or "usado em " .. u.def.nome,
             motivo = string.format("%s vai usar%s em: %s", u.def.nome, fundir, u.etapa.titulo),
             detalhe = pronto and string.format("Você já tem o suficiente: %d de ~%d", tem, u.precisa)
                 or string.format("Na bolsa: %d   Precisa: ~%d   Falta: ~%d", tem, u.precisa, u.precisa - tem),
@@ -145,14 +170,18 @@ function GPS:Conselho(itemID)
     -- Suas 2 rotas não usam: diz quem usa e decide pelo preço
     local quem = self:QuemUsa(itemID)
     local naoUsam = quem and ("Suas rotas não usam (quem usa: " .. quem .. "). ") or "Suas profissões não usam. "
+    if coberto then naoUsam = "As barras que você já tem bastam para a rota. " end
 
     local preco = self:Preco(itemID)
-    if preco and preco * CORTE_LEILAO > venda * 1.2 then
+    -- líquido de verdade (sem a taxa de 5% e o depósito), igual à lista "Vender agora"; precisa valer 10% a mais
+    if preco and self:LiquidoLeilao(preco, venda) > venda * 1.1 then
+        local g = self.GiroDoItem and self:GiroDoItem(itemID)
+        local parado = g and g.confiavel and g.porHora < 0.05
         return {
             tipo = "leilao", titulo = "LEILÃO", cor = { 1, 0.80, 0.20 },
             curto = "~" .. self:Ouro(preco) .. " cada" .. (select(3, self:Preco(itemID)) ~= "scan" and " (média)" or ""),
             motivo = (classe == 9 and "Receita que suas profissões não usam. " or naoUsam)
-                .. "Vale mais no leilão.",
+                .. "Vale mais no leilão." .. (parado and " Mas quase não vende: pode demorar." or ""),
             detalhe = string.format("Leilão: %s cada   Vendedor: %s", self:RotuloPreco(itemID, true), self:Ouro(venda)),
         }
     end

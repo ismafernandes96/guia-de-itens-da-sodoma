@@ -516,7 +516,7 @@ end
 
 -- Quanto custa conseguir um material agora: o mais barato entre vendedor e leilão
 local FRESCO = 8 * 3600
-local function CustoMaterial(id)
+local function CustoMaterial(id, quantos)
     local vend, limitado = nil, nil
     if GPS.PrecoDeCompra then vend, limitado = GPS:PrecoDeCompra(id) end
     -- vendedor com estoque limitado (poucas unidades, demora para repor) não serve de preço
@@ -526,7 +526,13 @@ local function CustoMaterial(id)
     -- com scan recente: o preço médio das 20 unidades mais baratas (é o que você paga comprando de verdade)
     local p = GPSProfissaoDB.precos and GPSProfissaoDB.precos[id]
     local fresco = p and p.t and GPS:Agora() - p.t <= FRESCO
-    if fresco then ah = math.max(p.c or p.min, p.min) end
+    if fresco then
+        ah = math.max(p.c or p.min, p.min)
+        -- mais de 20: o preço sobe conforme você compra os mais baratos (de 20 a 100, na proporção)
+        if quantos and quantos > 20 and p.d and p.d > ah then
+            ah = math.floor(ah + (p.d - ah) * math.min(1, (quantos - 20) / 80))
+        end
+    end
     if vend and (not ah or vend <= ah) then return vend, "vendedor", false end
     if ah then return ah, "leilão", not fresco end
     return nil
@@ -550,14 +556,15 @@ end
 
 -- "direta" (opcional): receita lida agora na janela da profissão, no mesmo formato do catálogo.
 -- Com ela, "produto" pode ser nil (encantamento: só tem custo, não vira item para vender).
-function GPS:AnalisarReceita(produto, direta)
+-- "vezes" (opcional): quantas criações você vai fazer; o custo de cada uma sobe se for comprar muito material.
+function GPS:AnalisarReceita(produto, direta, vezes)
     local rec = direta or Receitas()[produto]
     if not rec then return nil end
     local a = { id = produto, prof = rec.prof, n = rec.n, custo = 0, materiais = {}, sabe = produto and Minhas()[produto] }
     local pode = math.huge
     for _, g in ipairs(rec.r) do
         local id, q = g[1], g[2]
-        local unit, fonte, est = CustoMaterial(id)
+        local unit, fonte, est = CustoMaterial(id, q * (vezes or 1))
         table.insert(a.materiais, { id = id, qtd = q, unit = unit, fonte = fonte, estimado = est })
         if unit then a.custo = a.custo + unit * q else a.faltaPreco = true end
         if est then a.estimado = true end
@@ -638,7 +645,8 @@ function GPS:MelhorUso(id)
         local melhores = {}
         for _, produto in ipairs(usos) do
             local a = self:AnalisarReceita(produto)
-            if a and a.certo and not a.baixa then
+            local parado = a and a.porHora and a.giroAmostras >= 2 and a.porHora < 0.05 -- ninguém compra: não é uso melhor
+            if a and a.certo and not a.baixa and not parado then
                 local q, outros, ok = 0, 0, true
                 for _, m in ipairs(a.materiais) do
                     if m.id == id then q = q + m.qtd
@@ -680,7 +688,8 @@ function GPS:PlanoDeTransformar(id, n, cruUnit)
     for _, m in ipairs(r.todas) do
         if m.sabe then
             local a = self:AnalisarReceita(m.produto)
-            if a and a.certo and not ((a.recargaFalta or 0) > 0) then
+            if a and a.certo and not ((a.recargaFalta or 0) > 0)
+                and not (self.Encalhou and self:Encalhou(m.produto, 72)) then
                 local vezes = math.floor(n / m.q)
                 local limiteItens = a.porHora and math.max(1, math.floor(a.porHora * 12)) or 5
                 vezes = math.min(vezes, math.max(1, math.ceil(limiteItens / math.max(1, a.n))))
@@ -803,25 +812,47 @@ function GPS:CalcularFazerHoje()
             -- se os scans mostram que quase não vende, não é lucro certo (você não vai conseguir vender)
             local parado = a and a.porHora and a.giroAmostras >= 2 and a.porHora < 0.05
             if a and a.certo and not a.baixa and not parado and a.onde == "leilão" and a.lucro >= LUCRO_MIN
-                and (a.margem or 0) >= MARGEM_MIN and (a.aVenda or 0) >= 1 then
+                and (a.margem or 0) >= MARGEM_MIN and (a.aVenda == nil or a.aVenda >= 1) then
+                local itens
                 if a.porHora then
                     -- quantas fazer: o que dá para vender em ~1 dia (metade das vendas, você divide com os outros)
-                    a.sugestao = math.max(1, math.min(20, math.floor(a.porHora * 24 * 0.5)))
+                    itens = math.min(20 * math.max(1, a.n), a.porHora * 24 * 0.5)
                     a.sugestaoPorVendas = true
                 else
                     -- sem dados de vendas ainda: no máximo 2 (não dá para saber se alguém compra)
-                    a.sugestao = math.max(1, math.min(2, math.floor((a.aVenda or 3) / 3)))
+                    itens = math.min(2, (a.aVenda or 3) / 3) * a.n
+                end
+                local sugestao = math.max(1, math.floor(itens / math.max(1, a.n))) -- a receita pode fazer mais de 1 item
+                -- não passa do material que existe: o que você tem + o que está à venda no leilão
+                for _, m in ipairs(a.materiais) do
+                    local p = GPSProfissaoDB.precos and GPSProfissaoDB.precos[m.id]
+                    if m.fonte == "leilão" and p and p.q then
+                        sugestao = math.min(sugestao, math.floor((p.q + self:Quantidade(m.id)) / m.qtd))
+                    end
                 end
                 -- receita com recarga: só 1 por vez (e nada se ainda está em recarga)
-                if a.recarga then a.sugestao = 1 end
-                a.lucroDia = a.lucro * a.sugestao
-                if not (a.recarga and (a.recargaFalta or 0) > 0) then table.insert(lista, a) end
+                if a.recarga then sugestao = math.min(sugestao, 1) end
+                -- refaz a conta comprando material para TODAS: se o lote não dá lucro, tenta um menor
+                while sugestao > 1 do
+                    local lote = self:AnalisarReceita(produto, nil, sugestao)
+                    if lote and lote.lucro >= LUCRO_MIN and (lote.margem or 0) >= MARGEM_MIN then
+                        a.materiais, a.custo, a.lucro, a.margem = lote.materiais, lote.custo, lote.lucro, lote.margem
+                        break
+                    end
+                    sugestao = math.floor(sugestao / 2)
+                end
+                if sugestao >= 1 and not (a.recarga and (a.recargaFalta or 0) > 0) then
+                    a.sugestao = sugestao
+                    -- lucro que cabe em um dia: item que vende menos de 2 por dia conta só a parte que vende
+                    a.lucroDia = a.lucro * math.min(sugestao, a.porHora and itens / math.max(1, a.n) or sugestao)
+                    table.insert(lista, a)
+                end
             end
         end
     end
     table.sort(lista, function(x, y)
         if (x.sabe and true or false) ~= (y.sabe and true or false) then return x.sabe and true or false end
-        return x.lucro > y.lucro
+        return x.lucroDia > y.lucroDia
     end)
     return lista
 end
@@ -892,6 +923,8 @@ function GPS:ListaHoje()
     end
     table.sort(lista, function(x, y)
         if (x.ok and true or false) ~= (y.ok and true or false) then return x.ok and true or false end
+        -- as certas pelo que rendem num dia de vendas (vender 10 com lucro médio ganha de vender 1 com lucro alto)
+        if x.ok and x.lucroDia ~= y.lucroDia then return x.lucroDia > y.lucroDia end
         return x.lucro > y.lucro
     end)
     -- No fim: receitas das suas profissões que você NÃO sabe, mas dariam lucro (as 5 melhores)
@@ -1179,7 +1212,7 @@ function GPS:TooltipReceita(dono, a)
     if giro then GameTooltip:AddLine(giro, 1, 1, 1, true) end
     if a.sugestao then
         GameTooltip:AddLine(string.format("|cff4dff66Faça até %d|r%s  •  lucro do lote: |cff4dff66+%s|r", a.sugestao,
-            a.sugestaoPorVendas and " (o que dá para vender em ~1 dia)" or " (sem dados de vendas: 1/3 do que está à venda)",
+            a.sugestaoPorVendas and " (o que dá para vender em ~1 dia)" or " (ainda sem dados de vendas: no máximo 2)",
             self:Ouro(a.lucro * a.sugestao)), 1, 1, 1, true)
     end
     if a.recarga then
@@ -1267,7 +1300,7 @@ function GPS:AtualizarCriar()
         if #lista == 0 then
             j.sub:SetText(j.sub:GetText() .. aviso)
         elseif certas > 0 then
-            j.sub:SetText(string.format("|cff4dff66%d com lucro certo hoje|r. Abaixo, as que vendem pouco ou estão sem histórico.", certas) .. aviso)
+            j.sub:SetText(string.format("|cff4dff66%d com lucro hoje|r, da que mais rende por dia para a que menos rende. Abaixo, as que vendem pouco.", certas) .. aviso)
         else
             j.sub:SetText("Nenhuma com lucro certo hoje. Abaixo, as que dão algum lucro." .. aviso)
         end

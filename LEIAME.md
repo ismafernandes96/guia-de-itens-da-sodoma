@@ -1,4 +1,4 @@
-# Guia de Itens da Sodoma (v1.39.0) - WoW Forever
+# Guia de Itens da Sodoma (v1.41.0) - WoW Forever
 
 Inclui o GPS de Profissão 1-300.
 
@@ -30,7 +30,7 @@ Guia de profissões 1-300 em português. Ele aparece como um painel de missões 
 - `/gps profissoes`: troca as 2 profissões do guia
 - `/gps diag`: mostra por que um ponto não aparece no mapa
 - `/gps compartilhar`: liga ou desliga a troca de pontos com guilda e grupo
-- `/gps pinos`: liga ou desliga os pontinhos no mapa
+- `/gps pinos`: liga ou desliga os treinadores no mapa-múndi
 - `/gps pontos`: mostra quantos locais o addon já conhece
 - `/gps reset`: devolve o painel e o ícone para a posição padrão
 
@@ -261,7 +261,7 @@ O addon não cresce sem parar. Uma limpeza roda ao entrar no jogo e depois de ca
 - **Tamanho do painel**, **tamanho do botão** e **opacidade do fundo**.
 - **Temas:** Aliança (padrão: azul real com dourado), Noite Azul, Forja, Floresta, Arcano, Pergaminho e Gelo. Todas as janelas e os avisos têm cantos arredondados, com a mesma borda das tooltips do WoW.
 - **Cor de fundo personalizada** (com "Cor do tema" para voltar ao original).
-- Ligar ou desligar os pontinhos no mapa e a troca de pontos com amigos.
+- Ligar ou desligar os treinadores no mapa-múndi e a troca de pontos com amigos.
 - Trocar as profissões e restaurar o padrão.
 
 ## Botão do GPS
@@ -291,19 +291,18 @@ Quando a rota chega nesse ponto, o cartão mostra o botão **Guia da missão** (
 
 O "Me leve lá" leva até esse NPC, e os itens da missão aparecem como GUARDE nos avisos e no Guia de itens.
 
-## Pontinhos no mapa
-- **Pontos azuis:** onde ficam os veios ou as ervas da missão atual. Aparecem no mapa-múndi (tecla M).
-- **Pontos dourados:** treinadores que ensinam o rank da missão de treinar.
-- Cada profissão mostra só os pontos dela.
-- Passe o mouse sobre um ponto para ver o nome. Clique nele para marcar como destino.
-- "Me leve lá" marca o ponto de coleta mais perto de você e abre o mapa. Se você estiver fora das zonas boas, ele escolhe a zona recomendada mais próxima e, dentro dela, o veio ou a erva mais perto de você. O chat mostra a distância em jardas. Cada clique vai para o próximo ponto.
+## Mapinha do guia de profissão
+- Fica no GPS de Profissão, na missão de coletar. Mostra a zona inteira e detalhada, mesmo as partes que você ainda não explorou.
+- **Pontos:** onde o minério ou a erva nasce. São fixos. Prata, Ouro e Veraprata nascem nos mesmos lugares do minério principal.
+- **Linha dourada:** uma volta sugerida passando pelos pontos (só nos minérios).
+- **Próximo ponto:** marca o ponto mais perto de você; clicando de novo, segue a volta. "Me leve lá" faz o mesmo quando você já está na zona.
+- Roda do mouse dá zoom, arrastar move, clicar num ponto marca o destino nele.
+- No mapa-múndi (tecla M) ficam só os treinadores, quando a missão é treinar, e o destino marcado.
 
 ### De onde vêm os pontos
-- **Banco embutido:** cerca de 17 mil posições de veios e ervas vêm dentro do addon, então não é preciso instalar mais nada. O próprio jogo converte cada posição para o mapa da zona. A fonte são dados do Classic, então nas zonas novas do Forever (Riverglades, Zephras Isle, Hyjal) e onde a Blizzard tiver mudado algum veio, valem os pontos aprendidos.
-- **Aprendizado:** cada coleta salva o ponto exato.
-- **Amigos:** cada ponto novo que alguém da sua guilda ou do seu grupo coleta com o GPS chega para você, e os seus chegam para eles. Para desligar, use `/gps compartilhar`.
-- **QuestieDB (opcional):** se estiver instalado, o GPS usa os dados dele, que são específicos do Forever.
-- **Treinadores:** as coordenadas de todos os treinadores do Forever vêm no addon.
+- **Minérios:** posições vistas no WoW Forever (Wowhead e QuestieDB).
+- **Ervas e Ferro Negro:** QuestieDB, se estiver instalado, ou o banco embutido (dados do Classic).
+- **Aprendizado:** cada coleta continua salva e trocada com a guilda e o grupo (`/gps compartilhar` desliga), mas não aparece mais como ponto novo no mapinha.
 
 ## O que já funciona
 - Lê a sua skill de Mineração e Ferraria e começa o guia de onde você está (ex.: skill 100 → missão de 65-125), pulando as missões que já ficaram para trás.
@@ -681,3 +680,19 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
   - A mesma lista repetida pelo jogo não é mais lida duas vezes nem reinicia a espera de 15 min.
   - Lista vazia não conta mais como scan, e um erro no meio não deixa o botão preso.
 - Item novo na busca: Recipe: Soaring Pamplona. A ficha do item agora diz "Média 7 dias", que é o que a conta usa.
+
+## Novidades da 1.41.0
+Feche e abra o jogo depois de atualizar (há arquivos novos).
+- **Mapinha do guia de profissão refeito**:
+  - A zona aparece inteira e detalhada, mesmo sem ter explorado. Técnica e dados do "Remove Fog" do addon One for All (GPL-3.0).
+  - Pontos de minério fixos, com posições vistas no WoW Forever. Coletar não faz mais brotar ponto novo.
+  - Volta sugerida entre os pontos, botão "Próximo ponto", zoom na roda do mouse e arrastar.
+  - Os pontos de coleta saíram do mapa-múndi. Lá ficam só os treinadores e o destino.
+- **Vendas por hora**: conta nova, preço por preço. Anúncio cancelado ou que pode ter expirado deixou de contar como venda. As medidas antigas foram zeradas: precisa de dois scans, com 15 min a 6 h entre eles, para voltar a aparecer.
+- **Fazer hoje**:
+  - Itens com lucro sumiam da lista quando chegava um preço da rede. Corrigido.
+  - A ordem agora é pelo que rende em um dia de vendas.
+  - O custo considera que comprar muito material sai mais caro, e "Faça até" não passa do que existe à venda.
+  - Sem medida de vendas, sugere no máximo 2.
+- **Transformar ou vender**: não sugere mais transformar em item que quase não vende ou que voltou encalhado.
+- **Guardar ou vender**: Bronze conta certo (1 cobre + 1 estanho = 2 barras) e as barras que você já tem descontam do minério a guardar. A comparação com o vendedor inclui o depósito do leilão.

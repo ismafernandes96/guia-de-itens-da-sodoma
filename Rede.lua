@@ -19,6 +19,23 @@ elseif RegisterAddonMessagePrefix then
 end
 
 -- Hora do servidor: igual para todo mundo (o relógio do PC de cada um pode variar)
+-- Preço vindo da rede: só traz o valor. O que o SEU último scan sabe (quantos à venda, quanto custa comprar
+-- 20 ou 100) continua valendo por 8 h, ajustado ao preço novo; antes isso se perdia e o item sumia das listas.
+local function PrecoDaRede(antes, preco, t, de)
+    local p = { min = preco, t = t, de = de }
+    if antes and antes.q and antes.min and antes.min > 0 then
+        local visto = antes.qt or antes.t or 0
+        if t - visto < 8 * 3600 then
+            local k = preco / antes.min
+            p.q, p.qt = antes.q, visto
+            for _, campo in ipairs({ "b", "c", "d" }) do
+                if antes[campo] then p[campo] = math.max(1, math.floor(antes[campo] * k + 0.5)) end
+            end
+        end
+    end
+    return p
+end
+
 function GPS:Agora()
     return (GetServerTime and GetServerTime()) or time()
 end
@@ -216,7 +233,7 @@ function GPS:ReceberPrecos(msg, remetente)
                 local absurdo = atual and atual.min and agora - (atual.t or 0) < 6 * 3600
                     and (preco > atual.min * 50 or preco * 50 < atual.min)
                 if not absurdo then
-                    GPSProfissaoDB.precos[id] = { min = preco, t = t, de = Ambiguate(remetente, "short") }
+                    GPSProfissaoDB.precos[id] = PrecoDaRede(atual, preco, t, Ambiguate(remetente, "short"))
                     self:RegistrarHistorico(id, preco, t)
                     n = n + 1
                 end
@@ -647,7 +664,7 @@ function GPS:ReceberPrecosEstranho(msg, remetente)
     local catalogo = self:CatalogoItens() -- de desconhecidos, só itens que o addon conhece
 
     local function aceitar(id, preco, quando, de)
-        GPSProfissaoDB.precos[id] = { min = preco, t = quando, de = de }
+        GPSProfissaoDB.precos[id] = PrecoDaRede(GPSProfissaoDB.precos[id], preco, quando, de)
         self:RegistrarHistorico(id, preco, quando)
         self.relatos[id] = nil
         aceitos = aceitos + 1

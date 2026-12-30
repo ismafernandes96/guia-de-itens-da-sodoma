@@ -1,20 +1,30 @@
 -- Guia de Itens da Sodoma: quantos itens vendem por hora (estimativa pelos scans)
--- O jogo não mostra as vendas do leilão. O addon compara dois scans seguidos:
--- um anúncio que estava lá e sumiu antes de expirar provavelmente foi vendido.
---  • Anúncios que podiam ter expirado no intervalo (pouco tempo restante) não contam.
---  • Conta por vendedor: se ele repôs (outro preço ou quantidade), o total dele não cai, não é venda.
---  • Anúncios muito caros (mais de 1,5x o preço justo) que somem quase sempre foram cancelados: não contam.
--- Precisa de dois scans com 15 min a 6 h de diferença. Quanto mais scans, melhor a média.
+-- O jogo não mostra as vendas do leilão, nem o nome dos vendedores no scan completo. O addon compara
+-- dois scans seguidos, preço por preço, e conta como venda o que sumiu, com estes cuidados:
+--  • quem compra leva o mais barato: anúncio que sumiu enquanto outros mais baratos continuaram lá
+--    foi cancelado, não vendido (não vale para equipamento, em que cada peça pode ser diferente);
+--  • anúncio que podia ter expirado no intervalo conta só pela chance de ainda estar no ar;
+--  • sumiu e apareceu a mesma quantidade um pouco mais barata: pode ser o dono baixando o preço.
+--    Desconta três quartos (não dá para saber; valor escolhido em mercados simulados);
+--  • anúncio muito caro (mais de 1,5x o preço justo) que some quase sempre foi cancelado: não conta.
+-- É estimativa, e para item que gira muito é um MÍNIMO: o que foi posto e vendido entre dois scans não aparece.
+-- Precisa de dois scans com 15 min a 6 h de diferença. Quanto mais scans, melhor.
 
 local ADDON, GPS = ...
 
 local MIN_INTERVALO, MAX_INTERVALO = 15 * 60, 6 * 3600
--- duração máxima de cada faixa de tempo restante do leilão (1 curto, 2 médio, 3 longo, 4 muito longo)
-local MAXIMO_RESTANTE = { [1] = 30 * 60, [2] = 2 * 3600, [3] = 12 * 3600, [4] = 48 * 3600 }
+-- tempo que ainda falta em cada faixa do leilão: mínimo e máximo (1 curto, 2 médio, 3 longo, 4 muito longo)
+local FAIXA = { [1] = { 0, 30 * 60 }, [2] = { 30 * 60, 2 * 3600 }, [3] = { 2 * 3600, 12 * 3600 }, [4] = { 12 * 3600, 48 * 3600 } }
+local VERSAO_GIRO = 2 -- 2 = conta por preço (30/12/2026). A conta antiga era por vendedor, que o jogo não informa.
 local DIAS_GIRO = 14
 
 local function DB()
     GPSProfissaoDB.giro = GPSProfissaoDB.giro or {}
+    if GPSProfissaoDB.giroVersao ~= VERSAO_GIRO then
+        -- medidas da conta antiga contavam cancelamento como venda (até 7x a mais): começa do zero
+        GPSProfissaoDB.giroVersao, GPSProfissaoDB.giroFoto = VERSAO_GIRO, nil
+        GPSProfissaoDB.giro = {}
+    end
     return GPSProfissaoDB.giro
 end
 
@@ -27,29 +37,76 @@ end
 
 function GPS:RelevanteGiro(id) return Relevante(id) end
 
--- "dono|qtd|preço|tempo;..." (texto compacto para guardar o scan anterior)
+-- "preço|qtd|tempo;..." com os anúncios iguais somados (texto compacto para guardar o scan anterior)
 local function Compactar(lista)
-    local partes = {}
+    local soma, partes = {}, {}
     for _, a in ipairs(lista) do
-        table.insert(partes, (a[3] or "?"):gsub("[|;]", "") .. "|" .. a[2] .. "|" .. a[1] .. "|" .. (a[4] or 4))
+        local k = a[1] .. "|" .. (a[4] or 4)
+        soma[k] = (soma[k] or 0) + a[2]
+    end
+    for k, q in pairs(soma) do
+        local p, t = k:match("^(%d+)|(%d)$")
+        partes[#partes + 1] = p .. "|" .. q .. "|" .. t
     end
     return table.concat(partes, ";")
 end
 
 local function Ler(texto)
     local lista = {}
-    for dono, q, p, t in (texto or ""):gmatch("([^|;]*)|(%d+)|(%d+)|(%d)") do
-        table.insert(lista, { tonumber(p), tonumber(q), dono, tonumber(t) })
+    for p, q, t in (texto or ""):gmatch("(%d+)|(%d+)|(%d)") do
+        lista[#lista + 1] = { tonumber(p), tonumber(q), tonumber(t) }
     end
     return lista
+end
+
+local function EhEquip(id)
+    local f = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    local classe = f and select(6, f(id))
+    return classe == 2 or classe == 4
+end
+
+-- Quantas unidades foram vendidas entre dois scans (dt em segundos). antes = { {preço, qtd, tempo}, ... };
+-- agora = anúncios do scan novo { preço, qtd, ... }; justo = preço de mercado (pode ser nil).
+function GPS:VendidosEntre(antes, agora, dt, justo, equip)
+    local eraQ, conta, temQ = {}, {}, {}
+    for _, a in ipairs(antes) do
+        local p, f = a[1], FAIXA[a[3]] or FAIXA[4]
+        -- chance de não ter expirado neste intervalo
+        local chance = dt <= f[1] and 1 or (dt >= f[2] and 0 or 1 - (dt - f[1]) / (f[2] - f[1]))
+        eraQ[p] = (eraQ[p] or 0) + a[2]
+        conta[p] = (conta[p] or 0) + a[2] * chance
+    end
+    for _, a in ipairs(agora) do temQ[a[1]] = (temQ[a[1]] or 0) + a[2] end
+    -- o mais barato que já estava lá e continua à venda: acima dele ninguém estava comprando
+    local fica
+    if not equip then
+        for p in pairs(eraQ) do
+            if temQ[p] and (not fica or p < fica) then fica = p end
+        end
+    end
+    local sumiu, maisCaro = 0, 0
+    for p, q in pairs(eraQ) do
+        local foi = q - (temQ[p] or 0)
+        if foi > 0 and (not fica or p <= fica * 1.03) and (not justo or p <= justo * 1.5) then
+            sumiu = sumiu + foi * conta[p] / q
+            if p > maisCaro then maisCaro = p end
+        end
+    end
+    if sumiu <= 0 then return 0 end
+    -- entrou anúncio novo mais barato do que os que sumiram: parte é o mesmo dono baixando o preço
+    local novos = 0
+    for p, q in pairs(temQ) do
+        if p < maisCaro and p >= maisCaro * 0.7 then novos = novos + math.max(0, q - (eraQ[p] or 0)) end
+    end
+    return sumiu - math.min(sumiu, novos) * 0.75
 end
 
 -- Feito aos poucos (uns 8 ms por quadro), para o fim do scan não dar uma travadinha.
 -- aoTerminar é chamada quando acaba (ou na hora, se não houver nada a comparar).
 local relogioGiro = debugprofilestop or function() return GetTime() * 1000 end
 function GPS:RegistrarGiro(anuncios, agora, aoTerminar)
+    local giro = DB() -- antes de ler a foto: na primeira vez da versão nova, a foto antiga é descartada
     local foto = GPSProfissaoDB.giroFoto
-    local giro = DB()
     local dt = foto and foto.t and (agora - foto.t)
     local comparar = dt and dt >= MIN_INTERVALO and dt <= MAX_INTERVALO
     local fila = {}
@@ -100,26 +157,7 @@ function GPS:RegistrarGiro(anuncios, agora, aoTerminar)
             local antes = Ler(foto.itens[id])
             local agoraL = anuncios[id] or {}
             local justo = GPSProfissaoDB.precos[id] and GPSProfissaoDB.precos[id].min
-            -- Conta POR VENDEDOR: o que sumiu dos anúncios dele entre os dois scans.
-            --  • se ele repôs (outro preço ou outra quantidade), o total dele não cai: não é venda;
-            --  • anúncio que podia ter expirado no intervalo, ou caro demais (cancelado), não conta.
-            local antesV, elegivelV, agoraV = {}, {}, {}
-            for _, a in ipairs(antes) do
-                local v = a[3] or "?"
-                antesV[v] = (antesV[v] or 0) + a[2]
-                local podeTerExpirado = dt >= (MAXIMO_RESTANTE[a[4]] or 0)
-                local caroDemais = justo and a[1] > justo * 1.5
-                if not podeTerExpirado and not caroDemais then elegivelV[v] = (elegivelV[v] or 0) + a[2] end
-            end
-            for _, a in ipairs(agoraL) do
-                local v = a[3] or "?"
-                agoraV[v] = (agoraV[v] or 0) + a[2]
-            end
-            local vendidos = 0
-            for v, qAntes in pairs(antesV) do
-                local sumiu = math.max(0, qAntes - (agoraV[v] or 0))
-                vendidos = vendidos + math.min(elegivelV[v] or 0, sumiu)
-            end
+            local vendidos = GPS:VendidosEntre(antes, agoraL, dt, justo, EhEquip(id))
             -- Soma com "esquecimento" (meia-vida de ~3 dias): vendas / horas observadas.
             -- Mais certo que tirar média de taxas, porque intervalos longos pesam mais.
             local g = giro[id] or { s = 0, h = 0, n = 0 }

@@ -1,14 +1,11 @@
--- GPS de Profissão - pontinhos no mapa-múndi
--- Mostra no mapa onde ficam os veios/ervas da missão atual (pontos azuis)
--- e os treinadores nas missões de treinar (pontos dourados).
+-- GPS de Profissão - onde ficam os veios e as ervas
+-- Os pontos aparecem só no mapinha do guia de profissão (Interface.lua). No mapa-múndi ficam apenas os
+-- treinadores da etapa de treinar e o destino que você marca: pontos demais poluíam o mapa do jogador.
 --
--- De onde vêm os pontos:
---  * Banco embutido (Dados\Nos.lua): ~17 mil posições do CMaNGOS (GPLv3), em
---    coordenadas do mundo. O próprio jogo converte para o mapa de cada zona.
---  * QuestieDB, se estiver instalado (opcional): tem dados específicos do Forever,
---    então quando existe ele tem prioridade. O GPS só lê o QuestieDB do seu PC.
---  * Pontos que você mesmo coletou (o addon aprende sozinho, ver Coleta.lua).
--- Cada profissão só mostra os próprios pontos.
+-- De onde vêm os pontos, nesta ordem:
+--  * Dados\NosFixos.lua: minérios, posições vistas no WoW Forever (fixas, já em ordem de rota).
+--  * QuestieDB, se estiver instalado (opcional).
+--  * Banco embutido (Dados\Nos.lua): posições do CMaNGOS (GPLv3), em coordenadas do mundo.
 
 local ADDON, GPS = ...
 
@@ -214,41 +211,88 @@ function GPS:NosEmbutidosNoMapa(itemID, mapa)
     return res
 end
 
--- Pontos de um item num mapa: QuestieDB (se tiver ali) ou o banco embutido
+-- Pontos fixos (Dados\NosFixos.lua), na ordem da rota. nil = esta zona não tem lista fixa deste minério.
+local fixosLidos = {}
+function GPS:NosFixos(chaveItem, mapa)
+    local porMapa = self.NOS_FIXOS and self.NOS_FIXOS[tostring(chaveItem)]
+    local texto = porMapa and porMapa[mapa]
+    if not texto then return nil end
+    local ck = chaveItem .. ":" .. mapa
+    if fixosLidos[ck] then return fixosLidos[ck] end
+    local item = tonumber((tostring(chaveItem):match("%d+")))
+    local res = {}
+    for i = 1, #texto - 3, 4 do
+        res[#res + 1] = { x = tonumber(texto:sub(i, i + 1), 36) / 1000, y = tonumber(texto:sub(i + 2, i + 3), 36) / 1000,
+            item = item, fixo = true }
+    end
+    fixosLidos[ck] = res
+    return res
+end
+
+-- Pontos de um item num mapa: lista fixa, QuestieDB (se tiver ali) ou o banco embutido
 function GPS:NosDoItemNoMapa(itemID, mapa)
+    local f, rico = self:NosFixos(itemID, mapa), self:NosFixos(itemID .. "r", mapa)
+    if f or rico then return f or rico end
     local q = self:NosDoQuestie(itemID)[mapa]
     if q and #q > 0 then return q end
     return self:NosEmbutidosNoMapa(itemID, mapa)
 end
 
--- Pontos de coleta da missão num mapa (banco + os que você ou seus amigos coletaram)
+-- Pontos de coleta da missão num mapa. São sempre os mesmos: coletar não faz brotar ponto novo.
+-- Com lista fixa, vale só o minério principal: os raros (Prata, Ouro, Veraprata) nascem nos mesmos lugares.
 function GPS:NosNoMapa(chave, etapa, mapa)
     local res = {}
     if not etapa or etapa.tipo ~= "coletar" or not mapa then return res end
+    local fixos
     for _, item in ipairs(etapa.itens or {}) do
-        for _, no in ipairs(self:NosDoItemNoMapa(item.id, mapa)) do
-            table.insert(res, no)
-        end
+        fixos = fixos or self:NosFixos(item.nos or item.id, mapa)
     end
-    for _, no in ipairs((GPSProfissaoDB.nos[chave] or {})[mapa] or {}) do
-        local querido = false
-        for _, item in ipairs(etapa.itens or {}) do
-            if item.id == no.item then querido = true end
+    if fixos then
+        -- Ferro Negro tem veio só dele: entra junto, depois da rota
+        local negro
+        for _, item in ipairs(etapa.itens) do negro = negro or item.id == 11370 end
+        local extra = negro and self:NosDoItemNoMapa(11370, mapa) or {}
+        if #extra == 0 then return fixos end
+        local ck = chave .. ":" .. mapa .. ":" .. #fixos .. ":" .. #extra
+        if not fixosLidos[ck] then -- a mesma tabela sempre: o mapinha só redesenha quando ela muda
+            for _, no in ipairs(fixos) do res[#res + 1] = no end
+            for _, no in ipairs(extra) do res[#res + 1] = { x = no.x, y = no.y, item = 11370 } end
+            fixosLidos[ck] = res
         end
-        if querido then
-            local repetido = false
-            for _, q in ipairs(res) do
-                if math.abs(q.x - no.x) < 0.01 and math.abs(q.y - no.y) < 0.01 then
-                    repetido = true
-                    -- você (ou a guilda) viu ESTE item neste ponto: não é mais "sorteado"
-                    if q.item == no.item then q.aprendido = true end
-                    break
-                end
-            end
-            if not repetido then table.insert(res, { x = no.x, y = no.y, item = no.item, aprendido = true }) end
-        end
+        return fixosLidos[ck]
+    end
+    for _, item in ipairs(etapa.itens or {}) do
+        for _, no in ipairs(self:NosDoItemNoMapa(item.id, mapa)) do res[#res + 1] = no end
     end
     return res
+end
+
+-- "Próximo ponto": o mais perto de você; clicando de novo, segue a volta da rota.
+function GPS:ProximoDaRota(mapa)
+    local nos = self.chaveAtual and self.etapaAtual and self:NosNoMapa(self.chaveAtual, self.etapaAtual, mapa) or {}
+    if #nos == 0 then return self:Print("esta zona não tem pontos.") end
+    local r = self.rotaAtual
+    local i
+    if r and r.nos == nos and GetTime() - r.t < 900 then
+        i = r.i % #nos + 1
+    else
+        local px, py = self:JogadorNoMapa(mapa)
+        local menor
+        for k, no in ipairs(nos) do
+            local d = px and ((no.x - px) * 1.5) ^ 2 + (no.y - py) ^ 2 or k
+            if not menor or d < menor then i, menor = k, d end
+        end
+    end
+    self:MarcarPontoDaRota(mapa, nos, i)
+end
+
+function GPS:MarcarPontoDaRota(mapa, nos, i)
+    local no = nos[i]
+    if not no then return end
+    self.rotaAtual = { nos = nos, i = i, t = GetTime(), mapa = mapa }
+    self:MarcarNoMapa({ mapa = mapa, x = no.x, y = no.y,
+        nome = string.format("%s (ponto %d de %d)", self:NomeItem({ id = no.item }), i, #nos) }, true)
+    self:AtualizarInterface()
 end
 
 -- Quantos pontos a missão tem em cada zona recomendada
@@ -264,7 +308,7 @@ function GPS:ContarNosPorMapa(chave, etapa)
 end
 
 ----------------------------------------------------------------------
--- Pontinhos no mapa-múndi (sistema oficial de marcadores do mapa)
+-- Treinadores no mapa-múndi (sistema oficial de marcadores do mapa)
 ----------------------------------------------------------------------
 
 -- Lista do que desenhar num mapa: { x, y, textura, titulo, detalhe }
@@ -314,38 +358,7 @@ function GPS:DadosDosPinosRota(mapa)
     local chave, etapa = self.chaveAtual, self.etapaAtual
     local def = self.profissoes[chave]
 
-    if etapa.tipo == "coletar" then
-        local exclusivos, compartilhados = {}, {}
-        for _, no in ipairs(self:NosNoMapa(chave, etapa, mapa)) do
-            local cands = no.aprendido and { no.item } or self:CandidatosDoPonto(mapa, no.item, no.x, no.y)
-            local d = {
-                x = no.x, y = no.y, mapa = mapa, textura = PONTO_COLETA,
-                titulo = self:NomeItem({ id = no.item }),
-                detalhe = no.aprendido and "Ponto que você (ou a guilda) já coletou" or (def.nome .. ": " .. etapa.titulo),
-                aprendido = no.aprendido,
-            }
-            if #cands > 1 then
-                -- o jogo sorteia: mostra todos os que podem nascer aqui
-                local nomes = {}
-                for _, id in ipairs(cands) do table.insert(nomes, self:NomeItem({ id = id })) end
-                d.compartilhado = true
-                d.titulo = self:NomeItem({ id = no.item }) .. " |cffaaaaaa(ponto sorteado)|r"
-                d.sorteio = "Aqui pode nascer: " .. table.concat(nomes, ", ")
-                table.insert(compartilhados, d)
-            else
-                table.insert(exclusivos, d)
-            end
-        end
-        -- primeiro os pontos que são só do item da missão, depois os sorteados
-        for _, d in ipairs(exclusivos) do
-            if #lista >= MAX_PONTOS then break end
-            table.insert(lista, d)
-        end
-        for _, d in ipairs(compartilhados) do
-            if #lista >= MAX_PONTOS then break end
-            table.insert(lista, d)
-        end
-    elseif etapa.tipo == "treinar" then
+    if etapa.tipo == "treinar" then
         local faccao = UnitFactionGroup("player")
         for _, t in ipairs(def.treinadores or {}) do
             if t.mapa == mapa and (t.faccao == "todos" or t.faccao == faccao) and t.ate >= etapa.max then
@@ -360,32 +373,16 @@ function GPS:DadosDosPinosRota(mapa)
     return lista
 end
 
--- Pinos do mapa: os da rota + os do material que você mandou procurar ("Me leve lá" na janela da profissão)
-function GPS:DadosDosPinos(mapa)
-    local lista = self:DadosDosPinosRota(mapa)
-    local p = self.itemProcurado
-    if p and GetTime() < p.ate and mapa and not GPSProfissaoDB.semPinos then
-        local nome = self:NomeItem({ id = p.id })
-        local n = 0
-        for _, no in ipairs(self:NosDoItemNoMapa(p.id, mapa)) do
-            n = n + 1
-            if n > MAX_PONTOS then break end
-            table.insert(lista, { x = no.x, y = no.y, mapa = mapa, textura = PONTO_COLETA,
-                titulo = nome, detalhe = "Você pediu para achar este material (somem em 30 min)" })
-        end
-    end
-    return lista
-end
+function GPS:DadosDosPinos(mapa) return self:DadosDosPinosRota(mapa) end
 
 -- Zonas com mais pontos de um minério/erva (banco embutido), da maior para a menor
 local zonasCache = {}
 function GPS:ZonasDoItem(id)
     if zonasCache[id] then return zonasCache[id] end
     local res = {}
-    local dados = self.NOS_MUNDO and self.NOS_MUNDO[id]
-    if not dados or not self:ConversaoDisponivel() then return res end
+    if not self:ConversaoDisponivel() then return res end
     local porMapa = {}
-    for cont, lista in pairs(dados) do
+    for cont, lista in pairs(self.NOS_MUNDO and self.NOS_MUNDO[id] or {}) do
         for i = 1, #lista - 1, 2 do
             local pt = self:PontoDoMundo(cont, lista[i], lista[i + 1])
             if pt then
@@ -393,6 +390,14 @@ function GPS:ZonasDoItem(id)
                 local z = porMapa[pt.mapa]
                 z.n, z.sx, z.sy = z.n + 1, z.sx + pt.x, z.sy + pt.y
             end
+        end
+    end
+    -- onde há lista fixa, ela é que vale
+    for _, ck in ipairs({ tostring(id), id .. "r" }) do
+        for mapa in pairs(self.NOS_FIXOS and self.NOS_FIXOS[ck] or {}) do
+            local z = { mapa = mapa, n = 0, cont = ContinenteDoMapa(mapa), sx = 0, sy = 0 }
+            for _, no in ipairs(self:NosDoItemNoMapa(id, mapa)) do z.n, z.sx, z.sy = z.n + 1, z.sx + no.x, z.sy + no.y end
+            porMapa[mapa] = z
         end
     end
     for _, z in pairs(porMapa) do table.insert(res, z) end
@@ -403,7 +408,7 @@ end
 
 -- Leva ao lugar com mais deste material: a zona onde você está (se tiver bastante), senão a zona
 -- com mais pontos do seu continente, senão a maior de todas. Marca o ponto mais perto (ou o meio
--- dos pontos) e mostra todos os pontos da zona no mapa por 30 minutos.
+-- dos pontos) com o destino do jogo.
 function GPS:LevarAoMaterial(id)
     local nome = self:NomeItem({ id = id })
     local zonas = self:ZonasDoItem(id)
@@ -431,7 +436,6 @@ function GPS:LevarAoMaterial(id)
             end
         end
         if melhor then
-            self.itemProcurado = nil
             self:MarcarNoMapa({ mapa = melhor.mapa, x = melhor.x, y = melhor.y,
                 nome = nome .. " (nasce aqui: confirmado)" }, true)
             return
@@ -465,16 +469,13 @@ function GPS:LevarAoMaterial(id)
         if not alvo or d < alvo.d then alvo = { x = no.x, y = no.y, d = d } end
     end
     alvo = alvo or { x = cx, y = cy }
-    self.itemProcurado = { id = id, ate = GetTime() + 1800 }
     self:MarcarNoMapa({ mapa = escolhida.mapa, x = alvo.x, y = alvo.y,
         nome = string.format("%s (%d pontos nesta zona)", nome, escolhida.n) }, true)
-    self:AtualizarPinos()
     local outras = {}
     for i = 1, math.min(3, #zonas) do
         if zonas[i] ~= escolhida then table.insert(outras, self:NomeZona(zonas[i].mapa) .. " " .. zonas[i].n) end
     end
-    self:Print(string.format("os pontos de %s aparecem no mapa (M) por 30 min.%s", nome,
-        #outras > 0 and (" Outras zonas boas: " .. table.concat(outras, ", ") .. ".") or ""))
+    if #outras > 0 then self:Print("outras zonas boas de " .. nome .. ": " .. table.concat(outras, ", ") .. ".") end
 end
 
 -- Marcador (usa o modelo GPSProfissaoPinTemplate de Pino.xml)
@@ -619,7 +620,7 @@ function GPS:Diagnostico()
         print("  Missão: " .. etapa.titulo)
         local mapa = self:PosicaoJogador()
         if mapa then
-            print(string.format("  Pontos nesta zona (%s): %d", self:NomeZona(mapa), #self:DadosDosPinos(mapa)))
+            print(string.format("  Pontos nesta zona (%s): %d", self:NomeZona(mapa), #self:NosNoMapa(self.chaveAtual, etapa, mapa)))
         end
         if etapa.tipo == "coletar" then
             print("  Zonas recomendadas:")
@@ -628,7 +629,7 @@ function GPS:Diagnostico()
             end
         end
     end
-    print("  Pontinhos desenhados no último mapa aberto: " .. tostring(self.pinosNoMapa or 0))
+    print("  Treinadores desenhados no último mapa aberto: " .. tostring(self.pinosNoMapa or 0))
     print("  Pontos recebidos de amigos nesta sessão: " .. tostring(self.recebidos or 0))
 end
 
