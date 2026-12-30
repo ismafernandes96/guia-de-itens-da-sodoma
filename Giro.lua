@@ -25,6 +25,8 @@ local function Relevante(id)
     return GPS:Quantidade(id) > 0
 end
 
+function GPS:RelevanteGiro(id) return Relevante(id) end
+
 -- "dono|qtd|preço|tempo;..." (texto compacto para guardar o scan anterior)
 local function Compactar(lista)
     local partes = {}
@@ -57,18 +59,36 @@ function GPS:RegistrarGiro(anuncios, agora, aoTerminar)
     local horas = comparar and dt / 3600 or 0
     local k = 1
 
-    local function Terminar()
-        -- guarda este scan para comparar com o próximo
-        local itens = {}
-        for id, lista in pairs(anuncios) do
-            if Relevante(id) then itens[id] = Compactar(lista) end
+    local acabou
+    local function Fim()
+        if acabou then return end
+        acabou = true
+        if aoTerminar then aoTerminar() end
+    end
+
+    -- guarda este scan para comparar com o próximo (também aos poucos: antes era tudo num quadro só)
+    local ids, itens, j = nil, {}, 1
+    local function Fotografar()
+        if not ids then
+            ids = {}
+            for id in pairs(anuncios) do ids[#ids + 1] = id end
+        end
+        local inicio = relogioGiro()
+        while j <= #ids and relogioGiro() - inicio < 8 do
+            local id = ids[j]
+            j = j + 1
+            if Relevante(id) then itens[id] = Compactar(anuncios[id]) end
+        end
+        if j <= #ids then
+            C_Timer.After(0, function() if not pcall(Fotografar) then Fim() end end)
+            return
         end
         GPSProfissaoDB.giroFoto = { t = agora, itens = itens }
         -- limpeza
         for id, g in pairs(giro) do
             if not g.t or agora - g.t > DIAS_GIRO * 86400 then giro[id] = nil end
         end
-        if aoTerminar then aoTerminar() end
+        Fim()
     end
 
     local function Lote()
@@ -116,10 +136,10 @@ function GPS:RegistrarGiro(anuncios, agora, aoTerminar)
       end
       if k <= #fila then
           C_Timer.After(0, function()
-              if not pcall(Lote) and aoTerminar then aoTerminar() end -- erro: não deixa o scan parado
+              if not pcall(Lote) then Fim() end -- erro: não deixa o scan parado
           end)
       else
-          Terminar()
+          Fotografar()
       end
     end
     Lote()

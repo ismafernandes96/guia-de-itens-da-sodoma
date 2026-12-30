@@ -59,7 +59,7 @@ GPS:RegistrarProfissao({
         {
             tipo = "craftar", de = 1, ate = 12, qtd = 11,
             titulo = "Elixir of Minor Force",
-            receita = { nome = "Elixir of Minor Force" },
+            receita = { id = 247755, nome = "Elixir of Minor Force" },
             reagentes = { R(FOLHA_PRATA, "Folha-prata", 1), R(FRASCO_VAZIO, "Frasco Vazio", 1) },
             dica = "Receita que você já sabe ao aprender a profissão.",
         },
@@ -163,7 +163,7 @@ GPS:RegistrarProfissao({
         {
             tipo = "craftar", de = 270, ate = 300, qtd = 31,
             titulo = "Major Discolored Healing Potion",
-            receita = { nome = "Major Discolored Healing Potion" },
+            receita = { id = 241650, nome = "Major Discolored Healing Potion" },
             reagentes = { R(FRASCO_CRISTAL, "Frasco de Cristal", 1), R(FLOR_PRAGA, "Flor-da-praga", 1), R(OLHO_MURLOC, "Olho de Murloc", 1) },
             dica = "Ensinada por treinadores especiais depois de uma pequena série de missões: Odd Child (Westfall, Aliança) ou Apothecary Renferrel (The Sepulcher, Silverpine Forest, Horda).",
         },

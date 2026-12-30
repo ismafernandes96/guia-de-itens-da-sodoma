@@ -24,6 +24,7 @@ local MINERIOS = {
     ["Copper Vein"] = 2770, ["Tin Vein"] = 2771, ["Silver Vein"] = 2775, ["Iron Deposit"] = 2772,
     ["Gold Vein"] = 2776, ["Mithril Deposit"] = 3858, ["Truesilver Deposit"] = 7911,
     ["Small Thorium Vein"] = 10620, ["Rich Thorium Vein"] = 10620, ["Dark Iron Deposit"] = 11370,
+    ["Heavy Thorium Vein"] = 248815,
     ["Ooze Covered Silver Vein"] = 2775, ["Ooze Covered Gold Vein"] = 2776, ["Ooze Covered Mithril Deposit"] = 3858,
     ["Ooze Covered Truesilver Deposit"] = 7911, ["Ooze Covered Thorium Vein"] = 10620,
     ["Ooze Covered Rich Thorium Vein"] = 10620,

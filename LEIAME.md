@@ -176,7 +176,7 @@ Os itens que ficaram de fora aparecem no rodapé com o motivo.
 - Esses pontos aparecem um pouco mais apagados e o tooltip diz "Aqui pode nascer: ...". Confira o nome no minimapa.
 - Os pontos que são só do item da missão vêm primeiro no mapa e no "Me leve lá".
 - Com o Questie instalado, os pontos vêm da base do WoW Forever dele; sem ele, da base embutida (CMaNGOS), agora com os pontos sorteados.
-- Heavy Thorium Vein (Mount Hyjal) ainda não tem pontos em nenhuma base de dados: a etapa 275-300 avisa isso, e o addon aprende o ponto quando alguém da rede minera um.
+- Heavy Thorium Vein (Mount Hyjal): desde a 1.40.0 os pontos vêm do QuestieDB, se ele estiver instalado. O addon também aprende o ponto quando alguém da rede minera um.
 - Treinadores e NPCs das missões conferidos com a base do Forever (3 coordenadas corrigidas). Zonas de Tório corrigidas (Swamp of Sorrows não tem Tório).
 
 ## Encaixar no OneForAll
@@ -664,3 +664,20 @@ LibStub (domínio público), CallbackHandler-1.0, LibDataBroker-1.1 (domínio p�
 - **Fazer hoje**: a última coluna não passa mais da borda da tabela, e o resumo do topo não é mais cortado.
 - **Criar para vender**: os filtros agora mostram todas as profissões (antes só as 4 primeiras).
 - **Onde farmar**: a chance do 3º drop não encosta mais no botão "Ir", e as colunas de ouro ficaram mais largas.
+
+## Novidades da 1.40.0
+- **GPS de Mineração corrigido**:
+  - Zonas refeitas com os registros do Forever: Elwynn, Dun Morogh e Zephras Isle no começo, Redridge para Tin, Riverglades para Iron, Mount Hyjal para Rich Thorium. Saíram Duskwood do nível inicial e Silithus do Rich Thorium.
+  - As dicas dizem até quando fundir cada barra dá ponto.
+  - Dark Iron: Burning Steppes também tem, não só Searing Gorge.
+  - Heavy Thorium Vein reconhecido no mapa e no minimapa (pontos do QuestieDB).
+- Treinadores de Zephras Isle (Mineração, Ferraria e Herborismo) apontavam para um mapa errado.
+- **Herborismo**: zonas atualizadas (Redridge, Riverglades, Mount Hyjal e outras).
+- **Materiais errados nas rotas**: Thorium Helm (Yellow Power Crystal), Thorium Leggings (Red Power Crystal), Truesilver Skeleton Key, Slitherskin Mackerel, Strong Anti-Venom (Large Venom Sac) e Healing Potion (Hot Spices). Seis receitas que estavam sem ID agora abrem no Guia e têm preço.
+- **Receitas depois dos hotfixes de 8, 11 e 17/dez**: mais 17 receitas de Alquimia com a quantidade nova de ervas. Receitas antigas de todas as profissões, vindas da rede ou do catálogo, são trocadas na próxima leitura.
+- **Scan do leilão**:
+  - Usa só a folga de cada quadro (8 a 25 ms; antes eram 40 ms fixos), para não derrubar o FPS.
+  - Pede ao jogo o tempo restante só dos itens que entram nas vendas por hora.
+  - A mesma lista repetida pelo jogo não é mais lida duas vezes nem reinicia a espera de 15 min.
+  - Lista vazia não conta mais como scan, e um erro no meio não deixa o botão preso.
+- Item novo na busca: Recipe: Soaring Pamplona. A ficha do item agora diz "Média 7 dias", que é o que a conta usa.

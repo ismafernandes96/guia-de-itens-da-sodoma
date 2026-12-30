@@ -30,6 +30,7 @@ GPS.OBJETOS = {
     [7911] = { 2047, 123309, 150081 },                  -- Veraprata
     [11370] = { 165658 },                               -- Ferro Negro
     [10620] = { 324, 123848, 150082, 175404, 176643, 177388 }, -- Tório
+    [248815] = { 566779 },                              -- Tório Pesado (Heavy Thorium, Mount Hyjal)
     -- Ervas
     [2447] = { 1618, 3724 },     -- Flor-da-paz
     [765] = { 1617, 3725 },      -- Folha-prata
@@ -269,7 +270,7 @@ end
 -- Lista do que desenhar num mapa: { x, y, textura, titulo, detalhe }
 -- Pontos compartilhados: em muitos lugares o jogo sorteia qual minério (ou erva) nasce.
 -- Ex.: em Stranglethorn o mesmo ponto pode virar Tin, Silver, Iron, Gold ou Mithril.
-local MINERIOS = { 2770, 2771, 2775, 2772, 2776, 3858, 7911, 11370, 10620 }
+local MINERIOS = { 2770, 2771, 2775, 2772, 2776, 3858, 7911, 11370, 10620, 248815 }
 local function Grupo(itemID)
     for _, id in ipairs(MINERIOS) do if id == itemID then return MINERIOS, "minerio" end end
     local ervas = {}

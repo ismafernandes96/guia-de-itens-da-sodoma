@@ -26,6 +26,7 @@ local FUNDIR = {
     [7911] = 6037,   -- Veraprata -> Barra de Veraprata
     [10620] = 12359, -- Tório -> Barra de Tório
     [11370] = 11371, -- Ferro Negro -> Barra de Ferro Negro
+    [248815] = 251291, -- Heavy Thorium Ore -> Heavy Thorium Bar
 }
 -- Barra -> ligas que a usam
 local LIGAS = {

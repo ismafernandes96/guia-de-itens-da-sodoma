@@ -902,7 +902,7 @@ function GPS:DesenharFicha()
     if info.media then
         local tendencia = info.tendencia and ("  " .. (info.tendencia == "subindo" and "|cff4df266subindo|r"
             or info.tendencia == "caindo" and "|cffff6060caindo|r" or Cinza("estável"))) or ""
-        add(esquerda, "Média 14 dias:", self:Ouro(info.media) .. Cinza(string.format("  (%d %s)", info.diasMedia,
+        add(esquerda, "Média 7 dias:", self:Ouro(info.media) .. Cinza(string.format("  (%d %s)", info.diasMedia,
             info.diasMedia == 1 and "dia" or "dias")) .. tendencia)
     end
     local alta = self.EmAlta and self:EmAlta(id)

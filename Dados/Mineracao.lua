@@ -1,6 +1,6 @@
 -- Rota de Mineração 1-300 (WoW Forever)
 -- Fontes: rotas e zonas por quantidade de nós (timesaver.gg, rankedboost.com),
--- treinadores com coordenadas (timesaver.gg). Dados de novembro de 2026.
+-- treinadores com coordenadas (timesaver.gg). Zonas conferidas em 30/12/2026 no Wowhead Forever e no QuestieDB.
 -- Os pontos exatos de cada veio o addon aprende sozinho quando você minera.
 
 local ADDON, GPS = ...
@@ -47,8 +47,8 @@ GPS:RegistrarProfissao({
         T("Krunn", 1411, 51.9, 41.0, "H", 300),
         T("Pikkle", 1446, 51.1, 28.1, "todos", 300),
         T("Matt Johnson", 1431, 74.2, 49.6, "todos", 300),
-        T("Messana Crestwind", 2991, 44.8, 44.5, "todos", 300),
-        T("Halavuul Cragwind", 2991, 65.4, 80.4, "todos", 300),
+        T("Messana Crestwind", 2521, 44.8, 44.5, "todos", 300),
+        T("Halavuul Cragwind", 2521, 65.4, 80.4, "todos", 300),
         T("Grungle", 2548, 77.8, 52.0, "todos", 300),
     },
 
@@ -63,10 +63,10 @@ GPS:RegistrarProfissao({
             tipo = "coletar", de = 1, ate = 65,
             titulo = "Minere Cobre",
             itens = { { id = COBRE, nome = "Minério de Cobre" } },
-            dica = "Fundir o cobre em barras também dá pontos. Cada veio dá no máximo 1 ponto de skill.",
+            dica = "Fundir cobre (Copper Bar) dá pontos até 65. Cada veio dá no máximo 1 ponto de skill.",
             onde = {
-                Alliance = { Z(1436), Z(1431), Z(1432) },
-                Horde = { Z(1411), Z(1421), Z(1431) },
+                Alliance = { Z(1429), Z(1426), Z(2521), Z(1436), Z(1432) },
+                Horde = { Z(1411), Z(1412), Z(1420), Z(2521), Z(1421) },
             },
         },
         {
@@ -81,10 +81,10 @@ GPS:RegistrarProfissao({
                 { id = ESTANHO, nome = "Minério de Estanho" },
                 { id = PRATA, nome = "Minério de Prata" },
             },
-            dica = "Prata (skill 75) é rara e costuma valer bem no leilão.",
+            dica = "Prata (skill 75) é rara e costuma valer bem no leilão. Fundir também dá pontos: Tin Bar 65-75, Bronze Bar 75-105, Silver Bar 105-120.",
             onde = {
-                Alliance = { Z(1437), Z(1431), Z(1432) },
-                Horde = { Z(1437), Z(1431), Z(1421) },
+                Alliance = { Z(1433), Z(1440), Z(1437), Z(1431), Z(1432) },
+                Horde = { Z(1440), Z(1437), Z(1431), Z(1421) },
             },
         },
         {
@@ -99,14 +99,15 @@ GPS:RegistrarProfissao({
                 { id = FERRO, nome = "Minério de Ferro" },
                 { id = OURO, nome = "Minério de Ouro" },
             },
-            dica = "Ouro aparece a partir da skill 155.",
-            onde = { todos = { Z(1417), Z(1416), Z(1434) } },
+            dica = "Ouro aparece a partir da skill 155. Fundir dá pontos: Iron Bar 125-138, Gold Bar 155-175 (de 140 a 155, só minerando). "
+                .. "Riverglades tem mais ferro, mas é zona de nível 35-45; Thousand Needles é mais tranquila no nível 30.",
+            onde = { todos = { Z(2548), Z(1417), Z(1441), Z(1443), Z(1416), Z(1434) } },
         },
         {
             tipo = "coletar", de = 175, ate = 200,
             titulo = "Minere Mitril",
             itens = { { id = MITRIL, nome = "Minério de Mitril" } },
-            onde = { todos = { Z(1418), Z(1425), Z(1416) } },
+            onde = { todos = { Z(1425), Z(1446), Z(1418), Z(1416) } },
         },
         {
             tipo = "treinar", max = 300, nivel = 35,
@@ -121,25 +122,23 @@ GPS:RegistrarProfissao({
                 { id = VERAPRATA, nome = "Minério de Veraprata" },
                 { id = FERRO_NEGRO, nome = "Minério de Ferro Negro" },
             },
-            dica = "Veraprata e Ferro Negro aparecem a partir da skill 230. Ferro Negro só na Garganta Abrasadora.",
-            onde = { todos = { Z(1418), Z(1425), Z(1427) } },
+            dica = "Veraprata e Ferro Negro aparecem a partir da skill 230. Ferro Negro fica em Burning Steppes e Searing Gorge.",
+            onde = { todos = { Z(1425), Z(1446), Z(1418), Z(1447), Z(1428), Z(1427) } },
         },
         {
             tipo = "coletar", de = 245, ate = 275,
             titulo = "Minere Veio Pequeno de Tório",
             itens = { { id = TORIO, nome = "Minério de Tório" } },
-            onde = { todos = { Z(1428), Z(1449), Z(1419), Z(1452) } },
+            onde = { todos = { Z(1423), Z(1449), Z(1428), Z(1419), Z(1452) } },
         },
         {
             tipo = "coletar", de = 275, ate = 300,
             titulo = "Minere Veio Rico de Tório",
             itens = { { id = TORIO, nome = "Minério de Tório" } },
             dica = "Veios ricos dão mais minério por coleta. "
-                .. "|cffffd100Heavy Thorium Vein|r (novo do Forever, na área da Scourge em Mount Hyjal): "
-                .. "não tem pontos no mapa porque ainda nenhuma base de dados (Questie, CMaNGOS, Wowhead) "
-                .. "tem as posições dele. Quando você ou alguém da guilda minerar um, o addon aprende o "
-                .. "ponto, mostra no mapa e passa para a rede.",
-            onde = { todos = { Z(1428), Z(1423), Z(1452), Z(1451), Z(1447) } },
+                .. "|cffffd100Heavy Thorium Vein|r (novo do Forever) só existe em Mount Hyjal e pede skill 300: "
+                .. "não serve para upar.",
+            onde = { todos = { Z(2482), Z(1423), Z(1452), Z(1447), Z(1428) } },
         },
     },
 })

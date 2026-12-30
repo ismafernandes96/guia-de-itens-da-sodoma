@@ -88,15 +88,18 @@ add("Alquimia", { ALQ }, "Frasco para poções: compre no vendedor de suprimento
 
 -- Culinária (peixes e ingredientes das rotas e da missão Clamlette Surprise)
 add("Culinária", { CUL }, "Ingrediente de Culinária: vira comida que cura e dá bônus (no Forever, também +5% de XP em kills).", {
-    { 6291, "Cavala Escamosa Crua" }, { 6289, "Pargo-da-lama Mandíbula-longa Cru" }, { 6308, "Bagre Bigode-eriçado Cru" },
+    { 6303, "Cavala Escamosa Crua" }, { 6291, "Raw Brilliant Smallfish" }, { 6289, "Pargo-da-lama Mandíbula-longa Cru" }, { 6308, "Bagre Bigode-eriçado Cru" },
     { 6362, "Bacalhau Escama-de-rocha Cru" }, { 8365, "Truta Cabeça-de-mitril Crua" }, { 4603, "Rabo-amarelo Pintado Cru" },
-    { 5465, "Perna de Aranha Pequena" }, { 2678, "Especiarias Picantes" },
+    { 5465, "Perna de Aranha Pequena" }, { 2678, "Mild Spices" }, { 2692, "Especiarias Picantes" },
 })
 add("Culinária", { CUL }, "Item da missão Clamlette Surprise, que libera Culinária Artesão.", {
     { 12207, "Ovo Gigante" }, { 7974, "Carne de Molusco Picante" }, { 8932, "Queijo Alterac" },
 })
 add("Outros", { PS }, "Usado em Primeiros Socorros para fazer Antiveneno Forte.", {
-    { 1475, "Bolsa de Veneno Grande" },
+    { 1288, "Bolsa de Veneno Grande" },
+})
+add("Outros", { PS }, "Usado em Primeiros Socorros para fazer Antiveneno.", {
+    { 1475, "Small Venom Sac" },
 })
 
 -- Ervas e minérios das rotas: quem coleta e quem usa
@@ -106,7 +109,7 @@ for _, item in ipairs({
 }) do
     M[item] = M[item] or { usos = { ALQ }, nota = "Erva do Herborismo: a Alquimia transforma em poções e elixires.", cat = "Erva" }
 end
-for _, item in ipairs({ 2770, 2771, 2775, 2772, 2776, 3858, 7911, 11370, 10620 }) do
+for _, item in ipairs({ 2770, 2771, 2775, 2772, 2776, 3858, 7911, 11370, 10620, 248815 }) do
     M[item] = M[item] or { usos = { FER, ENG }, nota = "Minério da Mineração: precisa ser fundido em barra antes de usar.", cat = "Metal e Pedra" }
 end
 

@@ -18,7 +18,7 @@ local B_COBRE, B_BRONZE, B_FERRO, B_ACO, B_MITRIL, B_VERAPRATA, B_TORIO = 2840, 
 local AMOLAR_GROSSEIRA, AMOLAR_PESADA, AMOLAR_SOLIDA = 3478, 3486, 7966
 local TINTA_VERDE, COURO_MEDIO, TECIDO_MAGICO = 2605, 2319, 4338
 local PEROLA, CITRINO, RUBI_ESTRELA = 5498, 3864, 7910
-local CRISTAL_AZUL, CRISTAL_AMARELO, CRISTAL_VERMELHO = 11184, 11186, 11185
+local CRISTAL_AZUL, CRISTAL_AMARELO, CRISTAL_VERMELHO = 11184, 11188, 11186
 local MARTELO = 5956
 
 GPS:RegistrarProfissao({
@@ -42,7 +42,7 @@ GPS:RegistrarProfissao({
         T("Thrag Stonehoof", 1456, 39.4, 56.7, "H", 75),
         T("Dwukk Razor", 1411, 52.0, 40.7, "H", 75),
         T("Guillaume Sorouy", 1421, 43.2, 41.1, "H", 75),
-        T("Aedi Thriceforged", 2991, 44.8, 44.4, "todos", 75),
+        T("Aedi Thriceforged", 2521, 44.8, 44.4, "todos", 75),
         -- Artífice (até 150)
         T("Therum Deepforge", 1453, 63.7, 37.0, "A", 150),
         T("Rotgath Stonebeard", 1455, 52.4, 42.6, "A", 150),
@@ -52,7 +52,7 @@ GPS:RegistrarProfissao({
         T("Karn Stonehoof", 1456, 39.4, 55.1, "H", 150),
         T("Traugh", 1413, 51.3, 28.9, "H", 150),
         T("Angus Hammerhand", 1420, 21.1, 46.2, "H", 150),
-        T("Daeann Steelwind", 2991, 65.4, 80.2, "todos", 150),
+        T("Daeann Steelwind", 2521, 65.4, 80.2, "todos", 150),
         -- Especialista (até 225)
         T("Bengus Deepforge", 1455, 52.5, 41.5, "A", 225),
         T("Alard Schmied", 1416, 19.6, 63.3, "A", 225),
@@ -138,7 +138,7 @@ GPS:RegistrarProfissao({
         {
             tipo = "craftar", de = 139, ate = 140, qtd = 1,
             titulo = "Manoplas de Ferro Verde",
-            receita = { nome = "Manoplas de Ferro Verde" },
+            receita = { id = 3485, nome = "Manoplas de Ferro Verde" },
             reagentes = {
                 R(B_FERRO, "Barra de Ferro", 4), R(PEROLA, "Pérola Lustrosa Pequena", 2),
                 R(AMOLAR_GROSSEIRA, "Pedra de Amolar Grosseira", 2), R(TINTA_VERDE, "Tintura Verde", 1),
@@ -148,7 +148,7 @@ GPS:RegistrarProfissao({
         {
             tipo = "craftar", de = 140, ate = 142, qtd = 3,
             titulo = "Bigorna de Acampamento",
-            receita = { nome = "Bigorna (acampamento)" },
+            receita = { id = 279988, nome = "Bigorna (acampamento)" },
             reagentes = {
                 R(B_BRONZE, "Barra de Bronze", 5), R(AMOLAR_GROSSEIRA, "Pedra de Amolar Grosseira", 2),
                 R(COURO_MEDIO, "Couro Médio", 2),
@@ -171,13 +171,13 @@ GPS:RegistrarProfissao({
         {
             tipo = "craftar", de = 185, ate = 189, qtd = 10,
             titulo = "Chave-mestra de Veraprata",
-            receita = { id = 15872, nome = "Chave-mestra de Veraprata" },
+            receita = { id = 15871, nome = "Chave-mestra de Veraprata" },
             reagentes = { R(B_VERAPRATA, "Barra de Veraprata", 1), R(AMOLAR_SOLIDA, "Pedra de Amolar Sólida", 1) },
         },
         {
             tipo = "craftar", de = 189, ate = 195, qtd = 9,
             titulo = "Braçadeiras de Escamas Douradas",
-            receita = { nome = "Braçadeiras de Escamas Douradas" },
+            receita = { id = 6040, nome = "Braçadeiras de Escamas Douradas" },
             reagentes = { R(B_ACO, "Barra de Aço", 5), R(AMOLAR_PESADA, "Pedra de Amolar Pesada", 2) },
         },
         {
@@ -194,7 +194,7 @@ GPS:RegistrarProfissao({
         {
             tipo = "craftar", de = 207, ate = 210, qtd = 3,
             titulo = "Braçadeiras de Placas de Mitril",
-            receita = { nome = "Braçadeiras de Placas de Mitril" },
+            receita = { id = 7924, nome = "Braçadeiras de Placas de Mitril" },
             reagentes = { R(B_MITRIL, "Barra de Mitril", 8), R(CITRINO, "Citrino", 2) },
             dica = "Receita vendida pelo Harggan, nas Terras Agrestes.",
         },

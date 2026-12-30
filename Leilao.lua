@@ -8,7 +8,6 @@ local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
 
 local CORTE_LEILAO = 0.95  -- a Casa de Leilões fica com 5% da venda
-local LOTE = 500           -- itens processados por quadro (evita travar o jogo)
 
 ----------------------------------------------------------------------
 -- Histórico de scans e média
@@ -153,7 +152,7 @@ function GPS:Limpeza()
         end
     end
 
-    -- Histórico: só 14 dias
+    -- Histórico: só os últimos DIAS_HISTORICO dias
     local hoje = math.floor(agora / 86400)
     for id, h in pairs(GPSProfissaoDB.historico or {}) do
         local temDia = false
@@ -197,7 +196,7 @@ function GPS:TamanhoDados()
     end
     self:Print("dados salvos:")
     print("  Preços: " .. contar(GPSProfissaoDB.precos) .. " itens (sem scan há 7 dias saem; materiais, 30 dias)")
-    print("  Histórico: " .. contar(GPSProfissaoDB.historico) .. " materiais (últimos 14 dias)")
+    print("  Histórico: " .. contar(GPSProfissaoDB.historico) .. " materiais (últimos " .. DIAS_HISTORICO .. " dias)")
     print("  Pontos aprendidos: " .. pontos .. " (máximo 300 por zona em cada profissão)")
     print("  Vendedores salvos: " .. (function() local n = 0 for _, v in pairs(GPSProfissaoDB.vendedores or {}) do n = n + contar(v) end return n end)())
 end
@@ -261,7 +260,7 @@ local function PrecoJusto(anuncios)
         unidades = unidades + usar
         if unidades >= alvo then break end
     end
-    return math.floor(soma / math.max(1, unidades)), anuncios[1][1], total
+    return math.floor(soma / math.max(1, unidades) + 0.001), anuncios[1][1], total -- 0,001: fração não vira 1 cobre a menos
 end
 
 -- Quanto custa, em média, comprar as N unidades mais baratas (para comprar materiais de verdade)
@@ -276,10 +275,27 @@ local function CustoDeCompra(anuncios, n)
     return pegou > 0 and math.floor(soma / pegou) or nil
 end
 
--- Tempo de trabalho por quadro: o scan usa ~12 ms de cada quadro (o jogo continua liso a 60 fps)
--- e, quando o jogo está leve, faz muito mais que um número fixo de itens.
-local ORCAMENTO_MS = 40 -- na Casa de Leilões você está parado: dá para usar mais do quadro
+-- Tempo de trabalho por quadro: o scan usa só a folga do quadro. Mede quanto o resto do jogo gastou
+-- desde o último pedaço e completa até ~33 ms (30 fps), sempre entre 8 e 25 ms.
+local QUADRO_MS, MIN_MS, MAX_MS = 33, 8, 25
 local relogio = debugprofilestop or function() return GetTime() * 1000 end
+local fimDoPedaco
+local function Orcamento(inicio)
+    local resto = fimDoPedaco and (inicio - fimDoPedaco) or QUADRO_MS
+    return math.max(MIN_MS, math.min(MAX_MS, QUADRO_MS - resto))
+end
+
+-- Erro no meio do scan: libera o botão em vez de ficar "lendo" para sempre
+local function Protegido(f)
+    return function()
+        local ok, erro = pcall(f)
+        if ok then return end
+        GPSProfissaoDB.dbgScan = tostring(erro)
+        GPS.escaneando, GPS.scanFase, GPS.scanEtapa = nil, "falhou", nil
+        GPS:Print("o scan parou por um erro. Os preços antigos continuam valendo.")
+        if GPS.AtualizarPainelScan then pcall(GPS.AtualizarPainelScan, GPS) end
+    end
+end
 
 local function AvisarPainel()
     local agora = GetTime()
@@ -347,7 +363,7 @@ local function ProcessarEmLotes(total, lerLinha, aoTerminar, linkDe)
             if unit < v.min then v.min = unit end
         end
     end
-    -- itens com bônus que o jogo ainda não carregou: pede e espera até 5 s (One for All faz igual)
+    -- itens com bônus que o jogo ainda não carregou: confere a cada 0,3 s, por até 4 s
     local function Resolver(tentativa)
         local faltam = {}
         for _, pd in ipairs(pendentes) do
@@ -355,23 +371,43 @@ local function ProcessarEmLotes(total, lerLinha, aoTerminar, linkDe)
             if chave then AnotarVariacao(chave, pd[2]) else faltam[#faltam + 1] = pd end
         end
         pendentes = faltam
-        if #pendentes > 0 and tentativa < 4 then
-            C_Timer.After(tentativa == 1 and 0.5 or 1.5, function() Resolver(tentativa + 1) end)
+        if #pendentes > 0 and tentativa < 14 then
+            C_Timer.After(0.3, Protegido(function() Resolver(tentativa + 1) end))
         else
             aoTerminar(anuncios, variacoes)
         end
     end
+    -- vendedor e tempo restante só servem para as vendas por hora: nos outros itens nem pergunta
+    local relevante = {}
+    local function Interessa(id)
+        local r = relevante[id]
+        if r == nil then
+            r = not GPS.RelevanteGiro or GPS:RelevanteGiro(id) or false
+            relevante[id] = r
+        end
+        return r
+    end
+    fimDoPedaco = nil
+    local continuar
     local function lote()
         local inicio = relogio()
-        while i <= total and relogio() - inicio < ORCAMENTO_MS do
-            local qtd, arremate, id, dono, tempo = lerLinha(i)
+        local limite = Orcamento(inicio)
+        while i <= total and relogio() - inicio < limite do
+            local qtd, arremate, id, dono, tempo = lerLinha(i, Interessa)
             if id and arremate and arremate > 0 and qtd and qtd > 0 then
                 local l = anuncios[id]
                 if not l then l = {}; anuncios[id] = l end
                 local meu = eu and dono == eu or nil
                 local unit = math.floor(arremate / qtd)
                 -- { preço por unidade, quantidade, vendedor, tempo restante (1 a 4), é seu }
-                l[#l + 1] = { unit, qtd, dono or "?", tempo or 4, meu }
+                -- (anúncio igual ao anterior do mesmo vendedor: soma na mesma linha, gasta menos memória)
+                local u = l[#l]
+                dono, tempo = dono or "?", tempo or 4
+                if u and u[1] == unit and u[3] == dono and u[4] == tempo and u[5] == meu then
+                    u[2] = u[2] + qtd
+                else
+                    l[#l + 1] = { unit, qtd, dono, tempo, meu }
+                end
                 if linkDe and qtd == 1 and not meu and naBolsa[id] and EquipDoScan(id) then
                     local link = linkDe(i)
                     dbg.equipBolsa = dbg.equipBolsa + 1
@@ -389,15 +425,17 @@ local function ProcessarEmLotes(total, lerLinha, aoTerminar, linkDe)
         end
         GPS.scanLidos = i - 1
         AvisarPainel()
+        fimDoPedaco = relogio()
         if i <= total then
-            C_Timer.After(0, lote)
+            C_Timer.After(0, continuar)
         elseif #pendentes > 0 then
             Resolver(1)
         else
             aoTerminar(anuncios, variacoes)
         end
     end
-    lote()
+    continuar = Protegido(lote)
+    continuar()
 end
 
 -- Etapas 2 a 4, cada uma em pedaços pequenos (o jogo nunca trava):
@@ -424,9 +462,11 @@ function GPS:FinalizarScan(anuncios, variacoes)
     local hora = tonumber(date("%H", agora)) or 0
     self.scanFase, self.scanEtapa, self.scanLidos, self.scanTotal = "calculando", 2, 0, #ids
     local k = 1
+    local continuar
     local function Precos()
         local inicio = relogio()
-        while k <= #ids and relogio() - inicio < ORCAMENTO_MS do
+        local limite = Orcamento(inicio)
+        while k <= #ids and relogio() - inicio < limite do
             local id = ids[k]
             local lista, soMeus = DosOutros(anuncios[id])
             local justo, menor, total = PrecoJusto(lista)
@@ -439,7 +479,8 @@ function GPS:FinalizarScan(anuncios, variacoes)
         end
         self.scanLidos = k - 1
         AvisarPainel()
-        if k <= #ids then C_Timer.After(0, Precos); return end
+        fimDoPedaco = relogio()
+        if k <= #ids then C_Timer.After(0, continuar); return end
 
         -- 3) vendas por hora
         self.scanFase, self.scanEtapa = "giro", 3
@@ -448,7 +489,7 @@ function GPS:FinalizarScan(anuncios, variacoes)
             -- 4) limpeza e listas
             self.scanFase, self.scanEtapa = "listas", 4
             AvisarPainel()
-            C_Timer.After(0, function()
+            C_Timer.After(0, Protegido(function()
                 GPSProfissaoDB.ultimoScan = agora
                 self.escaneando = nil
                 if self.ZerarPainelDoScan then pcall(self.ZerarPainelDoScan, self) end
@@ -463,14 +504,15 @@ function GPS:FinalizarScan(anuncios, variacoes)
                 if self.AtualizarPainelScan then self:AtualizarPainelScan() end
                 -- o resto vai depois, sem pressa
                 if self.CompartilharPrecos then C_Timer.After(2, function() pcall(GPS.CompartilharPrecos, GPS) end) end
-                if self.DepoisDoScanAltas then C_Timer.After(4, function() GPS:DepoisDoScanAltas() end) end
-            end)
+                if self.DepoisDoScanAltas then C_Timer.After(4, function() pcall(GPS.DepoisDoScanAltas, GPS) end) end
+            end))
         end
         -- vendas por hora aos poucos; quando acabar, segue para a etapa 4
         local ok = self.RegistrarGiro and pcall(self.RegistrarGiro, self, anuncios, agora, function() pcall(Etapa4) end)
         if not ok then Etapa4() end
     end
-    Precos()
+    continuar = Protegido(Precos)
+    continuar()
 end
 
 -- Se a resposta do servidor nunca chegar, libera o botão de novo
@@ -561,34 +603,52 @@ end
 -- API moderna: a lista completa chega de uma vez.
 -- Também lê junto o scan completo de OUTRO addon (Auctionator, One for All): preços novos sem gastar
 -- a espera de 15 min (que vale para todos os addons juntos).
+-- O jogo repete o aviso da MESMA lista minutos depois. Como só existe um scan novo a cada 15 min, um aviso
+-- antes disso só é lido se a lista veio maior (a primeira estava incompleta).
+local MESMA_LISTA = 14 * 60
 function GPS:REPLICATE_ITEM_LIST_UPDATE()
     local AH = C_AuctionHouse
+    local total = AH.GetNumReplicateItems() or 0
     if self.escaneando ~= "moderno" then
         -- scan de outro addon (ou o nosso que chegou atrasado): sem nenhum scan nosso em andamento,
         -- e uma vez só (o evento pode chegar mais de uma vez)
         if self.escaneando then return end
         if not self.leilaoAberto and not self.scanPendente then return end
-        if GetTime() - (self.ultimoScanLido or -1000) < 60 then return end
-        if (AH.GetNumReplicateItems() or 0) == 0 then return end
+        if total == 0 then return end
+        local desde = GetTime() - (self.ultimoScanLido or -100000)
+        if desde < 60 then return end
+        local repetida = desde < MESMA_LISTA
+        if not repetida and not self.scanPendente then
+            -- depois de um /reload: o último pedido já foi lido?
+            local pedido = GPSProfissaoDB.ultimoPedidoScan
+            local idade = pedido and time() - pedido
+            repetida = idade and idade >= 0 and idade < MESMA_LISTA
+                and (GPSProfissaoDB.ultimoScan or 0) >= GPS:Agora() - idade or false
+        end
+        if repetida and total <= (GPSProfissaoDB.ultimoScanTotal or 0) then return end
         local atrasado = self.scanPendente
         self.scanPendente = nil
         self.escaneando = "moderno"
         self.scanId = (self.scanId or 0) + 1
         if atrasado then
             self:Print("a lista do leilão chegou: lendo agora...")
+        elseif repetida then
+            self:Print("a lista do leilão chegou mais completa: lendo de novo...")
         else
             GPSProfissaoDB.ultimoPedidoScan = time()
             self:Print("lendo junto o scan completo de outro addon...")
         end
     elseif self.scanFase ~= "aguardando" then
         return -- o mesmo scan chegando de novo
+    elseif total == 0 then
+        return -- lista vazia: continua esperando, sem apagar os preços que já temos
     end
     self.ultimoScanLido = GetTime()
-    local total = AH.GetNumReplicateItems()
-    ProcessarEmLotes(total, function(k)
+    GPSProfissaoDB.ultimoScanTotal = total
+    ProcessarEmLotes(total, function(k, interessa)
         local _, _, qtd, _, _, _, _, _, _, arremate, _, _, _, dono, _, _, id =
             AH.GetReplicateItemInfo(k - 1) -- índice começa em 0
-        local tempo = AH.GetReplicateItemTimeLeft and AH.GetReplicateItemTimeLeft(k - 1)
+        local tempo = id and interessa(id) and AH.GetReplicateItemTimeLeft and AH.GetReplicateItemTimeLeft(k - 1) or nil
         return qtd, arremate, id, dono, tempo
     end, function(menores, variacoes) self:FinalizarScan(menores, variacoes) end,
     AH.GetReplicateItemLink and function(k) return AH.GetReplicateItemLink(k - 1) end)

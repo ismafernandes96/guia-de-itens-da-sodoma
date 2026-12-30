@@ -4,6 +4,7 @@
 -- Itens novos do Forever entram sozinhos quando o addon os vê (bolsa, receitas, leilão).
 local ADDON, GPS = ...
 GPS.ITENS_NOMES = [==[
+250174;1;Recipe: Soaring Pamplona
 6292;1;10 Pound Mud Snapper
 13917;1;103 Pound Mightfish
 13909;1;12 Pound Lobster

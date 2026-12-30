@@ -51,8 +51,8 @@ GPS:RegistrarProfissao({
         T("Flora Silverwind", 1434, 27.7, 77.8, "todos", 300),
         T("Malvor", 1450, 45.6, 47.0, "todos", 300),
         T("Ruw", 1444, 76.0, 43.3, "todos", 300),
-        T("Syriel Nightrain", 2991, 57.9, 75.4, "todos", 300),
-        T("Halassa Fernbreeze", 2991, 43.0, 43.5, "todos", 300),
+        T("Syriel Nightrain", 2521, 57.9, 75.4, "todos", 300),
+        T("Halassa Fernbreeze", 2521, 43.0, 43.5, "todos", 300),
     },
 
     etapas = {
@@ -67,8 +67,8 @@ GPS:RegistrarProfissao({
             itens = { E(2447, "Flor-da-paz"), E(765, "Folha-prata"), E(2449, "Raiz-da-terra") },
             dica = "Raiz-da-terra aparece a partir da skill 15.",
             onde = {
-                Alliance = { Z(1429), Z(1426), Z(1438) },
-                Horde = { Z(1413), Z(1411), Z(1412) },
+                Alliance = { Z(1429), Z(1426), Z(1438), Z(2521) },
+                Horde = { Z(1412), Z(1420), Z(1411), Z(2521) },
             },
         },
         {
@@ -82,7 +82,7 @@ GPS:RegistrarProfissao({
             itens = { E(785, "Magiroyal"), E(2450, "Espinheira"), E(3820, "Alga-estranguladora") },
             dica = "Espinheira a partir de 70 e Alga-estranguladora (na água) a partir de 85.",
             onde = {
-                Alliance = { Z(1440), Z(1439), Z(1436) },
+                Alliance = { Z(1433), Z(1436), Z(1432), Z(1439), Z(1440) },
                 Horde = { Z(1413), Z(1440), Z(1421) },
             },
         },
@@ -95,7 +95,7 @@ GPS:RegistrarProfissao({
             },
             dica = "Flor-de-aço 115, Musgo Tumular 120 (cemitérios) e Sangue-real 125.",
             onde = {
-                Alliance = { Z(1442), Z(1424), Z(1437) },
+                Alliance = { Z(1433), Z(1431), Z(1442), Z(1424), Z(1437) },
                 Horde = { Z(1442), Z(1413), Z(1424) },
             },
         },
@@ -112,7 +112,7 @@ GPS:RegistrarProfissao({
                 E(3358, "Bigode de Khadgar"), E(3819, "Mordida-do-inverno"),
             },
             dica = "Folha-desbotada 160, Espinho-de-ouro 170, Bigode de Khadgar 185. Mordida-do-inverno (195) só no Alterac.",
-            onde = { todos = { Z(1434), Z(1417), Z(1435), Z(1437) } },
+            onde = { todos = { Z(1434), Z(2548), Z(1445), Z(1417), Z(1435), Z(1416) } },
         },
         {
             tipo = "treinar", max = 300, nivel = 35,
@@ -127,7 +127,7 @@ GPS:RegistrarProfissao({
                 E(8838, "Erva-do-sol"), E(8839, "Erva-cega"), E(8845, "Cogumelo Fantasma"),
             },
             dica = "Lótus Roxo 210, Lágrimas de Arthas 220, Erva-do-sol 230, Erva-cega 235, Cogumelo Fantasma 245.",
-            onde = { todos = { Z(1446), Z(1427), Z(1418), Z(1425), Z(1447) } },
+            onde = { todos = { Z(1446), Z(1427), Z(1425), Z(1435), Z(1444), Z(1447) } },
         },
         {
             tipo = "coletar", de = 250, ate = 300,
@@ -137,7 +137,7 @@ GPS:RegistrarProfissao({
                 E(13465, "Sálvia-prata-da-montanha"), E(13466, "Flor-da-peste"), E(13467, "Chapéu-de-gelo"),
             },
             dica = "Sansam Dourado 260, Folha-de-sonho 270, Sálvia-prata 280, Flor-da-peste 285, Chapéu-de-gelo 290.",
-            onde = { todos = { Z(1448), Z(1449), Z(1423), Z(1452), Z(1447) } },
+            onde = { todos = { Z(2482), Z(1423), Z(1447), Z(1449), Z(1452), Z(1419), Z(1448) } },
         },
     },
 })

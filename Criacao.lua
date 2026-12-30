@@ -58,6 +58,29 @@ local CORRECAO_ALQUIMIA = {
     [13442] = { [8846] = 2 },                -- Mighty Rage Potion
 }
 
+-- O resto da lista do hotfix de 11/dez: receita inteira como está agora (conferido em 30/12/2026).
+local ALQUIMIA_ATUAL = {
+    [250347] = { { 8836, 2 }, { 8831, 2 }, { 8925, 1 } },   -- Elixir of Greater Spirit
+    [250341] = { { 8839, 2 }, { 8836, 1 }, { 8925, 1 } },   -- Greater Mageblood Elixir
+    [250333] = { { 8836, 2 }, { 8831, 1 }, { 8925, 1 } },   -- Greater Cleric's Elixir
+    [250335] = { { 8838, 3 }, { 8925, 1 } },                -- Elixir of Greater Fortitude
+    [250329] = { { 13464, 2 }, { 8838, 2 }, { 8925, 1 } },  -- Elixir of the Phalanx
+    [246948] = { { 3819, 4 }, { 8846, 1 }, { 3372, 1 } },   -- Distilled Firewater
+    [250328] = { { 13463, 3 }, { 8846, 1 }, { 8925, 1 } },  -- Elixir of Cunning
+    [250350] = { { 8846, 2 }, { 8845, 1 }, { 8925, 1 } },   -- Elixir of Ferocity
+    [250338] = { { 13463, 3 }, { 13464, 2 }, { 8925, 1 } }, -- Elixir of Sages
+    [250348] = { { 13463, 2 }, { 8846, 1 }, { 8925, 1 } },  -- Elixir of the Whale
+    [250337] = { { 13463, 3 }, { 13465, 2 }, { 8925, 1 } }, -- Elixir of the Owl
+    [250949] = { { 13463, 2 }, { 8838, 1 }, { 8925, 1 } },  -- Major Mender's Potion
+    [250343] = { { 13464, 3 }, { 8838, 1 }, { 8925, 1 } },  -- Elixir of Nature Power
+    [250336] = { { 13464, 3 }, { 13463, 1 }, { 8925, 1 } }, -- Elixir of Wicked Regeneration
+    [250937] = { { 13463, 2 }, { 13465, 1 }, { 8925, 1 } }, -- Major Spellblasting Potion
+    [250943] = { { 13466, 2 }, { 8839, 2 }, { 8925, 1 } },  -- Major Frenzy Potion
+    [250351] = { { 8846, 2 }, { 8839, 1 }, { 8925, 1 } },   -- Elixir of the Grizzly
+}
+local HOTFIX_ALQUIMIA = 1797033600  -- 12/dez/2026 00:00 UTC
+local HOTFIX_RECEITAS = 1797552000  -- 18/dez/2026 00:00 UTC (8/dez: 191 receitas mais baratas; 17/dez: Culinária)
+
 -- receitas[produto] = { prof = "Alquimia", n = quantos faz, r = { {id, qtd}, ... }, t = quando }
 local function Receitas()
     local db = GPSProfissaoDB
@@ -75,6 +98,19 @@ local function Receitas()
             -- receitas de Alquimia que vieram do catálogo ou da rede podem ter mudado no hotfix:
             -- a próxima leitura (sua ou de um amigo) substitui
             if rec.prof == "Alquimia" and (rec.cat or rec.rede) then rec.velha = true end
+        end
+    end
+    if (db.receitasVersao or 0) < 3 then
+        db.receitasVersao = 3
+        for produto, rec in pairs(db.receitas) do
+            local nova = ALQUIMIA_ATUAL[produto]
+            if nova and (rec.cat or rec.rede or (rec.t or 0) < HOTFIX_ALQUIMIA) then
+                local r = {}
+                for i, g in ipairs(nova) do r[i] = { g[1], g[2] } end
+                rec.r = r
+            end
+            -- receita de qualquer profissão guardada antes dos hotfixes: a próxima leitura substitui
+            if (rec.cat or rec.rede) and (rec.t or 0) < HOTFIX_RECEITAS then rec.velha = true end
         end
     end
     return db.receitas

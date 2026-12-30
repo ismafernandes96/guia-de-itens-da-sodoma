@@ -85,14 +85,14 @@ GPS:RegistrarProfissao({
             tipo = "craftar", de = 131, ate = 135, qtd = 5,
             titulo = "Antiveneno Forte",
             receita = { id = 6453, nome = "Antiveneno Forte" },
-            reagentes = { R(1475, "Bolsa de Veneno Grande", 1) },
+            reagentes = { R(1288, "Bolsa de Veneno Grande", 1) },
             dica = "O molde vem do leilão. Se estiver caro, pule direto para a Poção de Cura.",
         },
         {
             tipo = "craftar", de = 135, ate = 150, qtd = 19,
             titulo = "Poção de Cura",
             receita = { id = 929, nome = "Poção de Cura" },
-            reagentes = { R(3372, "Frasco com Chumbo", 1), R(2678, "Especiarias Picantes", 1), R(2453, "Ervacontusa", 1) },
+            reagentes = { R(3372, "Frasco com Chumbo", 1), R(2692, "Especiarias Picantes", 1), R(2453, "Ervacontusa", 1) },
             dica = "No Forever as poções de cura passaram da Alquimia para Primeiros Socorros.",
         },
         {

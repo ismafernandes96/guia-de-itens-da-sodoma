@@ -41,7 +41,7 @@ GPS:RegistrarProfissao({
             tipo = "craftar", de = 1, ate = 10, qtd = 9,
             titulo = "Cavala Escamosa",
             receita = { id = 787, nome = "Cavala Escamosa" },
-            reagentes = { R(6291, "Cavala Escamosa Crua", 1) },
+            reagentes = { R(6303, "Cavala Escamosa Crua", 1) },
             dica = "Receita: Tansy Puddlefizz, Dun Morogh. O peixe se pesca nas zonas iniciais.",
         },
         {
